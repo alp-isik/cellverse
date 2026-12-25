@@ -32,7 +32,7 @@ The Earth came first: a photo of the ground without clouds, the snow of the mont
 
 ## The wide world (December)
 
-Then came volcanoes, coasts, the Alps, telescopes and the South Pole, and a few places as live video. The land got sharp down to 190 km over the ground, and the sun and the moon took their true places.
+Then came volcanoes, coasts, the Alps, telescopes and the South Pole, and a few places as live video. The land got sharp down to 190 km over the ground, and the sun and the moon took their true places. Of the hundreds of road cameras of Finland only the lakes, the islands and the fells stayed, because the others show a road and nothing else.
 
 Two things took the most care. The page had to feel instant, so something true always shows first: a small Earth, then the fine one, and a soft small picture before the sharp one. And it had to stay quiet. After a few seconds with no hand on the mouse, the buttons go, and only the place, its clock and the picture stay.
 

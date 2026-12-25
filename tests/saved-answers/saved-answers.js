@@ -13,10 +13,10 @@
     "C1250907",
     "C0352307",
   ];
-  // A picture of only 720 pixels: #loviisa-lansi.
-  const SMALL_CAMERA = "C0162801";
-  // This camera is down, so the service answers a grey card, without a time: #espoo-finnoo.
+  // This camera is down, so the service answers a grey card, without a time.
   const CAMERA_WITHOUT_PICTURE = "C0167101";
+  // Two places with a file of their own: #parainen-prostvik has a picture of only 720 pixels, and #muonio is down.
+  const FILE_BY_VIEW = { C0252608: "C0162801", C1457508: CAMERA_WITHOUT_PICTURE };
   // The other hosts with a camera, and its saved file.
   const FILE_BY_HOST = {
     "next.api.npolar.no": "ny-alesund",
@@ -76,8 +76,8 @@
     }
     if (hostname === "weathercam.digitraffic.fi") {
       const view = pathname.slice(1, -4);
-      const isSaved = [...CAMERAS, SMALL_CAMERA, CAMERA_WITHOUT_PICTURE].includes(view);
-      const name = isSaved ? view : CAMERAS[Number(view.slice(1)) % CAMERAS.length];
+      const sample = CAMERAS[Number(view.slice(1)) % CAMERAS.length];
+      const name = FILE_BY_VIEW[view] ?? (CAMERAS.includes(view) ? view : sample);
       const size = searchParams.has("thumbnail") ? "-small" : "";
       return { file: `cameras/${name}${size}.jpg`, part: "pictures" };
     }

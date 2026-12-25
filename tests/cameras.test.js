@@ -7,6 +7,7 @@ import { createCameras } from "../src/cameras/cameras.js";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { CAMERAS_OF_THE_ALPS } from "../src/cameras/world/alps.js";
 import { CAMERAS_OF_GALICIA } from "../src/cameras/world/galicia.js";
+import { createSavedList } from "../src/saved/saved-list.js";
 
 // Picked by eye, one by one.
 const CHOSEN = [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_AMERICA, ...CAMERAS_OF_JAPAN];
@@ -15,13 +16,27 @@ const cameras = createCameras(ALL);
 const NOON = new Date("2026-06-21T10:00:00Z");
 const NIGHT = new Date("2026-12-25T22:00:00Z");
 
-test("every place of Finland with a camera is there, each with its own address", () => {
-  expect(CAMERAS_OF_FINLAND.length).toBeGreaterThan(650);
+test("the cameras of Finland stand in Finland, each with its own address", () => {
   expect(new Set(ALL.map(({ id }) => id)).size).toBe(ALL.length);
   for (const { id, name, latitude, longitude } of CAMERAS_OF_FINLAND) {
     expect(id).toMatch(/^[a-z0-9-]+$/);
     expect(name).not.toBe("");
     expect(latitude > 59 && latitude < 71 && longitude > 19 && longitude < 32).toBe(true);
+  }
+});
+
+test("Finland has only beautiful views, from the south coast up to Lapland", () => {
+  expect(CAMERAS_OF_FINLAND.every(({ isGood }) => isGood)).toBe(true);
+  expect(CAMERAS_OF_FINLAND.every(({ focus }) => focus >= 0 && focus <= 1)).toBe(true);
+  const countBetween = (from, to) =>
+    CAMERAS_OF_FINLAND.filter(({ latitude }) => latitude >= from && latitude < to).length;
+  for (const [from, to] of [
+    [59, 61.5],
+    [61.5, 64],
+    [64, 66.5],
+    [66.5, 71],
+  ]) {
+    expect(countBetween(from, to)).toBeGreaterThan(2);
   }
 });
 
@@ -71,14 +86,17 @@ test("the cameras of Galicia show whole, and get none of the other rules of foto
   }
 });
 
-test("each camera of the Alps stands 1.5 km or more from the next one", () => {
+test.each([
+  ["the Alps", CAMERAS_OF_THE_ALPS],
+  ["Finland", CAMERAS_OF_FINLAND],
+])("each camera of %s stands 1.5 km or more from the next one", (_, list) => {
   const KM_IN_A_DEGREE = 111.2;
   const getKm = (a, b) => {
     const toEast = (a.longitude - b.longitude) * Math.cos((a.latitude * Math.PI) / 180);
     return Math.hypot(a.latitude - b.latitude, toEast) * KM_IN_A_DEGREE;
   };
-  for (const camera of CAMERAS_OF_THE_ALPS) {
-    const others = CAMERAS_OF_THE_ALPS.filter((other) => other !== camera);
+  for (const camera of list) {
+    const others = list.filter((other) => other !== camera);
     expect(Math.min(...others.map((other) => getKm(camera, other)))).toBeGreaterThan(1.5);
   }
 });
@@ -86,6 +104,23 @@ test("each camera of the Alps stands 1.5 km or more from the next one", () => {
 test("an address gives its camera, and an unknown one gives none", () => {
   expect(cameras.findByAddress("rovaniemi-napapiiri").name).toBe("Rovaniemi");
   expect(cameras.findByAddress("atlantis")).toBeNull();
+});
+
+test("a plain road of Finland that the app had before is gone, and its old address gives none", () => {
+  expect(cameras.findByAddress("inkoo")).toBeNull();
+  expect(cameras.findByAddress("espoo-finnoo")).toBeNull();
+});
+
+test("a saved list with a place of Finland that is gone shows the others, and keeps its address", () => {
+  let kept = '["inkoo","rovaniemi-napapiiri"]';
+  const storage = { getItem: () => kept, setItem: (_, text) => (kept = text) };
+  const list = createSavedList({
+    getStorage: () => storage,
+    findCamera: cameras.findByAddress,
+  });
+  expect(list.getCameras().map(({ id }) => id)).toEqual(["rovaniemi-napapiiri"]);
+  list.toggle(cameras.findByAddress("kilauea"));
+  expect(JSON.parse(kept)).toEqual(["kilauea", "inkoo", "rovaniemi-napapiiri"]);
 });
 
 test("the camera nearest to the polar circle north of Rovaniemi is the one that stands there", () => {
