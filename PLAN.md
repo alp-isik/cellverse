@@ -45,6 +45,9 @@
   - Hong Kong Observatory: only for non-commercial use, with its long disclaimer on the page, and the user must cover the costs of the government in a dispute.
   - US National Parks: the cameras of partners (Yosemite Conservancy, Glacier Conservancy, Jordan Pond) are not public domain. The cameras of Parashant stand on webcam.io, which sends other pages away. The air quality cameras (Grand Canyon, Yosemite, Big Bend) gave empty files in December 2026.
   - Volcanoes of the USGS list that belong to ski areas or to the flight service (FAA).
+  - HPWREN (mountains of southern California): a license is needed to show its current pictures in another app.
+  - OVSICORI (volcanoes of Costa Rica): eight cameras, but no license found on its pages. Ask first.
+  - ALMA: its panorama stands still since March 2020. Mauna Loa (NOAA): a mast in the middle of the picture.
   - New South Wales (roads): a logo and two bars on each picture, and a sign in place of a camera that is down.
   - Japan Coast Guard: four of its 79 cameras are in, from its new address. The others are smaller than 640 pixels, down, or show a wall, fog or homes (Ondo Strait). Its old address stands still since June 2024.
   - Beaches of Kyotango in Japan (CC BY 4.0): one new picture a day, with a new address that a page may not read.
