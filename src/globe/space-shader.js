@@ -1,5 +1,5 @@
 // The colors around the Earth. Each pixel follows its line of sight out of the camera.
-import { NOISE } from "./shader-tools.js";
+import { NOISE, SKY_COLOR } from "./shader-tools.js";
 
 export const SPACE_VERTEX = `
 out vec3 vWay;
@@ -72,7 +72,7 @@ vec3 milkyWayAt(vec3 way) {
 
 void main() {
   vec3 way = normalize(vWay), stars = toStars(way);
-  vec3 c = vec3(0.012, 0.016, 0.042) + milkyWayAt(stars) * 0.4;
+  vec3 c = ${SKY_COLOR} + milkyWayAt(stars) * 0.4;
   c += starsAt(stars, 90.0, 0.3, 0.12, 0.6, 1.6) + starsAt(stars, 34.0, 0.1, 0.4, 1.0, 2.4);
   float away = acos(clamp(dot(way, uSun), -1.0, 1.0));
   c += vec3(1.0, 0.86, 0.62) * (0.6 * exp(-away / 0.022) + 0.22 * exp(-away / 0.1) + 0.06 * exp(-away / 0.35));

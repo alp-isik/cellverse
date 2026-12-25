@@ -5,6 +5,7 @@ A calm window on the entire world, like a screensaver: clean live camera views, 
 ![The globe of Meanwhile: the Earth with its clouds, day and night, and red dots for the cameras](docs/globe.webp)
 
 - The globe shows the Earth as it is now: day and night, the city lights, the snow of the month and the latest clouds.
+- The sun and the moon stand where they really are, and the moon has the phase of this moment. Turn the globe to find them.
 - Each red dot is a live camera, and more dots show as you come closer. Click it, or anywhere near it. They stand at volcanoes in Hawaii and Alaska, in Yellowstone, on Svalbard, in Iceland, the Pyrenees, the Atacama Desert, by the Baltic Sea and on an island in the Pacific, and on every main road of Finland. More follow.
 - Drag the globe or throw it, and zoom with the wheel or two fingers.
 - The search (the `/` key works everywhere) finds every country and 65,000 places. A place without a camera shows its clock and its weather.
@@ -27,6 +28,7 @@ In both, `?view=night` or `?view=62,26,1.9` (latitude, longitude, distance) open
 | What                                                               | From                                                                                                                      | License                                                                                            |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | The Earth by day, the city lights, the clouds of yesterday         | [NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/), part of NASA's Earth Science Data and Information System (ESDIS) | free to use, with credit                                                                           |
+| The face of the moon, its colors and its hills                     | [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720), NASA's Scientific Visualization Studio                                    | [free to use, with credit](https://www.nasa.gov/nasa-brand-center/images-and-media/)               |
 | The snow of each month                                             | monthly weather of ERA5 (Copernicus Climate Change Service), coasts of [Natural Earth](https://www.naturalearthdata.com/) | CC BY 4.0, public domain                                                                           |
 | The pictures of the road cameras of Finland                        | [Fintraffic / digitraffic.fi](https://www.digitraffic.fi/en/)                                                             | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                                          |
 | Kilauea and Yellowstone Lake                                       | [U.S. Geological Survey](https://www.usgs.gov/)                                                                           | [public domain](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits) |
@@ -49,4 +51,5 @@ In both, `?view=night` or `?view=62,26,1.9` (latitude, longitude, distance) open
 - `build-places.js` makes `src/places/big-places.json` and `small-places.json` from a list of GeoNames.
 - `build-stations.js` makes `src/cameras/finland/stations.json`: the road camera stations of Finland, one for each place (678 of 811). It asks slowly, for 15 minutes.
 - `build-earth.py` makes `public/globe/earth.webp` and `lights.webp` from 150 tiles of NASA. `make-first-maps.py` makes the small copies that show first.
+- `build-moon.py` makes `public/globe/moon.webp` from two maps of NASA: the side of the moon that looks at the Earth.
 - `public/globe/seasons.webp` has 12 grey maps of 720 x 360, January on top: how much snow and sea ice lies in each month. It was counted from the snowfall and the warmth of each month in ERA5. Its script needs 700 MB of raw weather data, so it is not here.
