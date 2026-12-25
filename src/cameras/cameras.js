@@ -20,6 +20,8 @@
 //     an edge. Nothing more: what else a source asks for has a field of its own, as the next two.
 //   page: the web page of this camera, when the source asks that a click on the picture opens it. The credit goes there too.
 //   everyMinutes: { day, night }, how often the source takes a new picture, when its terms count that. It is not asked more often.
+//   video: the address of an open stream (HLS) of this camera, that a page on another domain may load. It plays in place of the full
+//     picture, and the picture shows where it does not play. No crop lies on it.
 //   isGood, isGoodAtNight: random and the tour go there, and also in the dark.
 import { findNearest, toPoints } from "../globe/sphere.js";
 import { getSunHeight } from "../globe/sky/sun.js";
