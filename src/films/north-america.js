@@ -244,17 +244,6 @@ export const NORTH_AMERICA = [
     isGoodAtNight: false,
   },
   {
-    id: "live-port-alberni",
-    name: "Port Alberni",
-    spot: "The inlet and its hills from the quay, Canada",
-    latitude: 49.23,
-    longitude: -124.81,
-    zone: "America/Vancouver",
-    youtube: "eegU1ZXK16o",
-    by: "Port Alberni Live Webcam",
-    isGoodAtNight: false,
-  },
-  {
     id: "live-saint-augustine",
     name: "Saint Augustine",
     spot: "The old Spanish fort by the sea, Florida",
