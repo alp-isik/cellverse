@@ -25,7 +25,8 @@ async function getFile(address, signal) {
   if (file === undefined) {
     const answer = await fetch(address, { signal });
     if (!answer.ok) {
-      throw new Error(`${address} answered ${answer.status}`);
+      const error = new Error(`${address} answered ${answer.status}`);
+      throw Object.assign(error, { status: answer.status });
     }
     file = await answer.blob();
   }

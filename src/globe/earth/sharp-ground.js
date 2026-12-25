@@ -19,13 +19,14 @@ const AHEAD_SHARE = 0.3;
 // While the view moves, it is looked at so often.
 const LOOK_MS = 60;
 const FADE_MS = 300;
-// A level waits so long for its last parts. Then the ones that are there show, with a soft edge.
+// A level waits so long for its last parts on a slow line. Then the ones that are there show, with a soft edge. When a service refuses
+// a part, the level waits until it comes: the coarser level has no holes.
 const WAIT_MS = 2000;
 // In each frame parts go to the graphics card for so many ms, or so many of them.
 const BRING_MS = 4;
 const BRING_MOST = 6;
 // So many parts of the finest land load at a time, four pictures each. The rest waits, and is never asked when the view goes on.
-const DEEP_AT_ONCE = 16;
+const DEEP_AT_ONCE = 24;
 // A part that did not come is asked again after so long, and then each minute.
 const ASK_AGAIN_MS = [1000, 3000, 9000, 60000];
 const LEAST_ROOM = 64;
@@ -36,6 +37,10 @@ const SLOW_LINE_PIXELS = 2;
 const LAND_LEVELS = GROUND_LEVELS.filter(({ source }) => source === "land");
 const COARSEST = LAND_LEVELS[0];
 const FINEST_LAND = LAND_LEVELS.at(-1);
+const DEEP_LEVELS = GROUND_LEVELS.filter(({ source }) => source === "deep");
+// Under the finest land lies one that is so many levels coarser. It has only a few parts, so it is there soon.
+const UNDER_LEVELS = 2;
+const NOT_FOUND = 404;
 
 function isSlowLine() {
   const { saveData = false, effectiveType = "4g" } = navigator.connection ?? {};
@@ -158,6 +163,8 @@ export function createSharpGround(globe, uniforms) {
       (name) => Math.abs(target[name] - lastTarget[name]) < 0.02 * (target.distance - 1),
     );
     if (level.source === "land" || isResting) {
+      const under = DEEP_LEVELS[DEEP_LEVELS.indexOf(level) - UNDER_LEVELS];
+      needed.push(...(under === undefined ? [] : findTiles(under, inWindow)));
       needed.push(...(level === COARSEST ? [] : findTiles(level, inWindow)));
     }
     const around = { x: size.width * AHEAD_SHARE, y: size.height * AHEAD_SHARE };
@@ -182,8 +189,14 @@ export function createSharpGround(globe, uniforms) {
         return;
       }
       Object.assign(tile, loaded ?? {}, { state: loaded === null ? "sea" : "loaded" });
-    } catch {
+    } catch (error) {
       if (tiles.get(tile.key) !== tile) {
+        return;
+      }
+      if (error.status === NOT_FOUND) {
+        tile.state = "missing";
+        ask();
+        globe.requestDraw();
         return;
       }
       const waitMs = ASK_AGAIN_MS[Math.min(tile.fails, ASK_AGAIN_MS.length - 1)];
@@ -304,11 +317,14 @@ export function createSharpGround(globe, uniforms) {
   // The levels that hold their new parts back, until the last one for the window is there.
   function findHeld(nowMs) {
     const held = new Set();
+    const refused = new Set();
     for (const { key, level } of needed) {
       const { state, fails } = tiles.get(key) ?? {};
-      const isDone = state === "here" || state === "sea" || fails >= ASK_AGAIN_MS.length;
-      if (!isDone) {
+      if (!["here", "sea", "missing"].includes(state)) {
         held.add(level);
+        if (fails > 0) {
+          refused.add(level);
+        }
       }
     }
     for (const level of GROUND_LEVELS) {
@@ -317,7 +333,7 @@ export function createSharpGround(globe, uniforms) {
       } else if (!waitingSince.has(level)) {
         waitingSince.set(level, nowMs);
         setTimeout(globe.requestDraw, WAIT_MS + 20);
-      } else if (nowMs - waitingSince.get(level) >= WAIT_MS) {
+      } else if (!refused.has(level) && nowMs - waitingSince.get(level) >= WAIT_MS) {
         held.delete(level);
       }
     }
