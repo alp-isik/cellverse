@@ -40,6 +40,7 @@
         <span></span><span></span><span></span>
       </p>
       <div id="camera"></div>
+      <a id="picture-link" target="_blank" rel="noopener" hidden></a>
       <div id="film" hidden><div id="film-room"></div></div>
 
       <div id="top" class="for-camera">
@@ -47,9 +48,64 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" /></svg>
           <span>Back to the globe</span>
         </a>
+      </div>
+
+      <div id="yours">
+        <div id="kinds" class="for-globe" role="group" aria-label="What the dots show">
+          <button
+            id="show-pictures"
+            class="quiet-button"
+            type="button"
+            aria-pressed="true"
+            aria-keyshortcuts="V"
+          >
+            <i></i><span><b></b> cameras</span>
+            <span class="tip" aria-hidden="true">Key <kbd>V</kbd></span>
+          </button>
+          <button
+            id="show-films"
+            class="quiet-button"
+            type="button"
+            aria-pressed="false"
+            aria-keyshortcuts="V"
+          >
+            <i></i><span><b></b> live<span class="for-wide"> videos</span></span>
+            <span class="tip" aria-hidden="true">Key <kbd>V</kbd></span>
+          </button>
+        </div>
+        <div id="saved" class="for-globe">
+          <button
+            id="saved-button"
+            class="quiet-button star"
+            type="button"
+            aria-label="Saved cameras"
+            aria-expanded="false"
+            aria-controls="saved-panel"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12.0 3.6L14.4 9.3L20.6 9.8L15.9 13.9L17.3 19.9L12.0 16.7L6.7 19.9L8.1 13.9L3.4 9.8L9.6 9.3z"
+              />
+            </svg>
+            <span id="saved-count"></span>
+            <span class="tip" aria-hidden="true">Saved cameras</span>
+          </button>
+          <dialog id="saved-panel" aria-labelledby="saved-title">
+            <div id="saved-head">
+              <h2 id="saved-title">Saved cameras</h2>
+              <button id="saved-play" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+                Play these
+              </button>
+            </div>
+            <ul id="saved-list"></ul>
+            <p id="saved-empty"></p>
+            <p id="saved-message" role="status"></p>
+          </dialog>
+        </div>
         <button
           id="star"
-          class="button"
+          class="quiet-button star for-camera"
           type="button"
           aria-label="Save this camera"
           aria-pressed="false"
@@ -60,7 +116,8 @@
               d="M12.0 3.6L14.4 9.3L20.6 9.8L15.9 13.9L17.3 19.9L12.0 16.7L6.7 19.9L8.1 13.9L3.4 9.8L9.6 9.3z"
             />
           </svg>
-          <span class="tip" aria-hidden="true"><span>Save</span> <kbd>S</kbd></span>
+          <span id="star-word">Save</span>
+          <span class="tip" aria-hidden="true">Key <kbd>S</kbd></span>
         </button>
         <p id="star-message" role="status"></p>
       </div>
@@ -116,49 +173,6 @@
             </svg>
             <span class="tip" aria-hidden="true"><span>Play tour</span> <kbd>T</kbd></span>
           </button>
-          <div id="saved">
-            <button
-              id="saved-button"
-              class="button"
-              type="button"
-              aria-label="Saved cameras"
-              aria-expanded="false"
-              aria-controls="saved-panel"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M3.5 6h15M3.5 11.5h5.5M3.5 17h5.5M16.6 9.6L18.0 12.7L21.4 13.1L18.8 15.3L19.5 18.6L16.6 16.9L13.7 18.6L14.4 15.3L11.8 13.1L15.2 12.7z"
-                />
-              </svg>
-              <span class="tip" aria-hidden="true">Saved</span>
-            </button>
-            <dialog id="saved-panel" aria-labelledby="saved-title">
-              <div id="saved-head">
-                <h2 id="saved-title">Saved cameras</h2>
-                <button id="saved-play" type="button">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>
-                  Play these
-                </button>
-              </div>
-              <ul id="saved-list"></ul>
-              <p id="saved-empty"></p>
-              <p id="saved-message" role="status"></p>
-            </dialog>
-          </div>
-          <button
-            id="kind"
-            class="button"
-            type="button"
-            aria-label="Show live video"
-            aria-keyshortcuts="V"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M5 6.5h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM15 11l6-3.5v9L15 13"
-              />
-            </svg>
-            <span class="tip" aria-hidden="true"><span>Show live video</span> <kbd>V</kbd></span>
-          </button>
         </div>
 
         <section id="words">
@@ -173,8 +187,6 @@
           </div>
         </section>
       </div>
-
-      <p id="camera-count" class="for-globe"><i></i><span></span></p>
 
       <div id="corner">
         <p id="utc"></p>

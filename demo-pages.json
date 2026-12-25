@@ -2,7 +2,7 @@
   {
     "name": "Globe",
     "path": "",
-    "note": "The Earth as it is now. After a few quiet seconds it turns by itself. Drag it, throw it, zoom, rest on a blue dot, click. The / key searches. The last round button lists the saved cameras. About, at the bottom right, shows the sun and the moon."
+    "note": "The Earth as it is now. After a few quiet seconds it turns by itself. Drag it, throw it, zoom, rest on a blue dot, click. The / key searches. The star at the top right lists the saved cameras. About, at the bottom right, shows the sun and the moon."
   },
   {
     "name": "The night side",
@@ -17,12 +17,17 @@
   {
     "name": "Kilauea",
     "path": "#kilauea",
-    "note": "A volcano in Hawaii. In the dark its lava glows. The star or the S key saves it."
+    "note": "A volcano in Hawaii. In the dark its lava glows. The star at the top right or the S key saves it."
   },
   {
     "name": "Paranal",
     "path": "#paranal",
     "note": "The Very Large Telescope in the desert of Chile."
+  },
+  {
+    "name": "The Three Peaks",
+    "path": "#three-peaks",
+    "note": "A valley of the Dolomites, by foto-webcam.eu. The picture shows whole, and a click on it opens the page of the camera."
   },
   {
     "name": "Ruka",
@@ -37,6 +42,6 @@
   {
     "name": "Live video",
     "path": "#live-tromso",
-    "note": "The harbor of Tromsø as a live film from YouTube, after one question. The button with the video camera changes between pictures and live video."
+    "note": "The harbor of Tromsø as a live film from YouTube, after one question. On the globe the two numbers at the top right change between pictures and live video."
   }
 ]

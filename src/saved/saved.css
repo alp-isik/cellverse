@@ -1,19 +1,25 @@
-/* Saved cameras: the star in a camera, and the list of the round button "Saved". The colors and the sizes come from page.css. */
+/* Saved cameras: the star at the top right, and the list that it opens on the globe. The colors and the sizes come from page.css. */
 
-#star {
-  position: relative;
-  justify-content: center;
-  width: var(--row);
-  padding: 0;
+/* On the globe with a number, in a camera with a word: the word has its room from the start, so the star stands on the same spot. */
+.star {
+  gap: 0.375rem;
+  box-sizing: border-box;
+  width: var(--star);
+  color: var(--text);
 }
 
-/* It stands at the top of the window, so its name comes under it. */
-#star .tip {
-  top: calc(100% + 0.5rem);
-  bottom: auto;
+.star svg {
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
 }
 
-#star[aria-pressed="true"] svg {
+.star.is-filled svg,
+.star[aria-pressed="true"] svg {
   fill: currentColor;
 }
 
@@ -31,13 +37,14 @@
   opacity: 0;
 }
 
-/* It grows upward from the row, as what the search found. */
+/* It hangs under the star. */
 #saved-panel {
   position: absolute;
-  inset: auto auto calc(100% + 0.5rem) 0;
+  inset: calc(100% + 0.5rem) 0.5rem auto auto;
   box-sizing: border-box;
   width: var(--open-search);
-  max-height: calc(100dvh - var(--row-bottom) - var(--row) - 2rem);
+  /* It ends over the row of the search. */
+  max-height: max(12rem, 100dvh - var(--row-bottom) - 2 * var(--row) - 3rem);
   margin: 0;
   padding: 0.375rem;
   overflow-y: auto;
@@ -45,13 +52,6 @@
   border-radius: 1.25rem;
   background: var(--panel);
   color: var(--text);
-}
-
-/* On a phone it is as wide as the window, so it ends under the number of the cameras. */
-@media (width <= 40rem) {
-  #saved-panel {
-    max-height: calc(100dvh - var(--row-bottom) - var(--row) - 3.75rem);
-  }
 }
 
 #saved-panel:focus {

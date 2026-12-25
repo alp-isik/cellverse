@@ -26,6 +26,7 @@ import { createAbout } from "./screen/about/about.js";
 import { showGlobeCredit } from "./screen/credits.js";
 import { getLabelBox, updateLabel } from "./screen/place-label.js";
 import { onKey } from "./screen/keys.js";
+import { createKindSwitch } from "./screen/kind-switch.js";
 import { createPointing } from "./screen/pointing.js";
 import { createQuietScreen } from "./screen/quiet-screen.js";
 import { createSearch } from "./screen/search.js";
@@ -60,7 +61,6 @@ const DEAD_FILM_MS = 3 * SECOND_MS;
 
 const canvas = document.getElementById("globe");
 const randomButton = document.getElementById("random");
-const kindButton = document.getElementById("kind");
 const calmMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const isCalm = () => calmMotion.matches;
 
@@ -133,7 +133,10 @@ function mayTurn() {
 const quietScreen = createQuietScreen({
   isTour: tour.isOn,
   isLoading: () => cameraView.isWaiting() || !canvas.classList.contains("is-ready"),
-  onRest: pointing.leave,
+  onRest() {
+    pointing.leave();
+    kindSwitch.measureWayToEdge();
+  },
 });
 
 // ---------- Where we are ----------
@@ -159,6 +162,7 @@ function followAddress() {
     showKind(isFilm(camera) ? "films" : "pictures");
     pointing.leave();
     mark.putOn(null);
+    savedPanel.close();
     cameraView.open(camera, howToGo);
   } else {
     cameraView.close();
@@ -182,6 +186,7 @@ function goTo(camera, how) {
 
 function showKind(nextKind) {
   kind = nextKind;
+  kindSwitch.show(kind);
   for (const [name, { dots }] of Object.entries(kinds)) {
     dots.setVisible(name === kind);
   }
@@ -191,22 +196,12 @@ function showKind(nextKind) {
   Object.assign(lists, kinds[kind]);
   next = null;
   search.camerasHaveChanged();
-  const isFilms = kind === "films";
-  const name = isFilms ? "Show pictures" : "Show live video";
-  kindButton.classList.toggle("is-on", isFilms);
-  kindButton.setAttribute("aria-label", name);
-  kindButton.querySelector(".tip span").textContent = name;
-  const count = document.getElementById("camera-count");
-  const what = isFilms ? "live videos" : "live cameras";
-  count.querySelector("span").textContent = `${lists.cameras.all.length} ${what}`;
-  count.classList.add("is-ready");
 }
 
-async function changeKind() {
-  if (lists.cameras === null) {
+async function chooseKind(nextKind) {
+  if (lists.cameras === null || nextKind === kind) {
     return;
   }
-  const nextKind = kind === "films" ? "pictures" : "films";
   if (nextKind === "films" && !(await askForYoutube())) {
     return;
   }
@@ -240,8 +235,7 @@ function hearFilm(news) {
   }, DEAD_FILM_MS);
 }
 
-kindButton.addEventListener("click", changeKind);
-onKey("v", () => kindButton.click());
+const kindSwitch = createKindSwitch(chooseKind);
 
 // ---------- The search ----------
 
@@ -453,6 +447,10 @@ async function startCameras() {
   });
   kinds.pictures = addDots(await loadCameras());
   kinds.films = addDots(createCameras(FILMS));
+  kindSwitch.showCounts({
+    pictures: kinds.pictures.cameras.all.length,
+    films: kinds.films.cameras.all.length,
+  });
   showKind(readKind());
   search.listsHaveCome();
   savedPanel.listsHaveCome();
@@ -468,7 +466,7 @@ async function startPlaces() {
   savedPanel.listsHaveCome();
   await document.fonts.ready;
   const getFixedBoxes = followFixedBoxes(
-    document.querySelectorAll("#words, #controls, #corner, #camera-count"),
+    document.querySelectorAll("#words, #controls, #corner, #yours"),
   );
   createNames(document.getElementById("names"), globe, lists.places, () =>
     [...getFixedBoxes(), getLabelBox()].filter((box) => box !== null),

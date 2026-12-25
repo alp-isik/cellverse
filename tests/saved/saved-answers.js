@@ -33,6 +33,7 @@
     "www.ctio.noirlab.edu": "paranal",
     "www.meteogalicia.gal": "teide",
     "meteo.arso.gov.si": "vall-de-nuria",
+    "www.foto-webcam.eu": "warnemunde",
     "dadesobertes.fgc.cat": "vall-de-nuria",
   };
   // A volcano without a saved picture shows Redoubt.
