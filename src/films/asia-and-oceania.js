@@ -1,16 +1,5 @@
-// The live films of Asia and Oceania, in the form of films.js.
+// The live films of Asia and Oceania without Japan and Taiwan, in the form of films.js.
 export const ASIA_AND_OCEANIA = [
-  {
-    id: "live-matsumoto",
-    name: "Matsumoto",
-    spot: "The black castle, Japan",
-    latitude: 36.238,
-    longitude: 137.969,
-    zone: "Asia/Tokyo",
-    youtube: "2eQTZ6M2DfQ",
-    by: "Matsumoto Castle",
-    isGoodAtNight: true,
-  },
   {
     id: "live-seoul",
     name: "Seoul",
@@ -140,30 +129,6 @@ export const ASIA_AND_OCEANIA = [
     isGoodAtNight: false,
   },
   {
-    id: "live-tokyo",
-    name: "Tokyo",
-    spot: "The Tokyo Tower, Japan",
-    latitude: 35.659,
-    longitude: 139.745,
-    zone: "Asia/Tokyo",
-    youtube: "nu6NE55_X7A",
-    by: "Tokyo Tower",
-    isGoodAtNight: true,
-  },
-  {
-    // In April and May the field before the mountain is pink with flowers.
-    id: "live-fuji",
-    before: "at",
-    name: "Mount Fuji",
-    spot: "The mountain over the fields of Motosuko, Japan",
-    latitude: 35.461,
-    longitude: 138.586,
-    zone: "Asia/Tokyo",
-    youtube: "JGyGoXlKZmw",
-    by: "Fujiyama NAVI",
-    isGoodAtNight: false,
-  },
-  {
     id: "live-koh-samui",
     before: "on",
     name: "Koh Samui",
@@ -199,30 +164,6 @@ export const ASIA_AND_OCEANIA = [
     isGoodAtNight: true,
   },
   {
-    // The camera changes between the temple and the way to it.
-    id: "live-nagano",
-    name: "Nagano",
-    spot: "The old temple of Zenko-ji, Japan",
-    latitude: 36.662,
-    longitude: 138.188,
-    zone: "Asia/Tokyo",
-    youtube: "HvJdPF46kak",
-    by: "INC Nagano Cable TV",
-    isGoodAtNight: false,
-  },
-  {
-    // In February the cherry trees at the river are pink.
-    id: "live-kawazu",
-    name: "Kawazu",
-    spot: "The railway bridge over the river, Japan",
-    latitude: 34.743,
-    longitude: 138.998,
-    zone: "Asia/Tokyo",
-    youtube: "Xn7YQxxC5R0",
-    by: "KawazuLiveCam",
-    isGoodAtNight: false,
-  },
-  {
     id: "live-werribee-south",
     name: "Werribee South",
     spot: "Sailing boats in the harbor near Melbourne, Australia",
@@ -231,6 +172,28 @@ export const ASIA_AND_OCEANIA = [
     zone: "Australia/Melbourne",
     youtube: "Byxe6MlCnBw",
     by: "Wyndham Webcam",
+    isGoodAtNight: false,
+  },
+  {
+    id: "live-newcastle",
+    name: "Newcastle",
+    spot: "The harbor at the mouth of the Hunter River, Australia",
+    latitude: -32.923,
+    longitude: 151.801,
+    zone: "Australia/Sydney",
+    youtube: "dypAtzvl24s",
+    by: "Port of Newcastle",
+    isGoodAtNight: false,
+  },
+  {
+    id: "live-port-lincoln",
+    name: "Port Lincoln",
+    spot: "The nest of an osprey over the water, Australia",
+    latitude: -34.73,
+    longitude: 135.87,
+    zone: "Australia/Adelaide",
+    youtube: "_gIf6CYeDG8",
+    by: "Port Lincoln Osprey",
     isGoodAtNight: false,
   },
 ];
