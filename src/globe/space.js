@@ -4,12 +4,14 @@ import { AdditiveBlending, BackSide, GLSL3, Mesh, ShaderMaterial, SphereGeometry
 import { createMoonBall } from "./moon-ball.js";
 import { AIR_FRAGMENT, SKY_FRAGMENT, SPACE_VERTEX } from "./space-shader.js";
 import { DEGREES } from "./sphere.js";
+import { createSunGlare } from "./sun-glare.js";
 import { getStarTurn } from "./sun.js";
 
 const AIR_RADIUS = 1.4;
 const SKY_RADIUS = 50;
 // The sun and the moon both look half a degree wide. Here both are 3 times wider, so their face shows.
 const LARGER = 3;
+const SUN_RADIUS = 0.267 * LARGER * DEGREES;
 const MOON_RADIUS = 0.259 * LARGER * DEGREES;
 
 export function createSpace(globe, sun) {
@@ -17,6 +19,7 @@ export function createSpace(globe, sun) {
     uSun: sun,
     uStarTurn: { value: 0 },
     uPixelsPerRadian: { value: 1 },
+    uSunRadius: { value: SUN_RADIUS },
   };
   const makeBall = (radius, settings) => {
     const material = new ShaderMaterial({
@@ -36,6 +39,7 @@ export function createSpace(globe, sun) {
     blending: AdditiveBlending,
   });
 
+  createSunGlare(globe, sun, SUN_RADIUS);
   const moon = createMoonBall(globe, sun, MOON_RADIUS);
 
   globe.onFrame(() => {
