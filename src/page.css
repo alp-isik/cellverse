@@ -828,9 +828,15 @@ html:not(.shows-deep-land) .for-deep-land,
   }
 }
 
-/* On a phone the credit of the finest land has to be short. */
+/* On a phone the credit of the finest land has to fit in the same two lines, with the words that its license asks for. */
 @media (width <= 40rem) {
-  .for-deep-land > span {
+  .shows-deep-land #weather-credit span {
+    display: none;
+  }
+}
+
+@media (width < 22rem) {
+  .shows-deep-land :is(#weather-credit, .for-deep-land > span) {
     display: none;
   }
 }
