@@ -10,14 +10,29 @@ const VIEW_DEGREES = 30;
 const HEIGHT_SHARE = 0.82;
 const WIDTH_SHARE = 0.92;
 const MOST_PIXELS = 2;
-// On a window that is higher than wide, the Earth stands so much of the height above the middle: the words lie under it.
+// On a window that is higher than wide, the Earth stands so much of the height above the middle, and higher where the words and
+// buttons under it need the room.
 const LIFT_SHARE = 0.07;
+const WORDS_PIXELS = 290;
 
 const EARTH = new Sphere(new Vector3(), 1);
 
-// How far away the whole Earth shows in its best size.
+// How much of the height of the window the whole Earth fills in its best size.
+const getShare = (width, height) => Math.min(HEIGHT_SHARE, (WIDTH_SHARE * width) / height);
+
+function getLift(width, height) {
+  if (height <= width) {
+    return 0;
+  }
+  const radius = (getShare(width, height) * height) / 2;
+  const roomAbove = height / 2 - radius;
+  const forWords = WORDS_PIXELS - roomAbove;
+  return Math.min(roomAbove, Math.max(LIFT_SHARE * height, forWords));
+}
+
+// How far away the whole Earth shows in that size.
 export function getHomeDistance(width, height) {
-  const share = Math.min(HEIGHT_SHARE, (WIDTH_SHARE * width) / height);
+  const share = getShare(width, height);
   return 1 / Math.sin(Math.atan(share * Math.tan((VIEW_DEGREES / 2) * DEGREES)));
 }
 
@@ -71,7 +86,7 @@ export function createGlobe(canvas, start) {
     size.height = innerHeight;
     renderer.setPixelRatio(pixels.getRatio());
     renderer.setSize(size.width, size.height, false);
-    size.lift = size.height > size.width ? LIFT_SHARE * size.height : 0;
+    size.lift = getLift(size.width, size.height);
     camera.aspect = size.width / size.height;
     camera.setViewOffset(size.width, size.height, 0, size.lift, size.width, size.height);
     flights.setFarthest(getHomeDistance(size.width, size.height));

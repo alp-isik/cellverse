@@ -126,6 +126,15 @@ a {
   content: "";
 }
 
+/* A shade along the lower edge, so the credits read well over white clouds. In space nobody sees it. */
+#names::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 6rem;
+  background: linear-gradient(to top, rgb(3 4 16 / 0.85), rgb(3 4 16 / 0.6) 45%, transparent);
+  content: "";
+}
+
 #place-label {
   position: fixed;
   top: 0;
@@ -521,6 +530,17 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   .credits {
     max-width: calc(100% - 2 * var(--side));
     font-size: 0.75rem;
+  }
+}
+
+/* The age of a picture comes later than its spot. On a line of its own it moves nothing. */
+@media (max-width: 60rem) {
+  #picture-facts {
+    flex-direction: column;
+  }
+
+  #age {
+    min-height: 1.5em;
   }
 }
 
