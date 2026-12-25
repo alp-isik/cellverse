@@ -320,6 +320,8 @@ async function startCameras() {
   savedPanel.listsHaveCome();
   const color = getComputedStyle(canvas).getPropertyValue("--camera-dot");
   lists.dots = createCameraDots(globe, lists.cameras, color, earth.uniforms.uSun.value);
+  lists.dots.showSaved(savedList.has);
+  savedList.onChange(() => lists.dots.showSaved(savedList.has));
   followAddress();
   addEventListener("hashchange", followAddress);
   const count = document.getElementById("camera-count");
