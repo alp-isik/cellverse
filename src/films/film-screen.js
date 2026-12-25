@@ -7,8 +7,9 @@ const screen = document.getElementById("film");
 const room = document.getElementById("film-room");
 const title = document.getElementById("title");
 
-// onNews: gets "plays", "is-dead" or "is-late" for the film on the screen. onTouch: someone pressed on the player.
-export function createFilmScreen({ onNews, onTouch }) {
+// onNews: gets "plays", "is-dead" or "is-late" for the film on the screen. onTouch: someone pressed on the player. onShow: a
+// film comes on the screen.
+export function createFilmScreen({ onNews, onTouch, onShow }) {
   let player = null;
   let isWaiting = false;
   let timer;
@@ -34,6 +35,7 @@ export function createFilmScreen({ onNews, onTouch }) {
     timer = setTimeout(() => tell("is-late"), START_MS);
     document.body.classList.add("is-in-film");
     screen.hidden = false;
+    onShow();
     room.append(player.element);
   }
 

@@ -46,17 +46,6 @@ export const ASIA_AND_OCEANIA = [
     isGoodAtNight: true,
   },
   {
-    id: "live-taipei",
-    name: "Taipei",
-    spot: "The city from Elephant Mountain, Taiwan",
-    latitude: 25.027,
-    longitude: 121.576,
-    zone: "Asia/Taipei",
-    youtube: "z_fY1pj1VBw",
-    by: "Taipei Travel",
-    isGoodAtNight: true,
-  },
-  {
     id: "live-alishan",
     name: "Alishan",
     spot: "The sea of clouds from the Eryanping Trail, Taiwan",

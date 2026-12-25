@@ -9,6 +9,8 @@ let view;
 let events;
 let frame;
 let isCalm;
+// Where the Earth stands in the window.
+let offset;
 
 beforeEach(() => {
   canvas = Object.assign(new EventTarget(), {
@@ -18,12 +20,14 @@ beforeEach(() => {
   canvas.classList.remove = canvas.classList.delete;
   canvas.classList.contains = canvas.classList.has;
   isCalm = false;
+  offset = { x: 0, y: 0 };
   const flights = createView({ latitude: 0, longitude: 0, distance: 3 });
   flights.setFarthest(4);
   view = flights.view;
   events = { point: vi.fn(), follow: vi.fn(), leave: vi.fn(), press: vi.fn() };
   const globe = {
     view,
+    getStand: () => ({ ...view, ...offset }),
     getDegreesPerPixel: () => 0.1,
     pick: () => null,
     placeCamera() {},
@@ -61,6 +65,16 @@ test("a press that does not move is a click, and a drag turns the globe", () => 
   send("pointerup", 1, 150);
   expect(events.press).toHaveBeenCalledTimes(1);
   expect(view.longitude).toBeCloseTo(-5);
+});
+
+test("when the Earth moves aside, a mouse that rests points at the place that is under it then", () => {
+  send("pointermove", 1, 100);
+  events.point.mockClear();
+  offset = { x: 200, y: 0 };
+  frame(0);
+  expect(events.follow).toHaveBeenCalledWith(100, 0);
+  frame(16);
+  expect(events.point).toHaveBeenCalledWith(100, 0);
 });
 
 test("two fingers that go apart zoom in", () => {
