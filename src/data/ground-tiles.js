@@ -1,34 +1,72 @@
 // The sharp parts of the Earth as pictures. The land from NASA (500 m a pixel) and its city lights are our own files. Nearer than
-// that comes Sentinel-2 cloudless of 2016 by EOX (CC BY 4.0), and the clouds of the day come from NASA GIBS.
+// that comes Sentinel-2 cloudless of 2016 by EOX (CC BY 4.0). The browser unpacks the pictures beside the page, so the globe keeps
+// moving.
 const LAND = "/globe/land/";
 const DEEP = "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/";
-const CLOUDS =
-  "https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/";
-const TILE = 512;
-const HALF = TILE / 2;
-// Under the land in a file comes a gap of 16 rows, and then the lights (see tools/build-land.py).
-const LIGHTS_TOP = TILE + 16;
-const LIGHTS_ROWS = 256;
+const HALF = 256;
 const QUARTERS = [
   [0, 0],
   [1, 0],
   [0, 1],
   [1, 1],
 ];
+// The last files stay in memory, still packed, so a way back loads nothing: about 8 MB.
+const MOST_FILES = 600;
 
+const files = new Map();
 let landList = null;
 
-async function get(address, signal) {
-  const answer = await fetch(address, { signal, priority: "low" });
-  if (!answer.ok) {
-    throw new Error(`${address} answered ${answer.status}`);
+async function getFile(address, signal) {
+  let file = files.get(address);
+  if (file === undefined) {
+    const answer = await fetch(address, { signal });
+    if (!answer.ok) {
+      throw new Error(`${address} answered ${answer.status}`);
+    }
+    file = await answer.blob();
   }
-  return answer;
+  // The newest stands last.
+  files.delete(address);
+  files.set(address, file);
+  if (files.size > MOST_FILES) {
+    files.delete(files.keys().next().value);
+  }
+  return file;
+}
+
+// The worker answers in any order, so each question has a number.
+const waiting = new Map();
+let worker = null;
+let lastId = 0;
+
+function startWorker() {
+  worker = new Worker(new URL("./land-worker.js", import.meta.url), { type: "module" });
+  worker.addEventListener("message", ({ data: { id, pictures } }) => {
+    const { resolve, reject } = waiting.get(id);
+    waiting.delete(id);
+    if (pictures === null) {
+      reject(new Error("A part of the land is not a picture"));
+    } else {
+      resolve(pictures);
+    }
+  });
+}
+
+// Gives the land and the lights of a file.
+function unpack(file) {
+  if (worker === null) {
+    startWorker();
+  }
+  return new Promise((resolve, reject) => {
+    lastId += 1;
+    waiting.set(lastId, { resolve, reject });
+    worker.postMessage({ id: lastId, file });
+  });
 }
 
 // The parts with land. The others are open sea, and there is nothing to load.
 async function hasLand({ level, row, column }) {
-  landList ??= get(`${LAND}tiles.json`).then((answer) => answer.json());
+  landList ??= getFile(`${LAND}tiles.json`).then(async (file) => JSON.parse(await file.text()));
   try {
     return (await landList)[level.zoom][row][column] === "1";
   } catch (error) {
@@ -42,17 +80,9 @@ async function loadLand(tile, signal) {
     return null;
   }
   const { level, row, column } = tile;
-  const file = await (await get(`${LAND}${level.zoom}/${row}-${column}.webp`, signal)).blob();
-  const whole = await createImageBitmap(file);
-  const [ground, lights] = await Promise.all([
-    createImageBitmap(whole, 0, 0, whole.width, TILE, { resizeWidth: TILE, resizeHeight: TILE }),
-    createImageBitmap(whole, 0, LIGHTS_TOP, whole.width, LIGHTS_ROWS, {
-      resizeWidth: LIGHTS_ROWS,
-      resizeHeight: LIGHTS_ROWS,
-    }),
-  ]);
-  whole.close();
-  return { pictures: [{ picture: ground, x: 0, y: 0 }], lights };
+  const file = await getFile(`${LAND}${level.zoom}/${row}-${column}.webp`, signal);
+  const [picture, lights] = await unpack(file);
+  return { pictures: [{ picture, x: 0, y: 0 }], lights };
 }
 
 export function getDeepAddresses({ level, row, column }) {
@@ -64,20 +94,13 @@ export function getDeepAddresses({ level, row, column }) {
 async function loadDeep(tile, signal) {
   const pictures = await Promise.all(
     getDeepAddresses(tile).map(async (address, i) => {
-      const picture = await createImageBitmap(await (await get(address, signal)).blob());
+      const picture = await createImageBitmap(await getFile(address, signal));
       return { picture, x: QUARTERS[i][0] * HALF, y: QUARTERS[i][1] * HALF };
     }),
   );
   return { pictures, lights: null };
 }
 
-async function loadClouds({ level, row, column }, signal, day) {
-  const address = `${CLOUDS}${day}/250m/${level.zoom}/${row}/${column}.jpg`;
-  const picture = await createImageBitmap(await (await get(address, signal)).blob());
-  return { pictures: [{ picture, x: 0, y: 0 }], lights: null };
-}
-
-const LOADERS = { land: loadLand, deep: loadDeep, clouds: loadClouds };
-
 // Gives { pictures, lights }: the pictures that fill the part, and its city lights or null. It gives null for open sea.
-export const loadTile = (tile, signal, day) => LOADERS[tile.level.source](tile, signal, day);
+export const loadTile = (tile, signal) =>
+  tile.level.source === "land" ? loadLand(tile, signal) : loadDeep(tile, signal);
