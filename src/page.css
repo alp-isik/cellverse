@@ -812,6 +812,11 @@ button:focus-visible .tip {
   opacity: 1;
 }
 
+/* On a phone on its side what opens here reaches the shade under the words, and stands over it. */
+#yours:has([aria-expanded="true"]) {
+  z-index: 1;
+}
+
 /* The Earth or a bright picture lies under it. */
 #yours::before {
   position: absolute;
