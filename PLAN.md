@@ -10,6 +10,7 @@
 - The tour skips a picture that is all white from fog or snow.
 - The sea around Hawaii shows edges from very near.
 - Cameras in the Alps that lay in clouds: another look on a clear day.
+- The window "About" gets better, before the app goes online: both tabs, "How it works" and "The story".
 - Live video with no YouTube on it: look for cameras with an open stream of their own (HLS or MP4) that a page may play. Then the picture is plain, and one press can stop it and start it again.
 - Live video: the space station (`1NnJYU17ulc`). It has no fixed place, so it needs a dot that moves.
 
