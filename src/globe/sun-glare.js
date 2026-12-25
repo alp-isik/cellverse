@@ -5,7 +5,7 @@ import { GLARE_FRAGMENT, SPACE_VERTEX } from "./space-shader.js";
 
 const AWAY = 40;
 // Half the width of the square that holds the glare, in radians.
-const REACH = 0.22;
+const REACH = 0.17;
 
 // radius: how wide half of the sun looks, in radians.
 export function createSunGlare(globe, sun, radius) {

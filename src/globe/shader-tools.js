@@ -1,4 +1,5 @@
-// What more than one program of the graphics card needs: the color of the empty sky, random numbers and soft noise.
+// What more than one program of the graphics card needs: the color of the empty sky, random numbers, soft noise and the
+// place on the picture.
 export const SKY_COLOR = "vec3(0.012, 0.016, 0.042)";
 export const NOISE = `
 float random(ivec3 at) {
@@ -23,3 +24,10 @@ float noise(vec3 at) {
 // Hides the steps between two nearly equal dark colors.
 vec3 unband(vec3 c) { return c + (random(ivec3(gl_FragCoord.xy, 7)) - 0.5) / 255.0; }
 `;
+// Where a line of sight meets the flat picture, about in radians. The sun is a circle there. A circle in the sky would be an egg at the
+// side of a wide window.
+export const ON_PICTURE = `
+vec2 onPicture(vec3 way) {
+  vec3 seen = mat3(viewMatrix) * way;
+  return seen.xy / max(1e-4, -seen.z);
+}`;
