@@ -6,6 +6,7 @@ import britishColumbia from "../src/cameras/roads/british-columbia.json";
 import finland from "../src/cameras/roads/finland.json";
 import iceland from "../src/cameras/roads/iceland.json";
 import iowa from "../src/cameras/roads/iowa.json";
+import california from "../src/cameras/roads/california.json";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { CAMERAS_OF_ICELAND } from "../src/cameras/world/iceland.js";
 import { findNearest, toSpherePoint } from "../src/globe/sphere.js";
@@ -74,6 +75,18 @@ describe.each([
     north: 30.6,
     west: -98.1,
     east: -97.4,
+  },
+  {
+    country: "California",
+    rows: california,
+    apartKm: APART_IN_TOWN_KM,
+    id: /^d\d+\/[a-z0-9]+$/,
+    road: /^(I|US)-\d|^Highway \d/,
+    south: 32.5,
+    north: 42.1,
+    west: -124.5,
+    east: -114.1,
+    chosen: CAMERAS_OF_THE_WORLD,
   },
 ])("the road cameras of $country", ({ rows, least = 100, apartKm = APART_KM, ...rest }) => {
   const { id, road, chosen, south, north, west, east } = rest;

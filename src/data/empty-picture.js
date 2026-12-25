@@ -81,6 +81,14 @@ export const isBlack = (pixels) =>
     .flat()
     .every((light) => light < BLACK_LIGHT);
 
+// A white card with a few words on it. The card of California has 83% of nearly pure white, and its snowiest picture about 25%.
+const WHITE_LIGHT = 240;
+const LEAST_WHITE = 0.6;
+export function isWhiteCard(pixels) {
+  const lights = getRows(pixels).flat();
+  return lights.filter((light) => light > WHITE_LIGHT).length > lights.length * LEAST_WHITE;
+}
+
 // address: of a picture that is loaded already, and that the page may read.
 async function readPixels({ address }) {
   const image = new Image();
@@ -97,3 +105,4 @@ async function readPixels({ address }) {
 
 export const isEmptyPicture = async (picture) => isEmpty(await readPixels(picture));
 export const isBlackPicture = async (picture) => isBlack(await readPixels(picture));
+export const isWhiteCardPicture = async (picture) => isWhiteCard(await readPixels(picture));

@@ -1,8 +1,9 @@
 // The road cameras: for who looks at one place from near, or looks for a town that has no other camera. They are never in random or the
 // tour, and never on the globe from far. A list loads only when someone needs its country.
 //
-// A list is a file <country>.json with a row for each camera: [id, name, spot, latitude, longitude]. id: the number of the picture at
-// its source. name: the nearest town or place. spot: the road and its direction. The scripts tools/build-roads-*.js make them.
+// A list is a file <country>.json with a row for each camera: [id, name, spot, latitude, longitude, video]. id: the number of the
+// picture at its source. name: the nearest town or place. spot: the road and its direction. video: only for a camera with an open live
+// video, the part of its address that is its own. The scripts tools/build-roads-*.js make them.
 // What each part of a camera means stands in ../cameras.js.
 import { FINNISH_ROADS, getFinnishPictures } from "../finland/pictures.js";
 import { findNearest, toPoints } from "../../globe/sphere.js";
@@ -31,7 +32,8 @@ function getZoneOfBritishColumbia({ latitude, longitude }) {
 }
 
 // By country or by a part of one, and its name stands in the address of its cameras: do not change it. loadRows: its list. box: it holds all
-// places of the list. getZone(place): the time zone there. source: the same for all of its cameras. getPictures(id): the parts of a camera that say where its picture is, and what of it shows.
+// places of the list. getZone(place): the time zone there. source: the same for all of its cameras. getPictures(id, video): the parts of a camera that say where its
+// picture and its video are, and what of them shows.
 const COUNTRIES = {
   norway: {
     loadRows: () => import("./norway.json"),
@@ -104,6 +106,29 @@ const COUNTRIES = {
     source: AUSTIN,
     getPictures: getAustinPictures,
   },
+  california: {
+    loadRows: () => import("./california.json"),
+    box: { south: 32.5, north: 42.1, west: -124.5, east: -114.1 },
+    getZone: () => "America/Los_Angeles",
+    source: {
+      name: "California Department of Transportation (Caltrans)",
+      link: "https://cwwp2.dot.ca.gov/vm/iframemap.htm",
+      license: "public domain",
+      licenseLink: "https://dot.ca.gov/conditions-of-use",
+    },
+    // id: with its district, such as "d3/hwy5atpocket". video: such as "D3/5_Pocket_Rd_OC_SAC5_SB".
+    getPictures(id, video) {
+      const [district, name] = id.split("/");
+      return {
+        // A grey bar with the time.
+        crop: { bottom: 6 },
+        smallPicture: null,
+        fullPicture: `https://cwwp2.dot.ca.gov/data/${district}/cctv/image/${name}/${name}.jpg`,
+        isWhiteWhenDown: true,
+        ...(video && { video: `https://wzmedia.dot.ca.gov/${video}.stream/playlist.m3u8` }),
+      };
+    },
+  },
 };
 
 const START = "road-";
@@ -142,7 +167,7 @@ function toAddress(country, id) {
 export async function loadRoads(country) {
   const { loadRows, getZone, source, getPictures } = COUNTRIES[country];
   const { default: rows } = await loadRows();
-  return rows.map(([id, name, spot, latitude, longitude]) => ({
+  return rows.map(([id, name, spot, latitude, longitude, video]) => ({
     id: toAddress(country, id),
     name,
     spot,
@@ -150,6 +175,6 @@ export async function loadRoads(country) {
     longitude,
     zone: getZone({ latitude, longitude }),
     source,
-    ...getPictures(id),
+    ...getPictures(id, video),
   }));
 }

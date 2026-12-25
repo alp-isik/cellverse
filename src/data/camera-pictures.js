@@ -2,7 +2,7 @@
 // (about 150 KB). A picture is { address, takenAtMs, loadedAtMs }: address shows it without a second load, and takenAtMs is null
 // when nobody can say when it was taken.
 import { getMinutesNow } from "../cameras/rhythm.js";
-import { isBlackPicture } from "./empty-picture.js";
+import { isBlackPicture, isWhiteCardPicture } from "./empty-picture.js";
 
 const ANSWER_MS = 20000;
 // The word if a camera is down is not worth a longer wait.
@@ -163,6 +163,9 @@ export async function getFullPicture(camera) {
   refuseCard(picture, camera, fullPicture);
   if (camera.isBlackWhenDown && (await isBlackPicture(picture))) {
     throw makeDownError(`${fullPicture} is black`);
+  }
+  if (camera.isWhiteWhenDown && (await isWhiteCardPicture(picture))) {
+    throw makeDownError(`${fullPicture} is the notice of a camera that is down`);
   }
   return picture;
 }
