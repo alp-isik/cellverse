@@ -21,7 +21,11 @@
 
 ## Decisions
 
-- **The clean Earth is our own file, only the clouds come live.** Why: the globe stands at once, also offline. From NASA's photo of yesterday the app takes only what is white, so the strips of the satellite never show.
+- **The Earth is our own file, and only the clouds and the finest land come live.** Why: the globe stands at once, also offline. From NASA's photo of yesterday the app takes only what is white, so the strips of the satellite never show. On the way down the clouds go: from near that photo is too coarse.
+- **From near the Earth is made of small parts in three levels of our own** (`public/globe/land`, 27 MB, made once by `tools/build-land.py`). They load for the place where a zoom or a flight will end, the middle first, and a coarser level lies under them (`sharp-ground.js`). Why: nobody should see a coarse Earth get sharp.
+- **The finest land is Sentinel-2 cloudless of 2016 by EOX,** live, and only for a view that rests. Its colors are pulled to those of NASA. Why 2016: it is CC BY 4.0, and the newer years are not for commercial use. EOX promises no uptime, so without it our own land stays, with no error. Its credit shows as long as its land does, also on the quiet screen.
+- **At night from near the land shows in the moonlight, and the glow of the towns falls evenly on the way down.** Why: else all is black, or one yellow spot under the names.
+- **Limits for the sharp Earth:** about 2 MB for one place on a phone, and no frame over 50 ms. A slow line gets half the pixels, and nothing ahead of time.
 - **The app names each source that asks for it.** Natural Earth is public domain and stands only in the README. Why: the line on the screen must stay short. The build writes the license of three.js to `licenses.md`.
 - **A camera that failed is asked again each minute** while someone stays on it and the page is in view. Why: most of them are back soon, and more often would be a load for the source.
 - **Without WebGL the page says why, and shows no buttons.** Why: every part stands on the globe.
@@ -42,6 +46,9 @@
   - Hong Kong Observatory: only for non-commercial use, with its long disclaimer on the page, and the user must cover the costs of the government in a dispute.
   - US National Parks: the cameras of partners (Yosemite Conservancy, Glacier Conservancy, Jordan Pond) are not public domain. The cameras of Parashant stand on webcam.io, which sends other pages away. The air quality cameras (Grand Canyon, Yosemite, Big Bend) gave empty files in December 2026.
   - Volcanoes of the USGS list that belong to ski areas or to the flight service (FAA).
+  - HPWREN (mountains of southern California): a license is needed to show its current pictures in another app.
+  - OVSICORI (volcanoes of Costa Rica): eight cameras, but no license found on its pages. Ask first.
+  - ALMA: its panorama stands still since March 2020. Mauna Loa (NOAA): a mast in the middle of the picture.
   - New South Wales (roads): a logo and two bars on each picture, and a sign in place of a camera that is down.
   - Japan Coast Guard: four of its 79 cameras are in, from its new address. The others are smaller than 640 pixels, down, or show a wall, fog or homes (Ondo Strait). Its old address stands still since June 2024.
   - Beaches of Kyotango in Japan (CC BY 4.0): one new picture a day, with a new address that a page may not read.

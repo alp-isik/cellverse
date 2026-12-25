@@ -32,6 +32,13 @@
   }
 }
 
+/* On a phone the credit of the finest land takes the whole line. The link is back on the way up. */
+@media (width <= 40rem) {
+  .shows-deep-land body:not(.is-in-camera) #about-open {
+    display: none;
+  }
+}
+
 .is-resting #about-open {
   opacity: 0;
   pointer-events: none;
