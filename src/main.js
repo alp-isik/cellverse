@@ -328,12 +328,27 @@ function showKind(nextKind) {
   search.camerasHaveChanged();
 }
 
+// By place: how far its nearest camera is, in degrees. Also of one without a dot: then the dot of another one is as near.
+const cameraWays = new Map();
+
+function getCameraWay(place) {
+  if (lists.cameras === null) {
+    return Infinity;
+  }
+  if (!cameraWays.has(place)) {
+    const all = [lists, ...lists.more].map(({ cameras }) => ({ cameras }));
+    cameraWays.set(place, findNearestOfAll(all, place).km / EARTH_KM / DEGREES);
+  }
+  return cameraWays.get(place);
+}
+
 // The dots around the best ones, of the kind that shows.
 function showMore() {
   lists.more = getMore(kind);
   for (const one of Object.values(more)) {
     one?.dots.setVisible(lists.more.includes(one));
   }
+  cameraWays.clear();
   pointing.listsHaveChanged();
 }
 
@@ -811,9 +826,8 @@ async function startPlaces() {
   const getFixedBoxes = followFixedBoxes(
     document.querySelectorAll("#words, #controls, #corner, #yours, #about"),
   );
-  createNames(document.getElementById("names"), globe, lists.places, () =>
-    [...getFixedBoxes(), getLabelBox()].filter((box) => box !== null),
-  );
+  const getTaken = () => [...getFixedBoxes(), getLabelBox()].filter((box) => box !== null);
+  createNames(document.getElementById("names"), globe, lists.places, getTaken, getCameraWay);
 }
 
 // A part that does not come never stops the others.

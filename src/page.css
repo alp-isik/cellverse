@@ -176,6 +176,11 @@ a {
   content: "";
 }
 
+/* The dot of a camera lies there. */
+#names span.is-at-dot::before {
+  visibility: hidden;
+}
+
 /* On the globe: a shade along the lower edge, so the credits read well over white clouds. In space nobody sees it. */
 body:not(.is-in-camera) #camera::before {
   position: absolute;
