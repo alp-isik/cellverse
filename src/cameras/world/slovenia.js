@@ -225,18 +225,6 @@ const VIEWS = [
     isGoodAtNight: false,
   },
   {
-    id: "ljubljana",
-    name: "Ljubljana",
-    spot: "The roofs of the capital, Slovenia",
-    latitude: 46.0655,
-    longitude: 14.5124,
-    view: "LJUBL-ANA_BEZIGRAD ne",
-    crop: LABELS,
-    focus: 0.5,
-    isGood: true,
-    isGoodAtNight: true,
-  },
-  {
     id: "logarska-dolina",
     name: "Logarska dolina",
     spot: "Old farmhouses in a valley of the Alps, Slovenia",
