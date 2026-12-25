@@ -2,9 +2,11 @@
 import { expect, test } from "vitest";
 import { CAMERAS_OF_FINLAND } from "../src/cameras/finland/finland.js";
 import { createCameras } from "../src/cameras/cameras.js";
+import { CAMERAS_OF_THE_LISTS } from "../src/cameras/lists.js";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
+import { getKm } from "../tools/stations.js";
 
-const ALL = [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_FINLAND];
+const ALL = [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_THE_LISTS];
 const cameras = createCameras(ALL);
 const NOON = new Date("2026-06-21T10:00:00Z");
 const NIGHT = new Date("2026-12-25T22:00:00Z");
@@ -47,8 +49,8 @@ test("a town shows its good camera, and a town without a camera shows none", () 
   expect(cameras.findInTown(bergen, 25)).toBeNull();
 });
 
-test("every camera of the world has a place, a real time zone and a secure picture", () => {
-  for (const camera of CAMERAS_OF_THE_WORLD) {
+test("every camera has a place, a real time zone and a secure picture", () => {
+  for (const camera of ALL) {
     expect(camera.id).toMatch(/^[a-z0-9-]+$/);
     expect(Math.abs(camera.latitude)).toBeLessThan(90);
     expect(Math.abs(camera.longitude)).toBeLessThanOrEqual(180);
@@ -58,8 +60,8 @@ test("every camera of the world has a place, a real time zone and a secure pictu
   }
 });
 
-test("every camera of the world has a full credit, and a crop of a tenth at most", () => {
-  for (const { source, crop = {} } of CAMERAS_OF_THE_WORLD) {
+test("every camera has a full credit, and a crop of a tenth at most", () => {
+  for (const { source, crop = {} } of ALL) {
     expect(source.name).not.toBe("");
     expect(source.license).not.toBe("");
     expect(source.link).toMatch(/^https:\/\//);
@@ -120,6 +122,17 @@ test("one whole round of the tour goes around the world, with at most 3 cameras 
   for (const { source } of row) {
     expect(row.filter((camera) => camera.source === source).length).toBeLessThanOrEqual(3);
   }
+});
+
+test("no two cameras of the lists stand within a kilometer of each other", () => {
+  const byLatitude = [...CAMERAS_OF_THE_LISTS].sort((a, b) => a.latitude - b.latitude);
+  // One hundredth of a degree to the north is 1.1 kilometers.
+  const isNear = (a, b) => b.latitude - a.latitude < 0.01;
+  byLatitude.forEach((camera, i) => {
+    for (let j = i + 1; j < byLatitude.length && isNear(camera, byLatitude[j]); j++) {
+      expect(getKm(camera, byLatitude[j]), `${camera.id}, ${byLatitude[j].id}`).toBeGreaterThan(1);
+    }
+  });
 });
 
 test("two chosen cameras with the same name show another view of the place", () => {

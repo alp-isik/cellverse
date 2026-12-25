@@ -1,50 +1,13 @@
-// Cameras: the mainland of Europe, and Iceland.
+// Cameras: the mainland of Europe.
 import {
   CATALAN_RAILWAYS,
   GERMAN_WEATHER,
-  ICELANDIC_ROADS,
   PHENOCAM,
   getPhenoCamPictures,
   getGermanWeatherPictures,
 } from "./sources.js";
 
 export const CAMERAS_OF_EUROPE = [
-  {
-    id: "reynisfjall",
-    before: "at",
-    name: "Reynisfjall",
-    spot: "A mountain by the village of Vík, Iceland",
-    latitude: 63.4543,
-    longitude: -19.056,
-    zone: "Atlantic/Reykjavik",
-    smallPicture: null,
-    fullPicture: "https://www.vegagerdin.is/vgdata/vefmyndavelar/reynisfjall_1.jpg",
-    isImageOnly: true,
-    source: ICELANDIC_ROADS,
-    // Two black bars with text.
-    crop: { top: 6, bottom: 6 },
-    focus: 0.5,
-    isGood: true,
-    isGoodAtNight: false,
-  },
-  {
-    id: "bulandshofdi",
-    before: "at",
-    name: "Búlandshöfði",
-    spot: "The coast of Snæfellsnes, Iceland",
-    latitude: 64.942,
-    longitude: -23.498,
-    zone: "Atlantic/Reykjavik",
-    smallPicture: null,
-    fullPicture: "https://www.vegagerdin.is/vgdata/vefmyndavelar/bulandshofdi_1.jpg",
-    isImageOnly: true,
-    source: ICELANDIC_ROADS,
-    // Two black bars with text.
-    crop: { top: 6, bottom: 6 },
-    focus: 0.6,
-    isGood: true,
-    isGoodAtNight: false,
-  },
   {
     id: "jadraas",
     name: "Jädraås",

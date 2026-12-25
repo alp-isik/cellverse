@@ -1,6 +1,6 @@
 // Which dots have room, checked with places whose way apart is known.
 import { expect, test } from "vitest";
-import { CAMERAS_OF_FINLAND } from "../src/cameras/finland/finland.js";
+import { CAMERAS_OF_THE_LISTS } from "../src/cameras/lists.js";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { GAP, LARGEST_RADIUS } from "../src/globe/camera-dots.js";
 import { getGaps } from "../src/globe/dot-gaps.js";
@@ -36,7 +36,7 @@ test("two cameras at the same place: one of them has a dot", () => {
 
 test("two dots of the real cameras never touch, from far to very near, also with their light", () => {
   expect(GAP).toBeGreaterThan(2 * LARGEST_RADIUS);
-  const cameras = [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_FINLAND];
+  const cameras = [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_THE_LISTS];
   const points = toPoints(cameras);
   const gaps = getGaps(
     points,

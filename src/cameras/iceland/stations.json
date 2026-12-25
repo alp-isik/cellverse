@@ -1,0 +1,1109 @@
+[
+  {
+    "id": "hellisheidi",
+    "name": "Hellisheiði",
+    "road": "1",
+    "to": "west",
+    "latitude": 64.0183,
+    "longitude": -21.3426,
+    "view": "hellisheidi_1"
+  },
+  {
+    "id": "holtavorduheidi",
+    "name": "Holtavörðuheiði",
+    "road": "1",
+    "to": "north",
+    "latitude": 64.9899,
+    "longitude": -21.0578,
+    "view": "holtavorduheidi_1"
+  },
+  {
+    "id": "oxnadalsheidi",
+    "name": "Öxnadalsheiði",
+    "road": "1",
+    "to": "west",
+    "latitude": 65.468,
+    "longitude": -18.6939,
+    "view": "oxnadalsheidi_1"
+  },
+  {
+    "id": "strandarheidi",
+    "name": "Strandarheiði",
+    "road": "41",
+    "to": "west",
+    "latitude": 64.0018,
+    "longitude": -22.2289,
+    "view": "strandarheidi_1"
+  },
+  {
+    "id": "vikurskard",
+    "name": "Víkurskarð",
+    "road": "84",
+    "to": "west",
+    "latitude": 65.8126,
+    "longitude": -18.0093,
+    "view": "vikurskard_1"
+  },
+  {
+    "id": "fagridalur",
+    "name": "Fagridalur",
+    "road": "1",
+    "to": "north",
+    "latitude": 65.1209,
+    "longitude": -14.3321,
+    "view": "fagridalur_1"
+  },
+  {
+    "id": "fjardarheidi",
+    "name": "Fjarðarheiði",
+    "road": "93",
+    "to": "northwest",
+    "latitude": 65.2662,
+    "longitude": -14.2583,
+    "view": "fjardarheidi_1"
+  },
+  {
+    "id": "ennishals",
+    "name": "Ennisháls",
+    "road": "68",
+    "to": "northwest",
+    "latitude": 65.5725,
+    "longitude": -21.3294,
+    "view": "ennishals_1"
+  },
+  {
+    "id": "steingrimsfjardarheidi",
+    "name": "Steingrímsfjarðarheiði",
+    "road": "61",
+    "to": "west",
+    "latitude": 65.7499,
+    "longitude": -22.1272,
+    "view": "steingrimsfjheidi_1"
+  },
+  {
+    "id": "fremri-hals",
+    "name": "Fremri-Háls",
+    "road": "85",
+    "to": "north",
+    "latitude": 66.2527,
+    "longitude": -15.8162,
+    "view": "fremri-hals_1"
+  },
+  {
+    "id": "vatnsskard",
+    "name": "Vatnsskarð",
+    "road": "1",
+    "to": "west",
+    "latitude": 65.5092,
+    "longitude": -19.6917,
+    "view": "vatnsskard_1"
+  },
+  {
+    "id": "modrudalsoraefi",
+    "name": "Möðrudalsöræfi",
+    "road": "1",
+    "to": "northwest",
+    "latitude": 65.4569,
+    "longitude": -15.5879,
+    "view": "modrudalsoraefi_1"
+  },
+  {
+    "id": "breiddalsheidi",
+    "name": "Breiðdalsheiði",
+    "road": "95",
+    "to": "west",
+    "latitude": 64.9067,
+    "longitude": -14.6018,
+    "view": "breiddalsheidi_1"
+  },
+  {
+    "id": "sandvikurheidi",
+    "name": "Sandvíkurheiði",
+    "road": "85",
+    "to": "south",
+    "latitude": 65.8933,
+    "longitude": -14.8255,
+    "view": "sandvikurheidi_1"
+  },
+  {
+    "id": "gemlufallsheidi",
+    "name": "Gemlufallsheiði",
+    "road": "60",
+    "to": "southeast",
+    "latitude": 65.9406,
+    "longitude": -23.4364,
+    "view": "gemlufallsheidi_3"
+  },
+  {
+    "id": "thverarfjall",
+    "name": "Þverárfjall",
+    "road": "744",
+    "to": "west",
+    "latitude": 65.7812,
+    "longitude": -20.0144,
+    "view": "thverarfjall_1"
+  },
+  {
+    "id": "lomagnupur",
+    "name": "Lómagnúpur",
+    "road": "1",
+    "to": "west",
+    "latitude": 63.9567,
+    "longitude": -17.4997,
+    "view": "lomagnupur_1"
+  },
+  {
+    "id": "vatnaleid",
+    "name": "Vatnaleið",
+    "road": "56",
+    "to": "north",
+    "latitude": 64.9077,
+    "longitude": -22.8633,
+    "view": "vatnaleid_1"
+  },
+  {
+    "id": "kvisker",
+    "name": "Kvísker",
+    "road": "1",
+    "to": "northeast",
+    "latitude": 63.9698,
+    "longitude": -16.4216,
+    "view": "kvisker_1"
+  },
+  {
+    "id": "brattabrekka",
+    "name": "Brattabrekka",
+    "road": "60",
+    "to": "north",
+    "latitude": 64.8663,
+    "longitude": -21.5178,
+    "view": "brattabrekka_1"
+  },
+  {
+    "id": "hamundarstadahals",
+    "name": "Hámundarstaðaháls",
+    "road": "82",
+    "to": "south",
+    "latitude": 65.9525,
+    "longitude": -18.459,
+    "view": "hamundarstadahals_1"
+  },
+  {
+    "id": "gauksmyri",
+    "name": "Gauksmýri",
+    "road": "1",
+    "to": "west",
+    "latitude": 65.3444,
+    "longitude": -20.804,
+    "view": "gauksmyri_1"
+  },
+  {
+    "id": "biskupshals",
+    "name": "Biskupsháls",
+    "road": "1",
+    "to": "north",
+    "latitude": 65.5618,
+    "longitude": -16.022,
+    "view": "biskupshals_1"
+  },
+  {
+    "id": "markarfljot",
+    "name": "Markarfljót",
+    "road": "1",
+    "to": "west",
+    "latitude": 63.6215,
+    "longitude": -20.0292,
+    "view": "markarfljot_1"
+  },
+  {
+    "id": "halfdan",
+    "name": "Hálfdán",
+    "road": "63",
+    "to": "southwest",
+    "latitude": 65.6447,
+    "longitude": -23.7109,
+    "view": "halfdan_1"
+  },
+  {
+    "id": "miklidalur",
+    "name": "Miklidalur",
+    "road": "63",
+    "to": "southwest",
+    "latitude": 65.5807,
+    "longitude": -23.8552,
+    "view": "miklidalur_1"
+  },
+  {
+    "id": "svinadalur",
+    "name": "Svínadalur",
+    "road": "60",
+    "to": "north",
+    "latitude": 65.3091,
+    "longitude": -21.7417,
+    "view": "svinadalur_1"
+  },
+  {
+    "id": "fossahlid",
+    "name": "Fossahlíð",
+    "road": "61",
+    "to": "southwest",
+    "latitude": 65.9579,
+    "longitude": -22.7825,
+    "view": "fossahlid_1"
+  },
+  {
+    "id": "threngsli",
+    "name": "Þrengsli",
+    "road": "39",
+    "to": "north",
+    "latitude": 63.931,
+    "longitude": -21.3927,
+    "view": "threngsli_1"
+  },
+  {
+    "id": "myvatnsheidi",
+    "name": "Mývatnsheiði",
+    "road": "1",
+    "to": "north",
+    "latitude": 65.6143,
+    "longitude": -17.2169,
+    "view": "myvatnsheidi_1"
+  },
+  {
+    "id": "arnarneshaed",
+    "name": "Arnarneshæð",
+    "road": "40",
+    "to": "",
+    "latitude": 64.0998,
+    "longitude": -21.9163,
+    "view": "arnarneshaed_3"
+  },
+  {
+    "id": "eldhraun",
+    "name": "Eldhraun",
+    "road": "1",
+    "to": "southwest",
+    "latitude": 63.7338,
+    "longitude": -18.198,
+    "view": "eldhraun_1"
+  },
+  {
+    "id": "throskuldar",
+    "name": "Þröskuldar",
+    "road": "61",
+    "to": "northeast",
+    "latitude": 65.5523,
+    "longitude": -21.8331,
+    "view": "throskuldar_1"
+  },
+  {
+    "id": "reynisfjall",
+    "name": "Reynisfjall",
+    "road": "1",
+    "to": "east",
+    "latitude": 63.4543,
+    "longitude": -19.056,
+    "view": "reynisfjall_1"
+  },
+  {
+    "id": "lyngdalsheidi",
+    "name": "Lyngdalsheiði",
+    "road": "365",
+    "to": "west",
+    "latitude": 64.2018,
+    "longitude": -20.8062,
+    "view": "lyngdalsheidi_1"
+  },
+  {
+    "id": "kambaskridur",
+    "name": "Kambaskriður",
+    "road": "1",
+    "to": "west",
+    "latitude": 64.7982,
+    "longitude": -13.8901,
+    "view": "kambaskridur_1"
+  },
+  {
+    "id": "vatnsskard-eystra",
+    "name": "Vatnsskarð eystra",
+    "road": "94",
+    "to": "northwest",
+    "latitude": 65.5614,
+    "longitude": -13.9932,
+    "view": "vatnsskard_eystra_1"
+  },
+  {
+    "id": "hofaskard",
+    "name": "Hófaskarð",
+    "road": "85",
+    "to": "west",
+    "latitude": 66.2984,
+    "longitude": -15.8933,
+    "view": "hofaskard_3"
+  },
+  {
+    "id": "siglufjardarvegur",
+    "name": "Siglufjarðarvegur",
+    "road": "76",
+    "to": "southwest",
+    "latitude": 66.1784,
+    "longitude": -18.9752,
+    "view": "siglufjardarvegur_3"
+  },
+  {
+    "id": "olafsfjardarvegur",
+    "name": "Ólafsfjarðarvegur",
+    "road": "82",
+    "to": "south",
+    "latitude": 66.0423,
+    "longitude": -18.5207,
+    "view": "olafsfjardarvegur_1"
+  },
+  {
+    "id": "braedratunguvegur",
+    "name": "Bræðratunguvegur",
+    "road": "359",
+    "to": "",
+    "latitude": 64.1575,
+    "longitude": -20.3672,
+    "view": "braedratunguvegur_3"
+  },
+  {
+    "id": "kleifaheidi",
+    "name": "Kleifaheiði",
+    "road": "62",
+    "to": "west",
+    "latitude": 65.5121,
+    "longitude": -23.6922,
+    "view": "kleifaheidi_1"
+  },
+  {
+    "id": "kolas",
+    "name": "Kolás",
+    "road": "1",
+    "to": "south",
+    "latitude": 64.6956,
+    "longitude": -21.6359,
+    "view": "kolas_1"
+  },
+  {
+    "id": "laxardalsheidi",
+    "name": "Laxárdalsheiði",
+    "road": "59",
+    "to": "west",
+    "latitude": 65.2066,
+    "longitude": -21.3275,
+    "view": "laxardalsheidi_1"
+  },
+  {
+    "id": "blikdalsa",
+    "name": "Blikdalsá",
+    "road": "1",
+    "to": "south",
+    "latitude": 64.2664,
+    "longitude": -21.8329,
+    "view": "blikdalsa_1"
+  },
+  {
+    "id": "mosfellsheidi",
+    "name": "Mosfellsheiði",
+    "road": "36",
+    "to": "west",
+    "latitude": 64.214,
+    "longitude": -21.3448,
+    "view": "mosfellsheidi_1"
+  },
+  {
+    "id": "tjornes",
+    "name": "Tjörnes",
+    "road": "85",
+    "to": "north",
+    "latitude": 66.1296,
+    "longitude": -16.9531,
+    "view": "tjornes_1"
+  },
+  {
+    "id": "fljotsheidi",
+    "name": "Fljótsheiði",
+    "road": "1",
+    "to": "west",
+    "latitude": 65.697,
+    "longitude": -17.5032,
+    "view": "fljotsheidi_1"
+  },
+  {
+    "id": "brekknaheidi",
+    "name": "Brekknaheiði",
+    "road": "85",
+    "to": "north",
+    "latitude": 66.1781,
+    "longitude": -15.2321,
+    "view": "brekknaheidi_1"
+  },
+  {
+    "id": "vopnafjardarleid",
+    "name": "Vopnafjarðarleið",
+    "road": "85",
+    "to": "southwest",
+    "latitude": 65.6571,
+    "longitude": -15.1652,
+    "view": "vopnafjardarleid_1"
+  },
+  {
+    "id": "vopnafjardarheidi",
+    "name": "Vopnafjarðarheiði",
+    "road": "85",
+    "to": "southwest",
+    "latitude": 65.5947,
+    "longitude": -15.3158,
+    "view": "vopnafjardarheidi_1"
+  },
+  {
+    "id": "hvalnesskridur",
+    "name": "Hvalnesskriður",
+    "road": "1",
+    "to": "south",
+    "latitude": 64.4459,
+    "longitude": -14.5084,
+    "view": "hvalnesskridur_1"
+  },
+  {
+    "id": "jokuldalur",
+    "name": "Jökuldalur",
+    "road": "1",
+    "to": "west",
+    "latitude": 65.302,
+    "longitude": -15.2237,
+    "view": "jokuldalur_1"
+  },
+  {
+    "id": "festarfjall",
+    "name": "Festarfjall",
+    "road": "427",
+    "to": "west",
+    "latitude": 63.8591,
+    "longitude": -22.3434,
+    "view": "festarfjall_4"
+  },
+  {
+    "id": "selvogur",
+    "name": "Selvogur",
+    "road": "427",
+    "to": "west",
+    "latitude": 63.8456,
+    "longitude": -21.6959,
+    "view": "selvogur_1"
+  },
+  {
+    "id": "gjabakki",
+    "name": "Gjábakki",
+    "road": "36",
+    "to": "south",
+    "latitude": 64.2481,
+    "longitude": -21.023,
+    "view": "gjabakki_1"
+  },
+  {
+    "id": "sandskeid",
+    "name": "Sandskeið",
+    "road": "1",
+    "to": "east",
+    "latitude": 64.0656,
+    "longitude": -21.5806,
+    "view": "sandskeid_1"
+  },
+  {
+    "id": "svinavatn",
+    "name": "Svínavatn",
+    "road": "35",
+    "to": "east",
+    "latitude": 64.1061,
+    "longitude": -20.7022,
+    "view": "svinavatn_4"
+  },
+  {
+    "id": "thyrill",
+    "name": "Þyrill",
+    "road": "47",
+    "to": "north",
+    "latitude": 64.3884,
+    "longitude": -21.4203,
+    "view": "thyrill_3"
+  },
+  {
+    "id": "grundartangi",
+    "name": "Grundartangi",
+    "road": "1",
+    "to": "south",
+    "latitude": 64.3563,
+    "longitude": -21.806,
+    "view": "grundartangi_1"
+  },
+  {
+    "id": "litli-kroppur",
+    "name": "Litli-Kroppur",
+    "road": "50",
+    "to": "south",
+    "latitude": 64.6382,
+    "longitude": -21.4492,
+    "view": "litli_kroppur_1"
+  },
+  {
+    "id": "haffjardara",
+    "name": "Haffjarðará",
+    "road": "54",
+    "to": "west",
+    "latitude": 64.8419,
+    "longitude": -22.3212,
+    "view": "haffjardara_3"
+  },
+  {
+    "id": "frodarheidi",
+    "name": "Fróðárheiði",
+    "road": "54",
+    "to": "south",
+    "latitude": 64.848,
+    "longitude": -23.4799,
+    "view": "frodarheidi_1"
+  },
+  {
+    "id": "sveinatunga",
+    "name": "Sveinatunga",
+    "road": "1",
+    "to": "north",
+    "latitude": 64.843,
+    "longitude": -21.2692,
+    "view": "sveinatunga_1"
+  },
+  {
+    "id": "klettshals",
+    "name": "Klettsháls",
+    "road": "60",
+    "to": "south",
+    "latitude": 65.6514,
+    "longitude": -22.5766,
+    "view": "klettshals_-_brekka_1"
+  },
+  {
+    "id": "norddalur",
+    "name": "Norðdalur",
+    "road": "61",
+    "to": "west",
+    "latitude": 65.7446,
+    "longitude": -22.0787,
+    "view": "norddalur_1"
+  },
+  {
+    "id": "brandagil",
+    "name": "Brandagil",
+    "road": "1",
+    "to": "south",
+    "latitude": 65.1583,
+    "longitude": -21.057,
+    "view": "brandagil_1"
+  },
+  {
+    "id": "blonduos",
+    "name": "Blönduós",
+    "road": "1",
+    "to": "north",
+    "latitude": 65.6667,
+    "longitude": -20.2383,
+    "view": "blonduos_4"
+  },
+  {
+    "id": "langidalur",
+    "name": "Langidalur",
+    "road": "1",
+    "to": "west",
+    "latitude": 65.5216,
+    "longitude": -19.8602,
+    "view": "langidalur_1"
+  },
+  {
+    "id": "nordurardalur-i-skagafirdi",
+    "name": "Norðurárdalur í Skagafirði",
+    "road": "1",
+    "to": "north",
+    "latitude": 65.4307,
+    "longitude": -19.1622,
+    "view": "nordurard_skagaf_3"
+  },
+  {
+    "id": "stafa",
+    "name": "Stafá",
+    "road": "76",
+    "to": "southwest",
+    "latitude": 66.0696,
+    "longitude": -19.2989,
+    "view": "stafa_3"
+  },
+  {
+    "id": "kaldakinn",
+    "name": "Kaldakinn",
+    "road": "85",
+    "to": "south",
+    "latitude": 65.7426,
+    "longitude": -17.592,
+    "view": "kaldakinn_3"
+  },
+  {
+    "id": "finnafjordur",
+    "name": "Finnafjörður",
+    "road": "85",
+    "to": "north",
+    "latitude": 66.0855,
+    "longitude": -15.1569,
+    "view": "finnafjordur_1"
+  },
+  {
+    "id": "vegaskard",
+    "name": "Vegaskarð",
+    "road": "1",
+    "to": "east",
+    "latitude": 65.4423,
+    "longitude": -15.9395,
+    "view": "vegaskard_1"
+  },
+  {
+    "id": "jokulsa-a-dal",
+    "name": "Jökulsá á Dal",
+    "road": "1",
+    "to": "east",
+    "latitude": 65.4315,
+    "longitude": -14.5943,
+    "view": "jokulsa_a_dal_1"
+  },
+  {
+    "id": "hestgerdi",
+    "name": "Hestgerði",
+    "road": "1",
+    "to": "east",
+    "latitude": 64.1924,
+    "longitude": -15.745,
+    "view": "hestgerdi_1"
+  },
+  {
+    "id": "bakkaselsbrekka",
+    "name": "Bakkaselsbrekka",
+    "road": "1",
+    "to": "north",
+    "latitude": 65.4764,
+    "longitude": -18.6653,
+    "view": "bakkaselsbrekka_1"
+  },
+  {
+    "id": "bulandshofdi",
+    "name": "Búlandshöfði",
+    "road": "54",
+    "to": "",
+    "latitude": 64.9416,
+    "longitude": -23.4978,
+    "view": "bulandshofdi_1"
+  },
+  {
+    "id": "gautsdalur",
+    "name": "Gautsdalur",
+    "road": "61",
+    "to": "northeast",
+    "latitude": 65.5383,
+    "longitude": -21.8427,
+    "view": "gautsdalur_1"
+  },
+  {
+    "id": "sudavikurhlid",
+    "name": "Súðavíkurhlíð",
+    "road": "61",
+    "to": "north",
+    "latitude": 66.0643,
+    "longitude": -22.9869,
+    "view": "sudavikurhlid_3"
+  },
+  {
+    "id": "vididalur",
+    "name": "Víðidalur",
+    "road": "1",
+    "to": "south",
+    "latitude": 65.4672,
+    "longitude": -20.5183,
+    "view": "vididalur_3"
+  },
+  {
+    "id": "mjosund",
+    "name": "Mjósund",
+    "road": "93",
+    "to": "",
+    "latitude": 65.2397,
+    "longitude": -14.1707,
+    "view": "mjosund_1"
+  },
+  {
+    "id": "gautavik",
+    "name": "Gautavík",
+    "road": "1",
+    "to": "",
+    "latitude": 64.7373,
+    "longitude": -14.3451,
+    "view": "gautavik_1"
+  },
+  {
+    "id": "kambar",
+    "name": "Kambar",
+    "road": "1",
+    "to": "",
+    "latitude": 64.0127,
+    "longitude": -21.235,
+    "view": "kambar_3"
+  },
+  {
+    "id": "hvaldalsa",
+    "name": "Hvaldalsá",
+    "road": "1",
+    "to": "",
+    "latitude": 64.4202,
+    "longitude": -14.5376,
+    "view": "hvaldalsa_1"
+  },
+  {
+    "id": "odrjugshals",
+    "name": "Ódrjúgsháls",
+    "road": "60",
+    "to": "",
+    "latitude": 65.555,
+    "longitude": -22.3378,
+    "view": "odrjugshals_1"
+  },
+  {
+    "id": "reykjanesviti",
+    "name": "Reykjanesviti",
+    "road": "443",
+    "to": "",
+    "latitude": 63.8157,
+    "longitude": -22.7043,
+    "view": "reykjanesviti_2"
+  },
+  {
+    "id": "fljot",
+    "name": "Fljót",
+    "road": "76",
+    "to": "west",
+    "latitude": 66.0899,
+    "longitude": -19.0597,
+    "view": "fljot_3"
+  },
+  {
+    "id": "skinnastadur",
+    "name": "Skinnastaður",
+    "road": "85",
+    "to": "north",
+    "latitude": 66.0614,
+    "longitude": -16.4454,
+    "view": "skinnastadur_1"
+  },
+  {
+    "id": "litla-kaffistofan",
+    "name": "Litla Kaffistofan",
+    "road": "1",
+    "to": "",
+    "latitude": 64.0532,
+    "longitude": -21.4911,
+    "view": "litla_kaffistofan_1"
+  },
+  {
+    "id": "gigjukvisl",
+    "name": "Gígjukvísl",
+    "road": "1",
+    "to": "west",
+    "latitude": 63.9362,
+    "longitude": -17.3503,
+    "view": "gigjukvisl_1"
+  },
+  {
+    "id": "kjalkafjordur",
+    "name": "Kjálkafjörður",
+    "road": "60",
+    "to": "west",
+    "latitude": 65.59,
+    "longitude": -22.9144,
+    "view": "kjalkafjordur_3"
+  },
+  {
+    "id": "myrdalssandur",
+    "name": "Mýrdalssandur",
+    "road": "1",
+    "to": "west",
+    "latitude": 63.4803,
+    "longitude": -18.5506,
+    "view": "myrdalssandur_1"
+  },
+  {
+    "id": "raufarhafnarvegur",
+    "name": "Raufarhafnarvegur",
+    "road": "874",
+    "to": "south",
+    "latitude": 66.3272,
+    "longitude": -15.9801,
+    "view": "raufarhafnarvegur_1"
+  },
+  {
+    "id": "thverarfjall-a-laxardalsheidi",
+    "name": "Þverárfjall á Laxárdalsheiði",
+    "road": "744",
+    "to": "south",
+    "latitude": 65.808,
+    "longitude": -19.8478,
+    "view": "thverarfjall_laxardal_1"
+  },
+  {
+    "id": "grenivikurvegur",
+    "name": "Grenivíkurvegur",
+    "road": "83",
+    "to": "south",
+    "latitude": 65.8982,
+    "longitude": -18.066,
+    "view": "grenivikurvegur_1"
+  },
+  {
+    "id": "graefur",
+    "name": "Græfur",
+    "road": "1",
+    "to": "north",
+    "latitude": 65.184,
+    "longitude": -14.3402,
+    "view": "graefur_1"
+  },
+  {
+    "id": "saudarkrokur",
+    "name": "Sauðárkrókur",
+    "road": "",
+    "to": "north",
+    "latitude": 65.7429,
+    "longitude": -19.6223,
+    "view": "saudarkrokur_1"
+  },
+  {
+    "id": "laugara",
+    "name": "Laugará",
+    "road": "61",
+    "to": "",
+    "latitude": 65.8199,
+    "longitude": -22.4978,
+    "view": "laugara_4"
+  },
+  {
+    "id": "vikurgerdi",
+    "name": "Víkurgerði",
+    "road": "1",
+    "to": "",
+    "latitude": 64.8956,
+    "longitude": -13.8547,
+    "view": "vikurgerdi_1"
+  },
+  {
+    "id": "heidarspordur",
+    "name": "Heiðarsporður",
+    "road": "1",
+    "to": "south",
+    "latitude": 64.9379,
+    "longitude": -21.0629,
+    "view": "heidarspordur_1"
+  },
+  {
+    "id": "gullfoss",
+    "name": "Gullfoss",
+    "road": "35",
+    "to": "west",
+    "latitude": 64.3076,
+    "longitude": -20.2118,
+    "view": "gullfoss_1"
+  },
+  {
+    "id": "vadlaheidargong",
+    "name": "Vaðlaheiðargöng",
+    "road": "1",
+    "to": "west",
+    "latitude": 65.6937,
+    "longitude": -18.0537,
+    "view": "vadlaheidargong_1"
+  },
+  {
+    "id": "dyrafjardargong",
+    "name": "Dýrafjarðargöng",
+    "road": "60",
+    "to": "",
+    "latitude": 65.8345,
+    "longitude": -23.232,
+    "view": "dyrafjardargong_4"
+  },
+  {
+    "id": "petursey",
+    "name": "Pétursey",
+    "road": "1",
+    "to": "west",
+    "latitude": 63.4701,
+    "longitude": -19.2511,
+    "view": "petursey_1"
+  },
+  {
+    "id": "steinar",
+    "name": "Steinar",
+    "road": "1",
+    "to": "west",
+    "latitude": 63.5429,
+    "longitude": -19.6908,
+    "view": "steinar_3"
+  },
+  {
+    "id": "middegishaed",
+    "name": "Miðdegishæð",
+    "road": "862",
+    "to": "northwest",
+    "latitude": 65.8775,
+    "longitude": -16.5458,
+    "view": "middegishaed_3"
+  },
+  {
+    "id": "dettifoss",
+    "name": "Dettifoss",
+    "road": "862",
+    "to": "north",
+    "latitude": 65.815,
+    "longitude": -16.4431,
+    "view": "dettifoss_1"
+  },
+  {
+    "id": "hellisbru",
+    "name": "Hellisbrú",
+    "road": "1",
+    "to": "east",
+    "latitude": 63.9519,
+    "longitude": -21.0216,
+    "view": "hellisbru_2"
+  },
+  {
+    "id": "kotstrond",
+    "name": "Kotströnd",
+    "road": "1",
+    "to": "west",
+    "latitude": 63.973,
+    "longitude": -21.1405,
+    "view": "kotstrond_1"
+  },
+  {
+    "id": "varmahlid",
+    "name": "Varmahlíð",
+    "road": "1",
+    "to": "north",
+    "latitude": 65.5537,
+    "longitude": -19.4455,
+    "view": "varmahlid_2"
+  },
+  {
+    "id": "refasveit",
+    "name": "Refasveit",
+    "road": "73",
+    "to": "north",
+    "latitude": 65.72,
+    "longitude": -20.2259,
+    "view": "refasveit_4"
+  },
+  {
+    "id": "gighaed",
+    "name": "Gíghæð",
+    "road": "43",
+    "to": "north",
+    "latitude": 63.9032,
+    "longitude": -22.4218,
+    "view": "gighaed_1"
+  },
+  {
+    "id": "almenningar",
+    "name": "Almenningar",
+    "road": "76",
+    "to": "northeast",
+    "latitude": 66.1581,
+    "longitude": -19.0424,
+    "view": "almenningar_1"
+  },
+  {
+    "id": "sveifluhals",
+    "name": "Sveifluháls",
+    "road": "42",
+    "to": "south",
+    "latitude": 63.9664,
+    "longitude": -21.9453,
+    "view": "sveifluhals_1"
+  },
+  {
+    "id": "hrafnanes",
+    "name": "Hrafnanes",
+    "road": "62",
+    "to": "east",
+    "latitude": 65.4922,
+    "longitude": -23.3177,
+    "view": "hrafnanes_1"
+  },
+  {
+    "id": "hallsteinsnes",
+    "name": "Hallsteinsnes",
+    "road": "60",
+    "to": "west",
+    "latitude": 65.5292,
+    "longitude": -22.3345,
+    "view": "hallsteinsnes_1"
+  },
+  {
+    "id": "kleifarvatn",
+    "name": "Kleifarvatn",
+    "road": "42",
+    "to": "south",
+    "latitude": 63.919,
+    "longitude": -22.0158,
+    "view": "kleifarvatn_1"
+  },
+  {
+    "id": "hafnarfjall",
+    "name": "Hafnarfjall",
+    "road": "1",
+    "to": "south",
+    "latitude": 64.4651,
+    "longitude": -21.9641,
+    "view": "hafnarfjall_1"
+  },
+  {
+    "id": "lonsbakki",
+    "name": "Lónsbakki",
+    "road": "1",
+    "to": "north",
+    "latitude": 65.7022,
+    "longitude": -18.1503,
+    "view": "lonsbakki_1"
+  },
+  {
+    "id": "skogey",
+    "name": "Skógey",
+    "road": "1",
+    "to": "west",
+    "latitude": 64.2938,
+    "longitude": -15.3239,
+    "view": "skogey_3"
+  },
+  {
+    "id": "holmur",
+    "name": "Hólmur",
+    "road": "1",
+    "to": "east",
+    "latitude": 64.2813,
+    "longitude": -15.4705,
+    "view": "holmur_1"
+  },
+  {
+    "id": "hveradalir",
+    "name": "Hveradalir",
+    "road": "1",
+    "to": "west",
+    "latitude": 64.0182,
+    "longitude": -21.3881,
+    "view": "hveradalir_1"
+  }
+]
