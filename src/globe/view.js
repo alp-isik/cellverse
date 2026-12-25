@@ -5,11 +5,16 @@ import { toHalfTurn } from "./sphere.js";
 // The north stays up, so the view never goes over a pole.
 const MOST_NORTH = 80;
 export const NEAREST = 1.03;
-// How far a flight goes up in its middle, for each degree on the way.
+// So far over its lower end a flight is in its middle, for each degree on the way.
 const RISE_PER_DEGREE = 0.012;
+// From so many degrees on, a flight is a long one.
+const LONG_DEGREES = 60;
 
 const clamp = (value, least, most) => Math.min(most, Math.max(least, value));
-const easeInOut = (share) => (share < 0.5 ? 4 * share ** 3 : 1 - (2 - 2 * share) ** 3 / 2);
+const mix = (from, to, share) => from + (to - from) * share;
+const easeInOut = (time) => (time < 0.5 ? 4 * time ** 3 : 1 - (2 - 2 * time) ** 3 / 2);
+// It is on its way soon, and comes to rest in a long soft end.
+const dive = (time) => 1 - (1 - time) ** 3 * (1 + 3 * time);
 
 export function createView({ latitude, longitude, distance }) {
   let farthest = Infinity;
@@ -51,10 +56,14 @@ export function createView({ latitude, longitude, distance }) {
       const from = { ...view };
       const north = target.latitude - from.latitude;
       const east = toHalfTurn(target.longitude - from.longitude);
-      const inward = (target.distance ?? from.distance) - from.distance;
+      const distance = clamp(target.distance ?? from.distance, NEAREST, farthest);
+      const degrees = Math.hypot(north, east);
+      // On a way that dives from far up, the middle is high enough by itself.
+      const [low, high] = [from.distance - 1, distance - 1].sort((a, b) => a - b);
+      const rise = Math.max(0, low + degrees * RISE_PER_DEGREE - Math.sqrt(low * high));
       flight = {
         from,
-        change: { north, east, inward, rise: Math.hypot(north, east) * RISE_PER_DEGREE },
+        change: { north, east, distance, rise, length: Math.min(1, degrees / LONG_DEGREES) },
         ms,
         startMs: null,
         finish: resolve,
@@ -70,11 +79,19 @@ export function createView({ latitude, longitude, distance }) {
     flight.startMs ??= nowMs;
     const { from, change, ms, startMs, finish } = flight;
     const time = Math.min(1, (nowMs - startMs) / ms);
-    const share = easeInOut(time);
+    // Each moment the height changes by the same part of it: so it looks like one even zoom, from far and from near.
+    const [start, end] = [from.distance - 1, change.distance - 1];
+    const height = start * (end / start) ** dive(time);
+    // A long way turns late, so the place that is left stays in sight while the globe goes up.
+    const share = mix(dive(time), easeInOut(time), change.length);
+    // From near, the same turn moves the picture farther. So most of the turn comes while the globe is far, and the goal goes
+    // straight to the middle of the window, and never out of it.
+    const turned = end < start ? 1 - ((1 - share) * height) / start : (share * height) / end;
     setView({
-      latitude: from.latitude + change.north * share,
-      longitude: from.longitude + change.east * share,
-      distance: from.distance + change.inward * share + change.rise * Math.sin(Math.PI * share),
+      latitude: from.latitude + change.north * turned,
+      longitude: from.longitude + change.east * turned,
+      distance:
+        time === 1 ? change.distance : 1 + height + change.rise * Math.sin(Math.PI * time) ** 2,
     });
     if (time === 1) {
       flight = null;
@@ -92,7 +109,7 @@ export function createView({ latitude, longitude, distance }) {
     return {
       latitude: from.latitude + change.north,
       longitude: from.longitude + change.east,
-      distance: from.distance + change.inward,
+      distance: change.distance,
     };
   }
 

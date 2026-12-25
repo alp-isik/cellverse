@@ -59,8 +59,8 @@ const ROADS_AT_PLACE_DISTANCE = 2;
 const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;
 // How the globe goes to a camera. headMs: how long the globe shows before the picture may cover it.
-const FROM_CLICK = { headMs: 120, flightMs: 900 };
-const FROM_FAR = { headMs: 1100, flightMs: 1700 };
+const FROM_CLICK = { headMs: 160, flightMs: 900 };
+const FROM_FAR = { headMs: 1000, flightMs: 1700 };
 const AT_ONCE = { headMs: 0, flightMs: 0 };
 // How long the Earth takes to move aside for a window.
 const ASIDE_MS = 700;
