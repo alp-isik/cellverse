@@ -4,7 +4,7 @@ import { NEAREST } from "../globe/view.js";
 import { GAP_PIXELS, chooseNames } from "./choose-names.js";
 
 const FAR_NAMES = 10;
-const NEAR_NAMES = 34;
+const NEAR_NAMES = 55;
 // A phone has less room: one name for so many pixels of the window.
 const PIXELS_PER_NAME = 32000;
 // A name fades in on the way from the edge of the Earth (0) to its middle (1).
@@ -24,7 +24,6 @@ export function createNames(layer, globe, places, getTaken) {
   const shown = new Map();
   const free = [];
   const spot = new Vector3();
-  const { points } = places;
 
   function getWidth(index) {
     if (!widths.has(index)) {
@@ -38,9 +37,10 @@ export function createNames(layer, globe, places, getTaken) {
     const eye = globe.camera.position;
     const { distance } = globe.view;
     const { width, height } = globe.size;
+    const { all, points } = places;
     const edge = 1 / distance;
     const spots = [];
-    for (let index = 0; index < places.all.length && spots.length < most; index++) {
+    for (let index = 0; index < all.length && spots.length < most; index++) {
       const at = index * 3;
       const facing =
         (points[at] * eye.x + points[at + 1] * eye.y + points[at + 2] * eye.z) / distance;

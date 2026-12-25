@@ -19,6 +19,8 @@ import { followFixedBoxes } from "./screen/fixed-boxes.js";
 import { createTour } from "./screen/tour.js";
 import { showNote, updateWords } from "./screen/words.js";
 
+// From so near, the globe has room for the names of small places too.
+const NEAR_DISTANCE = 3;
 const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;
 // How the globe goes to a camera. headMs: how long the globe shows before the picture may cover it.
@@ -123,6 +125,18 @@ addEventListener("keydown", (event) => {
   cameraView.skip();
   if (event.key === "Escape" && cameraView.getCamera() !== null) {
     location.hash = "";
+  }
+});
+
+// ---------- Small places, for who comes close ----------
+
+let isSmallAsked = false;
+
+globe.onFrame(() => {
+  const isNear = cameraView.getCamera() === null && globe.view.distance < NEAR_DISTANCE;
+  if (isNear && !isSmallAsked && lists.places !== null) {
+    isSmallAsked = true;
+    lists.places.addSmall().then(globe.requestDraw);
   }
 });
 

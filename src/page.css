@@ -378,7 +378,11 @@ body:not(.is-in-camera) .for-camera,
   color: var(--quiet);
   font-size: 0.8125rem;
   line-height: 1.4;
-  text-shadow: 0 0 6px var(--space);
+  /* Clouds may lie right under it. */
+  text-shadow:
+    0 0 2px var(--space),
+    0 0 6px var(--space),
+    0 0 12px var(--space);
 }
 
 /* The words, the buttons and the credits lie under each other when they do not fit side by side. A phone on its side has no room
