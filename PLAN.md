@@ -6,8 +6,6 @@
 
 **First, the second round on the globe page:**
 
-- The pictures of Galicia still lose their edges in a window of another shape: show them whole (`isWhole`), as the decision below says.
-- The tour skips a picture that is all white from fog or snow.
 - The sea around Hawaii shows edges from very near.
 - Cameras in the Alps that lay in clouds: another look on a clear day.
 - The window "About" gets better: both tabs, "How it works" and "The story".
@@ -47,7 +45,7 @@
 - **The age of a picture always shows, and never a guess.** Fintraffic, USGS, ESO and NOAA send the time. A picture of theirs without one is not shown, because the grey card for a broken camera has none. The other sources do not tell the time, or do not let the page read it (`isImageOnly`): there the line says when the picture was loaded, and "age unknown".
 - **A source that lets a page show a picture but not read it (no CORS) shows as a plain image,** when its terms allow that. No server of our own fetches it in between. Why: that would go around the choice of the source.
 - **A camera comes in only when its view is worth a minute:** mountains, sea, a lake, a harbor, a skyline, a village. Judged by a picture taken by day, and its picture must be of now. Out: views where a road, a lamp or a sign is the main thing. Why: 60 beautiful views are worth more than 500 roads, so of the 166 road stations of Iceland only 5 are in.
-- **The pictures of Galicia show whole, never cropped.** Why: their license (CC BY-SA) asks who changes a picture to share it the same way.
+- **The pictures of Galicia show whole, never cropped,** in the window and in the saved list (`isWhole`). Why: their license (CC BY-SA) asks who changes a picture to share it the same way. The other rules of foto-webcam.eu are not theirs: each one has a field of its own (`page`, `everyMinutes`).
 - **A source with a new address for each picture** (Japan) has a page that names the newest one, and lets other pages read it. The app reads that page first (`isNamedInPage`). Why: no server of our own is needed, and the time of the picture is known.
 - **The terms are read at the source before a camera comes in.** Left out:
   - Hong Kong Observatory: only for non-commercial use, with its long disclaimer on the page, and the user must cover the costs of the government in a dispute.
@@ -66,6 +64,7 @@
 - **Each camera has its own address** (`#rovaniemi-napapiiri`). Why: a link can be shared, and the buttons of the browser work as on any page. Turning and zooming add nothing to the history, and the whole tour is one step in it.
 - **A click opens a camera within 100 km, else it says that none is near.** Why: a jump to another country would feel broken.
 - **Random and the tour go only to the good cameras,** picked by eye (`good-views.js`), and in the dark only to those with light. A round takes at most 3 cameras of one source, and the next one comes from another source than the last. Why: most road cameras show only a road, and the tour should feel like the world, not like one country.
+- **Random and the tour pass by a picture that shows nothing:** fog, snow on the lens, a dead camera, a black night (`next-camera.js`, `empty-picture.js`). Judged is the picture that loads ahead anyway, at 128 x 72 pixels, by its edges and in the dark also by its lamps, never by its mean light. Why: a snowy mountain is as white as fog, and a town at night as dark as a dead camera. In doubt a picture stays in. After 5 empty ones in a row the next one shows as it is, so no source after source is asked. By hand, by link and from the saved list a camera always shows. A source that a page may not read (`isImageOnly`) cannot be judged, and stays in.
 - **Two dots never touch, at any height, also with their light** (`GAP` in `camera-dots.js`, checked by a test). Each one lies flat on its real place and keeps its size on the screen. Where many cameras stand close, only some have a dot from far, the good ones first, and more come on the way in (`dot-gaps.js`). The saved ones come before the good ones, so their dot with its thin ring shows from far too. The ring lies inside of the light of the dot. Why: dots that stack look like a blurry spot.
 - **One place has one dot.** Of the 811 stations of Finland, those less than 1.5 km from each other are one place, and the best one stays (`build-stations.js`): 678.
 - **The dots are sky blue, `#5ab4ff`: final (2026-12-25).** One value, `--camera-dot` in `page.css`, and a sharp core with a small soft light (`dot-style.js`). Its middle is lighter only in the night: on a white cloud it would look like a ring. Why: friendly, a window to look out of. No to red (it feels like spying), pink, mint, green, white and amber (they mix with the city lights or the land), matte paint and a strong glow.

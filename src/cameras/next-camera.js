@@ -22,7 +22,7 @@ export function createNextCamera({ getCameras, getHere }) {
     }
   }
 
-  // Gives true when the camera is still the next one.
+  // Gives true when the camera is still the next one, so it can load its full picture.
   async function judge(camera, loading) {
     const isPassed = (await showsNothing(camera, loading)) && passed < MOST_PASSED;
     if (camera !== next) {
@@ -45,9 +45,9 @@ export function createNextCamera({ getCameras, getHere }) {
     }
   }
 
-  function chooseFirst() {
+  function chooseFirst(withFull) {
     passed = 0;
-    isFullWanted = false;
+    isFullWanted = withFull;
     choose(getCameras().getNextGood(new Date()));
   }
 
@@ -58,18 +58,19 @@ export function createNextCamera({ getCameras, getHere }) {
       return false;
     }
     if (next === null || !cameras.isStillNext(next, getHere(), new Date())) {
-      chooseFirst();
+      chooseFirst(false);
     }
     return true;
   }
 
   return {
     prepare,
-    // Shows the next camera as it is now, and chooses the one after it.
-    take(show) {
+    // Shows the next camera as it is now, and chooses the one after it. withFull: true for the tour, that goes there in some seconds. The
+    // full picture then comes after the look at the small one, so no large empty one is loaded.
+    take(show, withFull = false) {
       if (prepare()) {
         show(next);
-        chooseFirst();
+        chooseFirst(withFull);
       }
     },
     // Someone is about to go there: the full picture comes at once.
@@ -78,10 +79,6 @@ export function createNextCamera({ getCameras, getHere }) {
       if (next !== null) {
         loadFull();
       }
-    },
-    // The tour goes there in some seconds: the full picture comes after the look at the small one, so no large empty one is loaded.
-    loadFullyLater() {
-      isFullWanted = true;
     },
     // The kind of cameras has changed.
     forget() {

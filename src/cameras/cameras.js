@@ -68,29 +68,23 @@ export function createCameras(all, mayShow = () => true) {
     return mixed;
   }
 
-  // The next one of the good cameras. In the dark: only the ones with light.
+  // The next one of the good cameras, from another source than the last. In the dark: only the ones with light.
   function getNextGood(date) {
-    row = row.filter((camera) => isWorthALook(camera, date));
-    if (row.length === 0) {
-      row = mixRow(date);
-    }
     before = last;
-    last = row.shift();
-    return last;
-  }
-
-  // When the last one shows nothing: another one in its place. The one before it is still on the screen, so its source does not come again.
-  function getAnotherGood(date) {
-    last = before;
-    const isOther = ({ source }) => source !== last?.source;
+    const isOther = ({ source }) => source !== before?.source;
     row = row.filter((camera) => isWorthALook(camera, date));
     if (!row.some(isOther)) {
       const mixed = mixRow(date);
       row = row.length === 0 || mixed.some(isOther) ? mixed : row;
     }
-    // The first one of another source comes to the front. With only one source there is none.
-    const [other] = row.splice(Math.max(0, row.findIndex(isOther)), 1);
-    row.unshift(other);
+    // With only one source there is no other: then the first one.
+    [last] = row.splice(Math.max(0, row.findIndex(isOther)), 1);
+    return last;
+  }
+
+  // When the last one shows nothing: another one in its place. The source of the one before it, still on the screen, does not come again.
+  function getAnotherGood(date) {
+    last = before;
     return getNextGood(date);
   }
 

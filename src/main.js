@@ -324,8 +324,7 @@ function showInTour(camera) {
 }
 
 function goToNextOfTour() {
-  nextCamera.take(showInTour);
-  nextCamera.loadFullyLater();
+  nextCamera.take(showInTour, true);
 }
 
 randomButton.addEventListener("click", goToRandom);
