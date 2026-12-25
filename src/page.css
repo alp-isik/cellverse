@@ -850,8 +850,9 @@ html:not(.shows-deep-land) .for-deep-land,
   transition-property: opacity, translate;
 }
 
-/* The credit of a picture stays with it: its license asks for that. */
-.is-resting :is(#words, #corner > #utc, #corner > .credits.for-camera, #camera-count.is-ready) {
+/* The credit of a picture and of the finest land stays with it: their licenses ask for that. */
+.is-resting :is(#words, #corner > #utc, #corner > .credits.for-camera, #camera-count.is-ready),
+.shows-deep-land .is-resting #corner #globe-credit.is-ready {
   opacity: 0.85;
   transition-duration: 1200ms;
 }
@@ -868,7 +869,8 @@ html:not(.shows-deep-land) .for-deep-land,
   translate: 0 calc(var(--under-utc) * 1.125rem);
 }
 
-.is-resting.is-in-camera #utc {
+.is-resting.is-in-camera #utc,
+.shows-deep-land .is-resting #utc {
   translate: 0 1.125rem;
 }
 
@@ -891,7 +893,8 @@ html:not(.shows-deep-land) .for-deep-land,
     translate: 0 calc(var(--under-utc) * 1.125rem + 1px);
   }
 
-  .is-resting.is-in-camera #utc {
+  .is-resting.is-in-camera #utc,
+  .shows-deep-land .is-resting:not(.is-in-camera) :is(#words, #utc) {
     translate: none;
   }
 }

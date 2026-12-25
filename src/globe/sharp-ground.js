@@ -175,7 +175,11 @@ export function createSharpGround(globe, uniforms) {
       }
       Object.assign(tile, loaded ?? {}, { state: loaded === null ? "sea" : "loaded" });
     } catch {
+      if (tiles.get(tile.key) !== tile) {
+        return;
+      }
       Object.assign(tile, { state: "failed", failedMs: performance.now() });
+      setTimeout(lookSoon, ASK_AGAIN_MS);
     }
     globe.requestDraw();
   }
@@ -195,7 +199,7 @@ export function createSharpGround(globe, uniforms) {
     const keys = new Set(wanted.map(({ key }) => key));
     for (const tile of [...tiles.values()]) {
       tile.isWanted = keys.has(tile.key);
-      const isOld = tile.state === "failed" && performance.now() - tile.failedMs > ASK_AGAIN_MS;
+      const isOld = tile.state === "failed" && performance.now() - tile.failedMs >= ASK_AGAIN_MS;
       if (isOld || (!tile.isWanted && ["asked", "loaded"].includes(tile.state))) {
         forget(tile);
       }
@@ -208,11 +212,6 @@ export function createSharpGround(globe, uniforms) {
         load(tile);
       }
     }
-    // The source of the finest parts stands on the page as long as they are in the window.
-    document.documentElement.classList.toggle(
-      "shows-deep-land",
-      needed.some(({ level }) => level.source === "deep"),
-    );
     globe.requestDraw();
     if (isMoving) {
       lookSoon();
@@ -278,6 +277,7 @@ export function createSharpGround(globe, uniforms) {
     });
     const level = GROUND_LEVELS.indexOf(getLevel(view));
     let isMoving = false;
+    let showsDeep = false;
     for (const tile of tiles.values()) {
       if (tile.state !== "here") {
         continue;
@@ -292,7 +292,10 @@ export function createSharpGround(globe, uniforms) {
         store.show(tile, tile.layer, tile.share);
         isMoving = true;
       }
+      showsDeep ||= tile.level.source === "deep" && tile.share > 0;
     }
+    // The source of the finest parts stands on the page as long as they show.
+    document.documentElement.classList.toggle("shows-deep-land", showsDeep);
     if (isComplete && !isMoving && !isSharp) {
       performance.mark("ground-sharp");
     }

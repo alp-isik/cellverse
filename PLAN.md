@@ -23,7 +23,11 @@
 
 ## Decisions
 
-- **The clean Earth is our own file, only the clouds come live.** Why: the globe stands at once, also offline. From NASA's photo of yesterday the app takes only what is white, so the strips of the satellite never show.
+- **The Earth is our own file, and only the clouds and the finest land come live.** Why: the globe stands at once, also offline. From NASA's photo of yesterday the app takes only what is white, so the strips of the satellite never show. On the way down the clouds go: from near that photo is too coarse.
+- **From near the Earth is made of small parts in three levels of our own** (`public/globe/land`, 27 MB, made once by `tools/build-land.py`). They load for the place where a zoom or a flight will end, the middle first, and a coarser level lies under them (`sharp-ground.js`). Why: nobody should see a coarse Earth get sharp.
+- **The finest land is Sentinel-2 cloudless of 2016 by EOX,** live, and only for a view that rests. Its colors are pulled to those of NASA. Why 2016: it is CC BY 4.0, and the newer years are not for commercial use. EOX promises no uptime, so without it our own land stays, with no error. Its credit shows as long as its land does, also on the quiet screen.
+- **At night from near the land shows in the moonlight, and the glow of the towns falls evenly on the way down.** Why: else all is black, or one yellow spot under the names.
+- **Limits for the sharp Earth:** about 2 MB for one place on a phone, and no frame over 50 ms. A slow line gets half the pixels, and nothing ahead of time.
 - **The app names each source that asks for it.** Natural Earth is public domain and stands only in the README. Why: the line on the screen must stay short. The build writes the license of three.js to `licenses.md`.
 - **A camera that failed is asked again each minute** while someone stays on it and the page is in view. Why: most of them are back soon, and more often would be a load for the source.
 - **Without WebGL the page says why, and shows no buttons.** Why: every part stands on the globe.
