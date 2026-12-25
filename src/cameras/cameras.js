@@ -68,10 +68,14 @@ export function createCameras(all) {
     return last;
   }
 
+  // A camera that was chosen some time ago can be on the screen by now, or in the dark.
+  const isStillNext = (camera, here, date) => camera !== here && isWorthALook(camera, date);
+
   return {
     all,
     points,
     getNextGood,
+    isStillNext,
     findByAddress: (id) => byAddress.get(id) ?? null,
     findNearest(place) {
       const { index, km } = findNearest(points, place);

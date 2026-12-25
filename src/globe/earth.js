@@ -67,15 +67,23 @@ export function createEarth(globe) {
     globe.requestDraw();
   }
 
+  // Each map that comes shows, also when another one does not. Without a map of the ground there is no Earth.
   async function showMaps(folder, priority) {
-    await Promise.all(
+    const answers = await Promise.allSettled(
       Object.entries(MAPS).map(async ([uniform, name]) => {
         const map = await loadMap(folder, name, { sharpness, priority });
         uniforms[uniform].value?.dispose();
         uniforms[uniform].value = map;
       }),
     );
+    if (uniforms.uEarth.value !== null) {
+      globe.scene.add(mesh);
+    }
     globe.requestDraw();
+    const failed = answers.find(({ status }) => status === "rejected");
+    if (failed !== undefined) {
+      throw failed.reason;
+    }
   }
 
   async function showClouds(fadeMs) {
@@ -94,10 +102,7 @@ export function createEarth(globe) {
   return {
     uniforms,
     setTime,
-    showFirst: async () => {
-      await showMaps("/globe/first/", "high");
-      globe.scene.add(mesh);
-    },
+    showFirst: () => showMaps("/globe/first/", "high"),
     showFine: () => showMaps("/globe/", "low"),
     showClouds: () => showClouds(CLOUDS_FADE_MS),
   };

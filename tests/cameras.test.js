@@ -93,3 +93,13 @@ test("in the dark the row has only cameras that see something, also with one sou
     expect(getNextGood(NIGHT).isGoodAtNight).toBe(true);
   }
 });
+
+test("a camera that was chosen before is not the next one when it shows already, or in the dark", () => {
+  const dayOnly = cameras.findByAddress("yellowstone-lake");
+  const alsoAtNight = cameras.findByAddress("kilauea");
+  const nightThere = new Date("2026-12-25T08:00:00Z");
+  expect(cameras.isStillNext(alsoAtNight, null, nightThere)).toBe(true);
+  expect(cameras.isStillNext(alsoAtNight, alsoAtNight, nightThere)).toBe(false);
+  expect(cameras.isStillNext(dayOnly, null, nightThere)).toBe(false);
+  expect(cameras.isStillNext(dayOnly, null, new Date("2026-12-25T19:00:00Z"))).toBe(true);
+});

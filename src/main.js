@@ -13,7 +13,7 @@ import { createSpace } from "./globe/space.js";
 import { createNames } from "./places/names.js";
 import { loadPlaces } from "./places/places.js";
 import { showGlobeCredit } from "./screen/credits.js";
-import { getLabelBox } from "./screen/place-label.js";
+import { getLabelBox, updateLabel } from "./screen/place-label.js";
 import { createPointing } from "./screen/pointing.js";
 import { createSearch } from "./screen/search.js";
 import { followFixedBoxes } from "./screen/fixed-boxes.js";
@@ -67,7 +67,7 @@ function followAddress() {
     tour.stop();
   }
   isTourStep = false;
-  const id = decodeURIComponent(location.hash.slice(1));
+  const id = location.hash.slice(1);
   const camera = lists.cameras.findByAddress(id);
   if (camera !== null) {
     pointing.leave();
@@ -110,7 +110,7 @@ function goToPlace(entry) {
   }
 }
 
-createSearch({
+const search = createSearch({
   getLists: () => lists,
   goToCamera: (camera) => goTo(camera, FROM_FAR),
   goToPlace,
@@ -125,6 +125,18 @@ function chooseNext() {
   getSmallPicture(next).catch(() => {});
 }
 
+// Gives false as long as there are no cameras.
+function hasNext() {
+  if (lists.cameras === null) {
+    return false;
+  }
+  const here = cameraView.getCamera();
+  if (next === null || !lists.cameras.isStillNext(next, here, new Date())) {
+    chooseNext();
+  }
+  return true;
+}
+
 function loadNextFully() {
   if (next !== null) {
     getFullPicture(next).catch(() => {});
@@ -132,7 +144,7 @@ function loadNextFully() {
 }
 
 function goToRandom() {
-  if (next !== null) {
+  if (hasNext()) {
     const camera = next;
     goTo(camera, FROM_FAR);
     chooseNext();
@@ -141,7 +153,7 @@ function goToRandom() {
 
 // The whole tour is one step in the history, so Back leaves it with one press.
 function goToNextOfTour() {
-  if (next === null) {
+  if (!hasNext()) {
     return;
   }
   isTourStep = true;
@@ -197,6 +209,7 @@ setTime();
 setInterval(setTime, MINUTE_MS);
 setInterval(() => {
   updateWords();
+  updateLabel();
   cameraView.renew();
 }, SECOND_MS);
 
@@ -204,6 +217,7 @@ setInterval(() => {
 
 async function startCameras() {
   lists.cameras = await loadCameras();
+  search.listsHaveCome();
   const color = getComputedStyle(canvas).getPropertyValue("--camera-dot");
   lists.dots = createCameraDots(globe, lists.cameras, color);
   followAddress();
@@ -212,6 +226,7 @@ async function startCameras() {
 
 async function startPlaces() {
   lists.places = await loadPlaces();
+  search.listsHaveCome();
   await document.fonts.ready;
   const getFixedBoxes = followFixedBoxes(document.querySelectorAll("#words, #controls, .credits"));
   createNames(document.getElementById("names"), globe, lists.places, () =>
@@ -219,14 +234,17 @@ async function startPlaces() {
   );
 }
 
+// A part that does not come never stops the others.
+const goOn = (part) => part.catch((error) => console.error(error));
+
 const hasCamera = location.hash.length > 1;
 if (hasCamera) {
-  await startCameras();
+  await goOn(startCameras());
 }
-await earth.showFirst();
+await goOn(earth.showFirst());
 performance.mark("globe-first");
-await Promise.all([hasCamera || startCameras(), startPlaces(), earth.showFine()]);
+await Promise.all([hasCamera || goOn(startCameras()), goOn(startPlaces()), goOn(earth.showFine())]);
 performance.mark("globe-fine");
-chooseNext();
+hasNext();
 // Without the clouds of NASA the clean Earth stays.
 earth.showClouds().then(showGlobeCredit, () => showGlobeCredit(null));
