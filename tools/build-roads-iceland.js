@@ -68,15 +68,8 @@ function toRow({ Myndavel, NrVegur, Skyring, Slod, Breidd, Lengd }) {
 }
 
 const list = JSON.parse(await fs.readFile(process.argv[2], "utf8"));
-const inTheApp = CAMERAS_OF_ICELAND.map(({ fullPicture, latitude, longitude }) => [
-  readId(fullPicture),
-  "",
-  "",
-  latitude,
-  longitude,
-]);
 const stations = [...Map.groupBy(list, ({ Maelist_nr }) => Maelist_nr).values()];
 const rows = stations.map(pickView).filter(Boolean).map(toRow);
-const kept = keepApart([...inTheApp, ...rows]).slice(inTheApp.length);
+const kept = keepApart(rows, CAMERAS_OF_ICELAND);
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${stations.length} stations to ${fileURLToPath(OUT)}`);

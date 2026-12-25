@@ -9,6 +9,7 @@ import { SOUTH_AMERICA } from "./south-america.js";
 import { AFRICA } from "./africa.js";
 import { MIDDLE_EAST } from "./middle-east.js";
 import { EUROPE } from "./europe.js";
+import { SOUTH_EUROPE } from "./south-europe.js";
 import { NORDIC } from "./nordic.js";
 
 const WATCH = "https://www.youtube.com/watch?v=";
@@ -171,6 +172,7 @@ export const FILMS = [
   ...AFRICA,
   ...MIDDLE_EAST,
   ...EUROPE,
+  ...SOUTH_EUROPE,
   ...NORDIC,
 ].map(toFilm);
 

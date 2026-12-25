@@ -28,10 +28,10 @@ export function nameTown(spot) {
   return place.km < PLACE_KM ? places[place.index].name : null;
 }
 
-// Keeps a row only when no row before it stands too near.
-export function keepApart(rows) {
+// Keeps a row only when no row before it stands too near, and no camera that is in the app already.
+export function keepApart(rows, inTheApp = []) {
   const kept = [];
-  const points = [];
+  const points = [...toPoints(inTheApp)];
   for (const row of rows) {
     const [, , , latitude, longitude] = row;
     if (findNearest(points, { latitude, longitude }).km >= APART_KM) {
