@@ -1,0 +1,182 @@
+<dialog id="about" aria-label="About Meanwhile">
+  <div class="about-window" tabindex="-1">
+    <div class="about-top">
+      <div role="tablist" aria-label="About Meanwhile">
+        <button id="how-tab" type="button" role="tab" aria-controls="how-panel" autofocus>
+          How it works
+        </button>
+        <button id="story-tab" type="button" role="tab" aria-controls="story-panel">
+          The story
+        </button>
+      </div>
+      <button id="about-close" type="button" aria-label="Close" title="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+
+    <div id="how-panel" role="tabpanel" aria-labelledby="how-tab" tabindex="0">
+      <p class="about-first">
+        The Earth as it is right now, made from open pictures and open data.
+      </p>
+
+      <section>
+        <h2>The Earth</h2>
+        <p>
+          The land and the sea are satellite pictures of NASA, put together from many clear days.
+          The snow and the sea ice are the usual ones of this month.
+        </p>
+      </section>
+      <section>
+        <h2>The clouds</h2>
+        <div>
+          <p id="about-clouds">
+            They are real, from a photo that the satellite
+            <span class="about-whole">NOAA-20</span> took on
+            <span id="about-cloud-day" class="about-whole"></span>. It needs a day to see the whole
+            Earth, so the clouds are never quite live.
+          </p>
+          <p id="about-no-clouds"></p>
+        </div>
+      </section>
+      <section>
+        <h2>Day and night</h2>
+        <p>
+          The app works out where the sun stands at this moment. Right now it is straight overhead
+          at
+          <span id="about-sun" class="about-whole"></span>.
+        </p>
+      </section>
+      <section>
+        <h2>The city lights</h2>
+        <p>
+          They come from a map that NASA made of the Earth at night in 2016. They show where cities
+          shine, not which lamps are on now.
+        </p>
+      </section>
+      <section>
+        <h2>From near</h2>
+        <p>
+          Zoom in, and sharper land comes. The finest is from the
+          <span class="about-whole">Sentinel-2</span> satellites, in pictures of 2016. The clouds
+          go, so you can see the ground. At night it lies in moonlight, also when the real moon is
+          down.
+        </p>
+      </section>
+      <section>
+        <h2>The dots</h2>
+        <p>
+          Each <i></i> is a live camera<span id="about-count"></span>. Their owners share the
+          pictures with everybody: road offices, weather services, volcano watchers and
+          observatories. You see the newest picture, not a film. When the camera tells its time, the
+          age of the picture stands next to it.
+        </p>
+      </section>
+      <section>
+        <h2>The weather</h2>
+        <p>
+          The temperature and the sky at a place come from Open-Meteo. Weather models work them out
+          for now, so they can differ a little from what the camera sees.
+        </p>
+      </section>
+      <section>
+        <h2>The sun and the moon</h2>
+        <div>
+          <p>
+            Both stand where they really are, and the moon has its real phase. They look 3 times
+            wider than in the real sky, so you can see the face of the moon. The Milky Way is in its
+            true place too, but the single stars are invented.
+          </p>
+          <p class="about-buttons">
+            <button id="show-sun" class="button" type="button">Show the sun</button>
+            <button id="show-moon" class="button" type="button">Show the moon</button>
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <h2>Who made what</h2>
+        <div>
+          <ul>
+            <li>
+              Earth, city lights and clouds:
+              <a href="https://earthdata.nasa.gov/gibs">NASA GIBS</a>, part of NASA's Earth Science
+              Data and Information System (ESDIS)
+            </li>
+            <li>
+              Finest land: <a href="https://cloudless.eox.at">EOxCloudless</a> by EOX IT Services
+              GmbH, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Contains
+              modified Copernicus Sentinel data 2016.
+            </li>
+            <li>
+              Moon:
+              <a href="https://svs.gsfc.nasa.gov/4720">NASA's Scientific Visualization Studio</a>
+            </li>
+            <li>
+              Snow of each month: ERA5,
+              <a href="https://climate.copernicus.eu/">Copernicus Climate Change Service</a>,
+              <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, with coasts of
+              <a href="https://www.naturalearthdata.com/">Natural Earth</a>
+            </li>
+            <li>
+              Weather: <a href="https://open-meteo.com/">Open-Meteo</a>,
+              <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+            </li>
+            <li>
+              Names of places: <a href="https://www.geonames.org/">GeoNames</a>,
+              <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+            </li>
+            <li>
+              Letters: <a href="https://github.com/indestructible-type/Jost">Jost</a> by The Jost
+              Project Authors, <a href="/fonts/jost/OFL.txt">SIL Open Font License 1.1</a>
+            </li>
+            <li>Drawing: <a href="https://threejs.org/">three.js</a>, MIT</li>
+          </ul>
+          <h3>The cameras</h3>
+          <ul id="about-sources"></ul>
+        </div>
+      </section>
+    </div>
+
+    <div id="story-panel" role="tabpanel" aria-labelledby="story-tab" tabindex="0" hidden>
+      <p class="about-first">Somewhere it is morning now, and somewhere it is night.</p>
+
+      <section>
+        <h2>Painted cities</h2>
+        <p>
+          Before Meanwhile there was Postcard Earth: painted cities with the real time and the real
+          weather. Each new city needed a new painting, so the world grew slowly.
+        </p>
+      </section>
+      <section>
+        <h2>Real places</h2>
+        <p>
+          Open cameras show the place itself, and their pictures renew themselves. So Meanwhile
+          began in December 2026, with the real Earth and real cameras.
+        </p>
+      </section>
+      <section>
+        <h2>The first globe</h2>
+        <p>
+          First came the Earth: the ground, the snow of the month, the lights of the cities and the
+          clouds. Then came the road cameras of Finland, hundreds of small dots. A click flies down
+          to one, and its picture fills the screen.
+        </p>
+      </section>
+      <section>
+        <h2>The wide world</h2>
+        <p>
+          Then came volcanoes, mountains, coasts, telescopes and the South Pole. The sun and the
+          moon took their true places, and the land got sharp from near.
+        </p>
+      </section>
+      <section>
+        <h2>Fast and quiet</h2>
+        <p>
+          Two things took the most care. Something true shows at once: a small Earth before the fine
+          one, a soft picture before the sharp one. And it stays calm: no sound, no film, and no
+          camera opens until you ask for it.
+        </p>
+      </section>
+    </div>
+  </div>
+</dialog>

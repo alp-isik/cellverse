@@ -8,11 +8,15 @@ import { createEarth } from "./globe/earth.js";
 import { getFirstView } from "./globe/first-view.js";
 import { createGlobe } from "./globe/globe.js";
 import { addHands } from "./globe/hands.js";
+import { getMoonPoint } from "./globe/moon.js";
 import { createPlus } from "./globe/plus.js";
+import { getSkyView } from "./globe/sky-view.js";
 import { createSpace } from "./globe/space.js";
+import { getSunPoint } from "./globe/sun.js";
 import { createTurn } from "./globe/turn.js";
 import { createNames } from "./places/names.js";
 import { loadPlaces } from "./places/places.js";
+import { createAbout } from "./screen/about/about.js";
 import { showGlobeCredit } from "./screen/credits.js";
 import { getLabelBox, updateLabel } from "./screen/place-label.js";
 import { onKey } from "./screen/keys.js";
@@ -77,9 +81,12 @@ const pointing = createPointing(globe, {
 });
 const tour = createTour(document.getElementById("tour"), goToNextOfTour);
 const turn = createTurn(globe, mayTurn);
+// Someone asked for the sun or the moon: the Earth waits, or it would turn them out of the window.
+let isAtSky = false;
 addHands(canvas, globe, pointing, isCalm, turn.isTurning);
 for (const type of ["pointerdown", "wheel", "keydown", "input"]) {
   addEventListener(type, turn.wait, { passive: true });
+  addEventListener(type, () => (isAtSky = false), { passive: true });
 }
 canvas.addEventListener("pointermove", ({ clientX, clientY }) => {
   if (globe.pick(clientX, clientY) !== null) {
@@ -92,7 +99,7 @@ function mayTurn() {
   const { classList } = document.body;
   const hasOwnWords = classList.contains("is-in-camera") || classList.contains("is-at-place");
   const isTyping = document.activeElement?.id === "search-text";
-  return !isCalm() && !hasOwnWords && !isTyping && !pointing.isOnDot();
+  return !isCalm() && !isAtSky && !hasOwnWords && !isTyping && !pointing.isOnDot();
 }
 
 createQuietScreen({
@@ -162,6 +169,34 @@ const search = createSearch({
   getLists: () => lists,
   goToCamera: (camera) => goTo(camera, FROM_FAR),
   goToPlace,
+});
+
+// ---------- The window About, and the way to the sun and the moon ----------
+
+function flyToSky(point) {
+  mark.putOn(null);
+  showGlobeWords();
+  const view = getSkyView(point, globe.size, globe.camera.fov, globe.getHomeDistance());
+  globe.flyTo(view, isCalm() ? 0 : FROM_FAR.flightMs);
+  isAtSky = true;
+}
+
+// getPoint: gives the place on the Earth that has it straight overhead.
+function showInSky(getPoint) {
+  const fly = () => flyToSky(getPoint(new Date()));
+  if (cameraView.getCamera() === null) {
+    fly();
+  } else {
+    // followAddress hears it first, and closes the camera.
+    addEventListener("hashchange", fly, { once: true });
+    location.hash = "";
+  }
+}
+
+const about = createAbout({
+  getCameras: () => lists.cameras?.all ?? [],
+  showSun: () => showInSky(getSunPoint),
+  showMoon: () => showInSky(getMoonPoint),
 });
 
 // ---------- The next camera, loaded before it is needed ----------
@@ -305,4 +340,6 @@ await Promise.all([hasCamera || goOn(startCameras()), goOn(startPlaces()), goOn(
 performance.mark("globe-fine");
 hasNext();
 // Without the clouds of NASA the clean Earth stays.
-earth.showClouds().then(showGlobeCredit, () => showGlobeCredit(null));
+const cloudDay = await earth.showClouds().catch(() => null);
+showGlobeCredit(cloudDay);
+about.setCloudDay(cloudDay);

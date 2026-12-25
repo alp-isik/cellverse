@@ -1,0 +1,246 @@
+/* The window "About", and its quiet link at the end of the last line of the corner. */
+
+#about-open {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-shadow: inherit;
+  cursor: pointer;
+}
+
+/* More room for a finger than the word has. */
+#about-open::after {
+  position: absolute;
+  inset: -0.25rem -0.75rem -1rem -0.5rem;
+  content: "";
+}
+
+#corner .credits > span:last-child {
+  padding-right: 2.75rem;
+}
+
+@media (hover: hover) {
+  #about-open:hover {
+    color: var(--text);
+  }
+}
+
+.is-resting #about-open {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#about {
+  box-sizing: border-box;
+  width: min(44rem, 100vw - 2 * var(--side));
+  max-width: none;
+  height: min(44rem, 100dvh - 4rem);
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--panel);
+  color: var(--text);
+}
+
+#about::backdrop {
+  background: rgb(3 4 16 / 0.45);
+}
+
+.about-window {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  outline: none;
+}
+
+.about-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem 0 1.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+#about [role="tablist"] {
+  display: flex;
+  gap: 1.5rem;
+}
+
+#about [role="tab"] {
+  height: 3rem;
+  margin-bottom: -1px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--quiet);
+  font: inherit;
+  cursor: pointer;
+}
+
+#about [aria-selected="true"] {
+  border-color: var(--text);
+  color: var(--text);
+}
+
+#about-close {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--quiet);
+  cursor: pointer;
+}
+
+#about-close svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.6;
+}
+
+@media (hover: hover) {
+  #about :is([role="tab"], #about-close):hover {
+    color: var(--text);
+  }
+}
+
+#about :is([role="tab"], #about-close, [role="tabpanel"]):focus-visible {
+  outline-offset: -3px;
+}
+
+#about [role="tabpanel"] {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.5rem 1.75rem 2rem;
+  scrollbar-color: var(--line) transparent;
+}
+
+.about-first {
+  margin-bottom: 1.5rem;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  text-wrap: balance;
+}
+
+#about section {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  column-gap: 1.5rem;
+}
+
+#about section + section {
+  margin-top: 1.25rem;
+}
+
+#about :is(h2, h3) {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+#about :is(section p, li) {
+  color: var(--quiet);
+  text-wrap: pretty;
+}
+
+#about :is(#about-sun, #about-cloud-day) {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A name or a date with a "-" in it stays in one line. */
+.about-whole {
+  white-space: nowrap;
+}
+
+#about i {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-inline: 0.1em;
+  border-radius: 50%;
+  background: var(--camera-dot);
+}
+
+.about-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.about-buttons .button {
+  padding-inline: 1rem;
+}
+
+#about ul {
+  margin: 0;
+  padding: 0;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  list-style: none;
+}
+
+#about li + li {
+  margin-top: 0.375rem;
+}
+
+#about h3 {
+  margin: 1.25rem 0 0.375rem;
+  font-size: 0.875rem;
+}
+
+/* A phone: it fills the screen, and each title stands over its words. */
+@media (width <= 40rem) {
+  #about {
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .about-top {
+    padding: max(0.5rem, env(safe-area-inset-top)) 0.5rem 0 var(--side);
+  }
+
+  #about [role="tabpanel"] {
+    padding: 1.25rem var(--side) calc(var(--bottom) + 1rem);
+  }
+
+  #about section {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #about-open {
+    transition: opacity 150ms;
+  }
+
+  .is-resting #about-open {
+    transition-duration: 1200ms;
+  }
+
+  #about[open],
+  #about[open]::backdrop {
+    animation: come 200ms ease-out;
+  }
+}
