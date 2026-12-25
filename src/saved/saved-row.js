@@ -52,8 +52,12 @@ export function createSavedRow(camera, { open, toggle }) {
         star.textContent = "Undo";
       }
     },
-    // Without a picture the dark tile stays.
+    // Without a picture the dark tile stays. A source that wants a click on its picture to open its own page gives none here, because a
+    // click on a row goes to the camera in the app.
     async loadPicture() {
+      if (camera.page !== undefined) {
+        return;
+      }
       const { crop, focus = 0.5, isNeverCropped } = camera;
       const image = new Image();
       image.alt = "";

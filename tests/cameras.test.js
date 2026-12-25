@@ -5,6 +5,7 @@ import { CAMERAS_OF_FINLAND } from "../src/cameras/finland/finland.js";
 import { CAMERAS_OF_JAPAN } from "../src/cameras/japan/japan.js";
 import { createCameras } from "../src/cameras/cameras.js";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
+import { CAMERAS_OF_THE_ALPS } from "../src/cameras/world/alps.js";
 
 // Picked by eye, one by one.
 const CHOSEN = [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_AMERICA, ...CAMERAS_OF_JAPAN];
@@ -45,6 +46,30 @@ test("the American cameras stand in the Americas, each volcano with the observat
   expect(getSource("crater-lake").name).toBe("National Park Service");
   expect(getSource("zion").name).toBe("National Park Service");
   expect(getSource("castle-valley").name).toBe("PhenoCam Network");
+});
+
+test("the cameras of foto-webcam.eu follow its rules: 720 pixels, whole, with a link to the page of the camera", () => {
+  for (const camera of CAMERAS_OF_THE_ALPS) {
+    const page = camera.page.match(/^https:\/\/www\.foto-webcam\.eu\/webcam\/[a-z0-9-]+\/$/)[0];
+    expect(camera.fullPicture).toBe(`${page}current/720.jpg`);
+    expect(camera.smallPicture).toBeNull();
+    expect(camera.isWhole).toBe(true);
+    expect(camera.crop).toBeUndefined();
+    expect(camera.everyMinutes).toEqual({ day: 10, night: 30 });
+    expect(camera.source.name).toBe("www.foto-webcam.eu");
+  }
+});
+
+test("each camera of the Alps stands 1.5 km or more from the next one", () => {
+  const KM_IN_A_DEGREE = 111.2;
+  const getKm = (a, b) => {
+    const toEast = (a.longitude - b.longitude) * Math.cos((a.latitude * Math.PI) / 180);
+    return Math.hypot(a.latitude - b.latitude, toEast) * KM_IN_A_DEGREE;
+  };
+  for (const camera of CAMERAS_OF_THE_ALPS) {
+    const others = CAMERAS_OF_THE_ALPS.filter((other) => other !== camera);
+    expect(Math.min(...others.map((other) => getKm(camera, other)))).toBeGreaterThan(1.5);
+  }
 });
 
 test("an address gives its camera, and an unknown one gives none", () => {

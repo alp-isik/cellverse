@@ -1,6 +1,7 @@
 // The cameras around the world, each one chosen by hand. One file holds one part of the world, and ./world/sources.js the credits.
 // What each part of a camera means stands in ./cameras.js.
 import { CAMERAS_OF_AFRICA } from "./world/africa.js";
+import { CAMERAS_OF_THE_ALPS } from "./world/alps.js";
 import { CAMERAS_OF_ASIA } from "./world/asia.js";
 import { CAMERAS_OF_CATALONIA } from "./world/catalonia.js";
 import { CAMERAS_OF_EUROPE } from "./world/europe.js";
@@ -16,6 +17,7 @@ export const CAMERAS_OF_THE_WORLD = [
   ...CAMERAS_OF_NORTH_AMERICA,
   ...CAMERAS_OF_SOUTH_AMERICA,
   ...CAMERAS_OF_EUROPE,
+  ...CAMERAS_OF_THE_ALPS,
   ...CAMERAS_OF_ICELAND,
   ...CAMERAS_OF_GALICIA,
   ...CAMERAS_OF_CATALONIA,
