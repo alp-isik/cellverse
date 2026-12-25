@@ -449,7 +449,7 @@ async function startPlaces() {
   savedPanel.listsHaveCome();
   await document.fonts.ready;
   const getFixedBoxes = followFixedBoxes(
-    document.querySelectorAll("#words, #controls, #corner, #yours"),
+    document.querySelectorAll("#words, #controls, #corner, #yours, #about"),
   );
   createNames(document.getElementById("names"), globe, lists.places, () =>
     [...getFixedBoxes(), getLabelBox()].filter((box) => box !== null),

@@ -83,6 +83,11 @@
   visibility: hidden;
 }
 
+/* It fades by itself, and would shine through for that time. */
+.is-about-open #corner > #sun-place {
+  transition: none;
+}
+
 .about-top {
   display: flex;
   flex-shrink: 0;
@@ -287,7 +292,7 @@
   margin-top: 0.625rem;
 }
 
-.about-fold * + h3 {
+#about .about-fold * + h3 {
   margin-top: 0.75rem;
 }
 
@@ -380,16 +385,19 @@
     border-radius: 1.25rem 1.25rem 0 0;
   }
 
-  .is-about-open #panel {
-    visibility: hidden;
-  }
-
   .about-top {
     padding: 0.25rem 0.5rem 0 var(--side);
   }
 
   #about [role="tabpanel"] {
     padding: 1rem var(--side) calc(var(--bottom) + 0.5rem);
+  }
+}
+
+/* Here the words and the buttons would lie under the sheet, or on the small Earth. */
+@media ((width <= 60rem) and (orientation: portrait)) or (height <= 30rem) {
+  .is-about-open #panel {
+    visibility: hidden;
   }
 }
 

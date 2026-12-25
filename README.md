@@ -7,7 +7,7 @@ A calm window on the entire world, like a screensaver: clean live camera views, 
 ![The globe of Meanwhile: the Earth with its clouds, day and night, and light blue dots for the cameras](docs/globe.webp)
 
 - The globe shows the Earth as it is now: day and night, the city lights, the snow of the month and the latest clouds.
-- The sun and the moon stand where they really are, and the moon has the phase of this moment. Turn the globe to find them, or press **Show the sun** or **Show the moon** in **About**.
+- The sun and the moon stand where they really are, and the moon has the phase of this moment. Turn the globe to find them, or press **The sun** or **The moon** in **About**.
 - Each light blue dot is a live camera, and more dots show as you come closer. Click it, or anywhere near it. They stand at volcanoes in Hawaii, Alaska, Japan and New Zealand, by the red cliffs of Arizona, on the rivers and in the national parks of the United States, at the telescopes of Chile, above the clouds of Tenerife, in the Alps and the Pyrenees, on Svalbard, at the South Pole, and on every main road of Finland. More follow.
 - Drag the globe or throw it, and zoom with the wheel or two fingers. It stays sharp down to about 190 km over the ground.
 - The search (the `/` key works everywhere) finds every country and 65,000 places. A place without a camera shows its clock and its weather.
