@@ -237,6 +237,11 @@ a {
   opacity: 1;
 }
 
+/* The globe takes no fingers here, and the page must not zoom in their place: nobody could zoom it back on the globe. */
+.is-in-camera {
+  touch-action: none;
+}
+
 /* ---------- The words ---------- */
 
 #words {
@@ -314,12 +319,13 @@ a {
   pointer-events: auto;
 }
 
-/* What belongs only to the globe, only to a camera, or to a camera and a place that someone searched. */
+/* What belongs only to the globe, only to a camera, or to a camera and a place that someone searched. An id sets how some of it
+   shows, so this must be stronger. */
 body:not(.is-in-camera) .for-camera,
 body:not(.is-in-camera, .is-at-place) .for-place,
 .is-in-camera .for-globe,
 .is-at-place #hint {
-  display: none;
+  display: none !important;
 }
 
 /* ---------- The search ---------- */
@@ -328,6 +334,8 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   position: fixed;
   top: max(1.25rem, env(safe-area-inset-top));
   right: var(--side);
+  /* What it found lies over the words and the buttons. */
+  z-index: 1;
 }
 
 #search-open {
@@ -369,6 +377,9 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   border: 1px solid var(--line);
   border-radius: 1.25rem;
   background: var(--panel);
+  box-sizing: border-box;
+  max-height: calc(100dvh - 6rem);
+  overflow-y: auto;
   list-style: none;
 }
 
@@ -546,7 +557,40 @@ body:not(.is-in-camera, .is-at-place) .for-place,
 
 @media (max-height: 30rem) {
   #words {
+    --buttons: 22rem;
+
     bottom: calc(var(--bottom) + 1.5rem);
+  }
+
+  /* The lines next to the buttons end before them. */
+  #hint,
+  #picture-facts,
+  #note {
+    max-width: calc(100vw - 2 * var(--side) - var(--buttons));
+  }
+}
+
+/* A small phone on its side: the words need the room next to the buttons, so the buttons show only their icons. */
+@media (max-width: 44rem) and (max-height: 30rem) {
+  #words {
+    --buttons: 8rem;
+  }
+
+  #controls .button {
+    padding-inline: 0.7rem;
+  }
+
+  #controls .button span {
+    position: absolute;
+    width: 1px;
+    min-width: 0;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .credits {
+    max-width: calc(100% - 2 * var(--side));
   }
 }
 
@@ -559,5 +603,16 @@ body:not(.is-in-camera, .is-at-place) .for-place,
 
   #controls {
     gap: 0.5rem;
+  }
+}
+
+/* Here a long credit takes three lines. */
+@media (max-width: 23rem) and (min-height: 30rem) {
+  #words {
+    bottom: calc(var(--bottom) + 6.75rem);
+  }
+
+  #controls {
+    bottom: calc(var(--bottom) + 3.25rem);
   }
 }
