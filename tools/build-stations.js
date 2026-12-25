@@ -1,32 +1,13 @@
 // Makes src/cameras/finland/stations.json, once: the road cameras of tools/finland-views.txt, with their place and their name, from
-// Fintraffic / digitraffic.fi (CC BY 4.0). It asks once for each camera, one each 1.1 seconds, because the service allows 60 requests
-// a minute. It keeps the answers in tools/data/, so a second run asks only for new cameras: delete that folder for new names.
+// Fintraffic / digitraffic.fi (CC BY 4.0). finland-service.js keeps the answers in tools/data/.
 //
 //   node tools/build-stations.js
 import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { askStation } from "./finland-service.js";
 
-const SERVICE = "https://tie.digitraffic.fi/api/weathercam/v1/stations";
 const VIEWS = new URL("finland-views.txt", import.meta.url);
-const ANSWERS = new URL("data/stations/", import.meta.url);
 const OUT = new URL("../src/cameras/finland/stations.json", import.meta.url);
-const WAIT_MS = 1100;
-
-async function askStation(id) {
-  const file = new URL(`${id}.json`, ANSWERS);
-  try {
-    return JSON.parse(await fs.readFile(file, "utf8"));
-  } catch {
-    await new Promise((resolve) => setTimeout(resolve, WAIT_MS));
-  }
-  const response = await fetch(`${SERVICE}/${id}`);
-  if (!response.ok) {
-    throw new Error(`${id} answered ${response.status}`);
-  }
-  const answer = await response.json();
-  await fs.writeFile(file, JSON.stringify(answer));
-  return answer;
-}
 
 // "C1452601 | rovaniemi-napapiiri | 0.5 | night"
 function readView(line) {
@@ -63,7 +44,6 @@ function toStation({ id, view, focus, isGoodAtNight }, { geometry, properties })
   };
 }
 
-await fs.mkdir(ANSWERS, { recursive: true });
 const text = await fs.readFile(VIEWS, "utf8");
 const views = text
   .split(/\r?\n/)
