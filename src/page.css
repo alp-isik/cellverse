@@ -350,14 +350,32 @@ body:not(.is-in-camera, .is-at-place) .for-place,
 }
 
 #search-line {
+  position: relative;
   width: min(24rem, calc(100vw - 2 * var(--side)));
+}
+
+#search-line svg {
+  position: absolute;
+  top: 0.8125rem;
+  left: 1rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: var(--quiet);
+  stroke-linecap: round;
+  stroke-width: 1.6;
+  pointer-events: none;
+}
+
+#search-line kbd {
+  display: none;
 }
 
 #search-text {
   box-sizing: border-box;
   width: 100%;
   height: 2.875rem;
-  padding: 0 1.25rem;
+  padding: 0 1.25rem 0 2.875rem;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--panel);
@@ -524,6 +542,120 @@ body:not(.is-in-camera, .is-at-place) .for-place,
 
 #globe-credit.is-ready {
   opacity: 1;
+}
+
+/* ---------- The home of a wide window: the globe on the left, all words and buttons on the right ---------- */
+
+/* In every other state its three parts stand in the corners of the window. */
+#panel {
+  display: contents;
+}
+
+:is(#words, #search, #controls) {
+  transition: opacity 160ms;
+}
+
+.is-changing :is(#words, #search, #controls) {
+  opacity: 0;
+}
+
+/* The same words stand in aside.js. */
+@media (width > 60rem) and (height > 30rem) and (min-aspect-ratio: 5/4) {
+  /* The globe has its middle at 34% of the width, and it is 82% of the height. */
+  .is-home #panel {
+    position: fixed;
+    inset: 0 var(--side) 0 calc(34vw + 41vh + clamp(1.5rem, 4vw, 6rem));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.25rem;
+    max-width: 34rem;
+    pointer-events: none;
+  }
+
+  .is-home :is(#words, #search, #controls) {
+    position: relative;
+    inset: auto;
+  }
+
+  .is-home :is(#search, #controls) {
+    pointer-events: auto;
+  }
+
+  /* Here the words lie on space. */
+  .is-home :is(#words, #controls)::before {
+    display: none;
+  }
+
+  .is-home #title {
+    /* The M begins a bit inside of its box: now it lines up with the text under it. */
+    margin-left: -0.05em;
+    font-size: clamp(3.25rem, 6vw, 7rem);
+  }
+
+  .is-home #hint {
+    max-width: 26rem;
+    margin-top: 0.5rem;
+    font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
+    text-wrap: balance;
+  }
+
+  /* This line comes seldom, and then in the room under the buttons. */
+  .is-home #note {
+    min-height: 0;
+  }
+
+  .is-home #search-line {
+    width: auto;
+  }
+
+  .is-home #search-text {
+    height: 3.25rem;
+    background: var(--button);
+    font-size: 1.125rem;
+  }
+
+  .is-home #search-line svg {
+    top: 1rem;
+  }
+
+  .is-home #search-line:not(:focus-within) kbd {
+    position: absolute;
+    top: 0.875rem;
+    right: 1rem;
+    display: block;
+    box-sizing: border-box;
+    width: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 0.375rem;
+    color: var(--quiet);
+    font: inherit;
+    font-size: 0.875rem;
+    line-height: 1.375rem;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  /* What the search says lies over the buttons, so nothing moves. */
+  .is-home :is(#search-results, #search-message) {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+  }
+
+  .is-home #search-results {
+    max-height: calc(50dvh - 8rem);
+  }
+
+  .is-home #controls {
+    flex-wrap: wrap;
+  }
+
+  /* From nearer the Earth has the window for itself. */
+  body:not(.is-home, .is-in-camera, .is-at-place, .has-no-globe) :is(#title, #hint) {
+    visibility: hidden;
+  }
 }
 
 /* The words, the buttons and the credits lie under each other when they do not fit side by side. A phone on its side has no room

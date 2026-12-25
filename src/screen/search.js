@@ -1,5 +1,5 @@
 // The search: a quiet button, or the "/" key, opens one line of text, and the best matches show under it while someone types.
-// The arrow keys choose one, Enter goes there, and Escape closes it.
+// The arrow keys choose one, Enter goes there, and Escape closes it. On the home of a wide window the line is always there.
 import { toCameraEntry, toCountryEntries, toPlaceEntry } from "../search/entries.js";
 import { findBest } from "../search/match.js";
 
@@ -29,6 +29,7 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
   let isFilling = false;
   let hasAll = false;
   let frame = 0;
+  let isAlwaysOpen = false;
 
   const isOpen = () => !line.hidden;
 
@@ -104,22 +105,33 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
     searchAgain();
   }
 
+  function setOpen(next) {
+    button.hidden = next;
+    line.hidden = !next;
+  }
+
   function open() {
-    fill();
-    button.hidden = true;
-    line.hidden = false;
+    setOpen(true);
     text.focus();
   }
 
   function close() {
-    line.hidden = true;
-    button.hidden = false;
+    setOpen(isAlwaysOpen);
     text.value = "";
     search();
   }
 
+  // Who types while the page changes keeps the line.
+  function setAlwaysOpen(next) {
+    isAlwaysOpen = next;
+    if (document.activeElement !== text) {
+      setOpen(next);
+    }
+  }
+
   function go(entry) {
     close();
+    text.blur();
     if (entry.camera === undefined) {
       goToPlace(entry);
     } else {
@@ -148,7 +160,11 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
     },
     Escape: () => {
       close();
-      button.focus();
+      if (isAlwaysOpen) {
+        text.blur();
+      } else {
+        button.focus();
+      }
     },
   };
 
@@ -161,6 +177,7 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
       act();
     }
   });
+  text.addEventListener("focus", fill);
   text.addEventListener("input", () => {
     fill();
     // Who types fast gets one search for each frame, not one for each key.
@@ -183,7 +200,8 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
     }
   });
   addEventListener("keydown", (event) => {
-    if (event.key === "/" && !isOpen() && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const isTyping = document.activeElement === text;
+    if (event.key === "/" && !isTyping && !event.ctrlKey && !event.metaKey && !event.altKey) {
       event.preventDefault();
       open();
     }
@@ -191,6 +209,7 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
 
   return {
     // For who opened the search before the lists were here.
-    listsHaveCome: () => isOpen() && fill(),
+    listsHaveCome: () => document.activeElement === text && fill(),
+    setAlwaysOpen,
   };
 }

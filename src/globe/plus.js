@@ -3,7 +3,7 @@
 import { CanvasTexture, Sprite, SpriteMaterial, Vector3 } from "three";
 import { DEGREES, toSpherePoint } from "./sphere.js";
 
-const SIZE_PIXELS = 30;
+const SIZE_PIXELS = 24;
 const DRAWN_PIXELS = 120;
 
 // White lines with a soft dark edge, so the plus shows on clouds and on the night.

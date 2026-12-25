@@ -5,6 +5,7 @@
 ## Now
 
 **First, the look of the globe page:**
+
 - The dots: sharp and calm from far, as on Radio Garden, in a better color.
 - The plus stays flat on the screen, as on Watched. It does not bend with the Earth, and it does not go away beside the globe.
 - The globe can be thrown: it turns on after the hand lets go, and comes to rest softly.
