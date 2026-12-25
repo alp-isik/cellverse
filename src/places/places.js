@@ -1,6 +1,6 @@
 // The places of the whole world, the most important first (see tools/build-places.js). The big ones load at the start. The small
 // ones, 61,000 more, load when someone comes close or searches.
-import { findNearest, toPoints } from "../globe/sphere.js";
+import { findNearest, joinPoints, toPoints } from "../globe/sphere.js";
 
 // Within so many km a place gets its own name, and further away "Near" it.
 const IN_KM = 25;
@@ -22,13 +22,6 @@ export function readPlaces(columns) {
       isCapital: capitals.has(index),
     };
   });
-}
-
-function joinPoints(a, b) {
-  const points = new Float32Array(a.length + b.length);
-  points.set(a);
-  points.set(b, a.length);
-  return points;
 }
 
 // loadSmall: gives the list of the small places.

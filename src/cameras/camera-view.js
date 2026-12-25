@@ -1,9 +1,10 @@
-// The camera on the whole screen. The small picture shows first, soft and blurred, and the full one takes its place. The globe flies
-// to the camera behind it, so the way there hides the loading. Nobody waits for the flight: a picture that is here shows.
+// The camera on the whole screen. The globe dives to the dot of the camera, and the picture opens out of it (opening.js): the small one
+// first, soft and blurred, and the full one takes its place. Nobody waits for the flight: a picture that is here shows.
 import { getFullPicture, getNewPicture, getSmallPicture } from "../data/camera-pictures.js";
 import { createNextAsk } from "../data/next-ask.js";
 import { showPictureLink } from "../screen/picture-link.js";
 import { isFilm } from "../films/films.js";
+import { CLOSE_MS, createOpening } from "./opening.js";
 import { getMinutesNow } from "./rhythm.js";
 import {
   nameHere,
@@ -14,9 +15,12 @@ import {
 } from "../screen/words.js";
 
 const layer = document.getElementById("camera");
+const room = document.getElementById("camera-room");
 const title = document.getElementById("title");
 const globeCanvas = document.getElementById("globe");
-const DISTANCE = 1.6;
+// How near the globe comes to a camera. Who is nearer already still comes nearer, by this part of the height.
+const DISTANCE = 1.4;
+const NEARER = 0.6;
 const MINUTE_MS = 60 * 1000;
 const RENEW_AGE_MS = 11 * MINUTE_MS;
 const RENEW_WAIT_MS = 5 * MINUTE_MS;
@@ -47,6 +51,9 @@ export function createCameraView(globe, isCalm, films) {
   let isOnItsWay = false;
   let hasFailed = false;
   const nextAsk = createNextAsk();
+  const opening = createOpening(globe, room, isCalm);
+  // The globe does not fly, such as at the start with a link.
+  let isStill = false;
   // From how far the visitor looked at the globe before. Infinity: the whole Earth, also when the window turns meanwhile.
   let globeDistance = Infinity;
   let isReturning = false;
@@ -79,14 +86,17 @@ export function createCameraView(globe, isCalm, films) {
     if (!isStillWanted()) {
       return;
     }
-    const old = [...layer.children];
+    const old = [...room.children];
     picture.alt = isBlurred ? "" : `The view of the camera ${nameHere(camera)}: ${camera.spot}`;
     // The globe lies behind the picture: a click on the picture is not for it.
     globeCanvas.inert = true;
     setFrame(picture);
     picture.classList.toggle("is-blurred", isBlurred);
     picture.classList.toggle("is-whole", camera.isWhole === true);
-    layer.append(picture);
+    // The first picture comes with the opening, and each next one fades in over the one before.
+    picture.classList.toggle("is-first", !isStill && old.length === 0);
+    room.append(picture);
+    opening.open(camera, isStill);
     layer.dataset.shows = isBlurred ? "small" : "full";
     showPictureLink(camera, picture.naturalWidth / picture.naturalHeight);
     showNote("");
@@ -96,10 +106,7 @@ export function createCameraView(globe, isCalm, films) {
   // Takes the picture away, so the globe shows.
   function clear() {
     films.hide();
-    for (const picture of layer.children) {
-      picture.classList.add("is-leaving");
-      setTimeout(() => picture.remove(), FADE_MS);
-    }
+    opening.close();
     delete layer.dataset.shows;
     showPictureLink(null);
   }
@@ -113,6 +120,9 @@ export function createCameraView(globe, isCalm, films) {
       globeDistance = distance < globe.getHomeDistance() ? distance : Infinity;
     }
     camera = nextCamera;
+    isStill = isCalm() || flightMs === 0;
+    // The picture of the camera before goes back into its own dot first.
+    const leaveMs = room.children.length > 0 ? CLOSE_MS : 0;
     shown = null;
     isOnItsWay = true;
     hasFailed = false;
@@ -123,7 +133,8 @@ export function createCameraView(globe, isCalm, films) {
     globeCanvas.inert = true;
     showCameraWords(camera);
     moveFocus(title);
-    globe.flyTo({ ...camera, distance: DISTANCE }, isCalm() ? 0 : flightMs);
+    const distance = Math.min(DISTANCE, 1 + (globeDistance - 1) * NEARER);
+    globe.flyTo({ ...camera, distance }, isCalm() ? 0 : flightMs);
 
     if (isFilm(camera)) {
       await waitForHead(flightMs);
@@ -135,7 +146,7 @@ export function createCameraView(globe, isCalm, films) {
     }
 
     const [small, full] = [getSmallPicture(camera), getFullPicture(camera)];
-    const head = waitForHead(headMs);
+    const head = waitForHead(Math.max(headMs, leaveMs));
     let isFullAnswered = false;
     setTimeout(() => {
       if (isWanted() && !isFullAnswered && layer.dataset.shows === undefined) {
@@ -251,7 +262,10 @@ export function createCameraView(globe, isCalm, films) {
     close,
     leaveForGlobe,
     renew,
-    skip: () => endHead(),
+    skip() {
+      endHead();
+      opening.hurry();
+    },
     getCamera: () => camera,
     // True while the picture is on its way, and when the camera sends none.
     isWaiting: () =>

@@ -38,6 +38,8 @@ export function createSavedList({ getStorage, findCamera }) {
   return {
     getCameras,
     has: ({ id }) => ids.includes(id),
+    // Also those that no list knows yet.
+    getAddresses: () => ids,
     toggle({ id }) {
       // Another tab may have changed it.
       read();

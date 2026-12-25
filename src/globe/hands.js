@@ -1,13 +1,26 @@
 // The hand on the globe: drag to turn, wheel and pinch to zoom, and the keyboard. A press that did not move is a click.
-// All of it changes the view at once, and draws in the next frame.
+// A finger moves the view at once. The wheel, the keys and the end of a pinch give the zoom a place to go to, and it glides there.
 import { DEGREES } from "./sphere.js";
+import { NEAREST } from "./view.js";
+import { stepZoom } from "./zoom-spring.js";
 
 // A finger is never quite still.
 const CLICK_PIXELS = 6;
 const WHEEL_ZOOM = 0.0016;
-// The zoom of the wheel comes softly: each frame it goes this part of the way that is left, at 60 frames a second.
-const ZOOM_SHARE = 0.25;
-const KEY_ZOOM = 1.25;
+// How fast the zoom goes after its goal. A notch of a wheel or a key is a jump, so it gets a long glide. A trackpad moves in small
+// steps and glides by itself, so the zoom stays close to the fingers.
+const SOFT = 0.012;
+const CLOSE = 0.034;
+const NOTCH_PIXELS = 40;
+// Two fingers on a trackpad that go apart come as a wheel with the Ctrl key, with very small steps.
+const PINCH_ZOOM = 0.009;
+// Fingers on the screen that let go while they zoom: no faster than this, in parts of the height for each ms.
+const FASTEST_PINCH = 0.006;
+// The first frame after a rest is a normal one. A frame counts no longer than the other number.
+const FRAME_MS = 1000 / 60;
+const REST_MS = 200;
+const LONGEST_FRAME_MS = 50;
+const KEY_ZOOM = 1.35;
 const KEY_PIXELS = 60;
 const KEY_MS = 160;
 // A globe that is thrown turns on and comes to rest softly: after so many ms about a third of its speed is left.
@@ -43,11 +56,24 @@ export function addHands(canvas, globe, events, isCalm, isTurning) {
   let trail = [];
   let speed = { x: 0, y: 0 };
   let isGliding = false;
+  // { x, y, distance, stiffness, isByKey }: where the zoom goes, and the point of the window that stays on its place.
   let zoom = null;
+  let zoomSpeed = 0;
   // Tells the globe where the zoom ends, so the Earth there can load before.
   function setZoom(next) {
     zoom = next;
+    zoomSpeed = next === null ? 0 : zoomSpeed;
     globe.zoomTarget = next;
+  }
+
+  // factor: how many times higher or lower than where the zoom goes now.
+  function zoomBy(factor, { x, y }, stiffness, isByKey = false) {
+    const height = ((zoom?.distance ?? view.distance) - 1) * factor;
+    const farthest = Math.max(view.distance, globe.getHomeDistance());
+    const distance = Math.min(farthest, Math.max(NEAREST, 1 + height));
+    isGliding = false;
+    setZoom({ x, y, distance, stiffness, isByKey });
+    globe.requestDraw();
   }
   // Where the mouse rests over the globe, or null.
   let mouse = null;
@@ -98,7 +124,7 @@ export function addHands(canvas, globe, events, isCalm, isTurning) {
     start = fingers.size === 1 && !isCatch ? at : null;
     last = at;
     trail = [{ ...at, ms: event.timeStamp }];
-    pinch = fingers.size === 2 ? getPinch() : null;
+    pinch = fingers.size === 2 ? { ...getPinch(), trail: [] } : null;
   });
 
   canvas.addEventListener("pointermove", (event) => {
@@ -116,7 +142,7 @@ export function addHands(canvas, globe, events, isCalm, isTurning) {
       const now = getPinch();
       turn({ x: now.x - pinch.x, y: now.y - pinch.y });
       zoomAt(now, 1 + ((view.distance - 1) * pinch.apart) / now.apart);
-      pinch = now;
+      pinch = { ...now, trail: [...getFresh(event.timeStamp, pinch.trail), toMoment(event, now)] };
       return;
     }
     if (start !== null && Math.hypot(at.x - start.x, at.y - start.y) < CLICK_PIXELS) {
@@ -133,7 +159,21 @@ export function addHands(canvas, globe, events, isCalm, isTurning) {
     trail = [...getFresh(event.timeStamp), { ...at, ms: event.timeStamp }];
   });
 
-  const getFresh = (nowMs) => trail.filter(({ ms }) => nowMs - ms < THROW_MS);
+  const getFresh = (nowMs, moments = trail) => moments.filter(({ ms }) => nowMs - ms < THROW_MS);
+  const toMoment = ({ timeStamp }, { apart }) => ({ apart, ms: timeStamp });
+
+  // Fingers that let go while they zoom: the zoom goes on with their speed, slower and slower.
+  function throwZoom(nowMs) {
+    const moments = getFresh(nowMs, pinch.trail);
+    if (moments.length < 2 || isCalm()) {
+      return;
+    }
+    const [first, end] = [moments[0], moments.at(-1)];
+    const wish = Math.log(first.apart / end.apart) / Math.max(1, end.ms - first.ms);
+    const pinchSpeed = Math.min(FASTEST_PINCH, Math.max(-FASTEST_PINCH, wish));
+    zoomBy(Math.exp(pinchSpeed / SOFT), pinch, SOFT);
+    zoomSpeed = pinchSpeed;
+  }
 
   function throwGlobe(nowMs) {
     const [first, ...rest] = getFresh(nowMs);
@@ -157,6 +197,7 @@ export function addHands(canvas, globe, events, isCalm, isTurning) {
     // The mouse is back on the globe at once, also when the globe goes on turning. A finger has left it.
     mouse = event.pointerType === "mouse" ? { x: event.clientX, y: event.clientY } : null;
     if (pinch !== null) {
+      throwZoom(event.timeStamp);
       // The finger that stays does not turn the globe with a jump.
       pinch = null;
       last = [...fingers.values()][0];
@@ -188,15 +229,11 @@ export function addHands(canvas, globe, events, isCalm, isTurning) {
     "wheel",
     (event) => {
       event.preventDefault();
-      isGliding = false;
-      const height = (zoom?.distance ?? view.distance) - 1;
       const pixels = event.deltaMode === 0 ? event.deltaY : event.deltaY * 33;
-      setZoom({
-        x: event.clientX,
-        y: event.clientY,
-        distance: 1 + height * Math.exp(pixels * WHEEL_ZOOM),
-      });
-      globe.requestDraw();
+      const isNotch = Math.abs(pixels) >= NOTCH_PIXELS;
+      const speedOfZoom = event.ctrlKey && !isNotch ? PINCH_ZOOM : WHEEL_ZOOM;
+      const at = { x: event.clientX, y: event.clientY };
+      zoomBy(Math.exp(pixels * speedOfZoom), at, isNotch ? SOFT : CLOSE);
     },
     { passive: false },
   );
@@ -214,11 +251,14 @@ export function addHands(canvas, globe, events, isCalm, isTurning) {
     }
     event.preventDefault();
     mouse = null;
-    const target =
-      key.zoom === undefined
-        ? getTurned(key)
-        : { ...view, distance: 1 + (view.distance - 1) * key.zoom };
-    globe.flyTo(target, isCalm() ? 0 : KEY_MS).then(() => events.pointWithKey(middle.x, middle.y));
+    if (key.zoom !== undefined) {
+      zoomBy(key.zoom, middle, SOFT, true);
+      return;
+    }
+    setZoom(null);
+    globe
+      .flyTo(getTurned(key), isCalm() ? 0 : KEY_MS)
+      .then(() => events.pointWithKey(middle.x, middle.y));
   });
 
   // The mouse that rests stays on the Earth, or beside it, while the globe turns under it. After it the mouse points again.
@@ -240,7 +280,8 @@ export function addHands(canvas, globe, events, isCalm, isTurning) {
 
   let frameMs = 0;
   globe.onFrame((nowMs) => {
-    const ms = Math.min(50, nowMs - frameMs);
+    const passedMs = nowMs - frameMs;
+    const ms = passedMs > REST_MS ? FRAME_MS : Math.min(LONGEST_FRAME_MS, passedMs);
     frameMs = nowMs;
     if (isGliding) {
       const share = Math.exp(-ms / GLIDE_MS);
@@ -252,14 +293,16 @@ export function addHands(canvas, globe, events, isCalm, isTurning) {
       }
     }
     if (zoom !== null) {
-      const way = zoom.distance - view.distance;
-      const before = view.distance;
-      const share = isCalm() ? 1 : 1 - (1 - ZOOM_SHARE) ** (ms / 16.7);
-      zoomAt(zoom, view.distance + way * share);
+      const { x, y, distance, stiffness, isByKey } = zoom;
+      const next = stepZoom({ distance: view.distance, speed: zoomSpeed }, distance, stiffness, ms);
+      zoomAt(zoom, isCalm() ? distance : next.distance);
       globe.placeCamera();
-      // It has arrived, or it cannot go nearer or farther.
-      if (Math.abs(way) < 0.002 * (view.distance - 1) || view.distance === before) {
+      zoomSpeed = next.speed;
+      if (isCalm() || next.isAtRest) {
         setZoom(null);
+        if (isByKey) {
+          events.pointWithKey(x, y);
+        }
       }
     }
     followView();

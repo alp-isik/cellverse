@@ -3,6 +3,7 @@
 import { toCameraEntry, toCountryEntries, toPlaceEntry } from "./entries.js";
 import { findBest } from "./match.js";
 import { onKey } from "../screen/keys.js";
+import { takeBreath } from "../take-breath.js";
 
 const MOST_RESULTS = 7;
 // The small places are many: so many at a time, so the page can draw and take keys in between.
@@ -15,8 +16,6 @@ const [box, text, list, message] = [
   "search-results",
   "search-message",
 ].map(get);
-
-const takeBreath = () => new Promise((resolve) => setTimeout(resolve));
 
 // getLists: gives { cameras, places } as far as they have come, else null. goToCamera(camera), goToPlace(entry): where a result
 // leads.

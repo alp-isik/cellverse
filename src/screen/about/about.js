@@ -4,6 +4,7 @@ import { FILMS } from "../../films/films.js";
 import { getSunPlace } from "../sun-line.js";
 import "./about.css";
 import page from "./about.html?raw";
+import { ROAD_COUNTRIES } from "../../cameras/roads/roads.js";
 import { listSources } from "./sources.js";
 import { addTabs } from "./tabs.js";
 
@@ -55,8 +56,10 @@ export function createAbout({ getCameras, lookAt, setCover, windowStep }) {
     get("about-count").textContent =
       cameras.length === 0
         ? "Each one is a live camera. Press a dot, and it fills the screen."
-        : `${cameras.length} live cameras and ${FILMS.length} live videos. Press a dot, and it fills the screen.`;
-    get("about-sources").replaceChildren(...listSources(cameras).map(makeSource));
+        : `${cameras.length} live cameras and ${FILMS.length} live videos. Press a dot, and it fills the screen. From near, small dots show the road cameras of Norway, Finland and Iceland too.`;
+    get("about-sources").replaceChildren(
+      ...listSources([...cameras, ...ROAD_COUNTRIES]).map(makeSource),
+    );
   }
 
   function showCover() {
