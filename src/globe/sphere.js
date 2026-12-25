@@ -47,3 +47,10 @@ export function toPoints(places) {
   );
   return points;
 }
+
+export function joinPoints(a, b) {
+  const points = new Float32Array(a.length + b.length);
+  points.set(a);
+  points.set(b, a.length);
+  return points;
+}

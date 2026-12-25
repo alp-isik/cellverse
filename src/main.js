@@ -15,6 +15,7 @@ import {
   readKind,
 } from "./films/youtube-yes.js";
 import { createCameraDots } from "./globe/dots/camera-dots.js";
+import { createRoadDots } from "./globe/dots/road-dots.js";
 import { createEarth } from "./globe/earth/earth.js";
 import { getFirstView } from "./globe/first-view.js";
 import { createGlobe } from "./globe/globe.js";
@@ -328,7 +329,11 @@ const kindSwitch = createKindSwitch(chooseKind);
 let roadsLoading = null;
 
 async function startRoads() {
-  roads = addDots(createCameras(await loadRoads()), kinds.all.cameras.points);
+  const countries = (await loadRoads()).map((list) => createCameras(list));
+  const cameras = createCameras(countries.flatMap(({ all }) => all));
+  const addSome = (some, inFront) => addDots(some, inFront).dots;
+  const dots = await createRoadDots(countries, kinds.all.cameras.points, addSome);
+  roads = { cameras, dots };
   lists.roads = kind === "films" ? null : roads;
   roads.dots.setVisible(lists.roads !== null);
   showSavedDots();

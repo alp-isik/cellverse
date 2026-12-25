@@ -55,7 +55,7 @@ vi.mock("../src/cameras/roads/roads.js", () => ({
     if (!parts.canLoadRoads) {
       throw new Error("no line");
     }
-    return [ROAD];
+    return [[ROAD]];
   },
 }));
 vi.mock("../src/search/search-box.js", () => ({

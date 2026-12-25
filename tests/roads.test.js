@@ -6,7 +6,7 @@ import { getFullPicture } from "../src/data/camera-pictures.js";
 import { listSources } from "../src/screen/about/sources.js";
 
 const OSLO = { latitude: 59.913, longitude: 10.746 };
-const roads = await loadRoads();
+const roads = (await loadRoads()).flat();
 
 afterEach(() => vi.unstubAllGlobals());
 

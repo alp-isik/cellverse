@@ -79,7 +79,5 @@ async function loadCountry([country, { loadRows, zone, source, getPictures }]) {
   }));
 }
 
-// All road cameras, as plain data.
-export async function loadRoads() {
-  return (await Promise.all(Object.entries(COUNTRIES).map(loadCountry))).flat();
-}
+// The road cameras as plain data: a list for each country.
+export const loadRoads = () => Promise.all(Object.entries(COUNTRIES).map(loadCountry));
