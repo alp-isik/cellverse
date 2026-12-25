@@ -12,7 +12,6 @@ const PARKS = {
   license: "public domain",
   licenseLink: "https://home.nps.gov/aboutus/disclaimer.htm",
 };
-const MIDDLE = 0.5;
 // South of this Alaska ends, and south of the next one the Cascade Range.
 const ALASKA_FROM = 51;
 const CASCADES_FROM = 40;
@@ -45,7 +44,7 @@ function toCamera(camera) {
     ...getAmericanPictures(camera),
     source: getSource(camera),
     crop,
-    focus: focus ?? MIDDLE,
+    focus,
     isGood,
     isGoodAtNight: false,
   };

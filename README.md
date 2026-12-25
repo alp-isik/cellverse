@@ -9,7 +9,7 @@ A calm window on the entire world, like a screensaver: clean live camera views, 
 - The globe shows the Earth as it is now: day and night, the city lights, the snow of the month and the latest clouds.
 - The sun and the moon stand where they really are, and the moon has the phase of this moment. Turn the globe to find them, or press **The sun** or **The moon** in **About**.
 - Each light blue dot is a live camera, and more dots show as you come closer. Click it, or anywhere near it. They stand at volcanoes in Hawaii, Alaska, Japan and New Zealand, by the red cliffs of Arizona, on the rivers and in the national parks of the United States, at the telescopes of Chile, above the clouds of Tenerife, in the Alps and the Pyrenees, on Svalbard, at the South Pole, and by the lakes, islands and fells of Finland. More follow.
-- From near, small quiet dots show the road cameras too: of Norway, Finland and Iceland. A search for a town with no other camera opens the nearest one. Random and the tour never go there.
+- From near, small quiet dots show the road cameras too: of Norway, Finland, Iceland, British Columbia, Iowa and Austin. A search for a town with no other camera opens the nearest one. Random and the tour never go there.
 - Drag the globe or throw it, and zoom with the wheel or two fingers. It stays sharp down to about 190 km over the ground.
 - The search (the `/` key works everywhere) finds every country and 65,000 places. A place without a camera shows its clock and its weather.
 - The filter at the top right (or the `V` key) shows all, only the cameras, or only the live videos, such as the lava of Kilauea, the harbor of Sydney and a waterhole in the Namib. The films come from YouTube, and nothing loads from there before you say yes.

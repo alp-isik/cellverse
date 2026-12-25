@@ -15,7 +15,7 @@
 //   source: { name, link, license, licenseLink }, for the credit line.
 //   crop: most cameras have none. { top, right, bottom, left }, each one optional, in percent of the picture: this edge lies outside
 //     of the screen. Only for a loud bar or badge, and at most 10, so little of the picture is lost.
-//   focus: where the best part of the picture is, from 0 (left) to 1 (right), for a phone held upright.
+//   focus: where the best part of the picture is, from 0 (left) to 1 (right), for a phone held upright. Without it: the middle.
 //   isWhole: true when the source or its license asks for the whole picture. Then it never fills the window or a small tile by losing
 //     an edge. Nothing more: what else a source asks for has a field of its own, as the next two.
 //   page: the web page of this camera, when the source asks that a click on the picture opens it. The credit goes there too.
