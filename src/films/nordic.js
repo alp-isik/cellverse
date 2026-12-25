@@ -97,7 +97,7 @@ export const NORDIC = [
     id: "live-thorbjorn",
     before: "on",
     name: "Þorbjörn",
-    spot: "The young lava fields of Reykjanes, Iceland",
+    spot: "The volcanoes of Reykjanes, Iceland",
     latitude: 63.86,
     longitude: -22.44,
     zone: "Atlantic/Reykjavik",
