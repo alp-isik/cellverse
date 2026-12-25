@@ -141,7 +141,7 @@ const COUNTRIES = {
     source: {
       name: "Highway Bureau, Ministry of Transportation and Communications, Taiwan, 2026: Provincial highway traffic control roadside equipment data",
       link: "https://data.gov.tw/en/datasets/29817",
-      license: "Open Government Data License, version 1.0",
+      license: "OGDL 1.0",
       licenseLink: "https://data.gov.tw/en/license",
     },
     // id: with the number of its server, such as "02/T62-9K+020".

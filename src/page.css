@@ -1076,6 +1076,15 @@ html:not(.shows-deep-land) .for-deep-land,
   opacity: 1;
 }
 
+/* A long name of a source ends with dots, and its link goes on to it. So it never lies over the facts at the left. */
+#picture-source {
+  display: inline-block;
+  overflow: hidden;
+  max-width: calc(100vw - 58rem);
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+
 /* The credit takes two lines here, always, so the lines over it stay where they are. */
 @media (width < 80rem) {
   :root {
@@ -1086,14 +1095,9 @@ html:not(.shows-deep-land) .for-deep-land,
     display: block;
   }
 
-  /* A long name of a source ends with dots, and its link goes on to it. */
+  /* A phone has to fit the license after it too. */
   #picture-source {
-    display: inline-block;
-    overflow: hidden;
-    /* A phone has to fit the license after it too. */
     max-width: min(14rem, 100vw - 13.25rem);
-    text-overflow: ellipsis;
-    vertical-align: bottom;
   }
 }
 
