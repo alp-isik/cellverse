@@ -70,7 +70,7 @@ export function createEarth(globe) {
     uniforms,
   });
   const mesh = new Mesh(new SphereGeometry(1, 192, 96), material);
-  const sharp = createSharpGround(globe, uniforms);
+  const sharp = createSharpGround(globe, uniforms, loadTone);
 
   function setTime(date) {
     const sun = getSunPoint(date);
@@ -98,7 +98,7 @@ export function createEarth(globe) {
     }
   }
 
-  // Only the finest land needs it. Without it that land keeps its own tone.
+  // Only the finest land needs it, so it loads on the way there. Without it that land keeps its own tone.
   async function loadTone() {
     try {
       uniforms.uTone.value = await loadMap("./globe/", "tone", { sharpness, priority: "low" });
@@ -130,7 +130,7 @@ export function createEarth(globe) {
     setTime,
     showFirst: () => showMaps("./globe/first/", MAPS, "high"),
     async showFine() {
-      await Promise.all([showMaps("./globe/", MAPS, "low"), loadTone()]);
+      await showMaps("./globe/", MAPS, "low");
       sharp.start();
     },
     showClouds: () => showClouds(CLOUDS_FADE_MS),

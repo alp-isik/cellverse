@@ -54,12 +54,15 @@ function getRoom({ width, height }, ratio) {
   return Math.min(MOST_ROOM, Math.max(LEAST_ROOM, Math.ceil(count)));
 }
 
-export function createSharpGround(globe, uniforms) {
+// loadTone: loads the map that gives the finest land its colors. It is done also when the map does not come.
+export function createSharpGround(globe, uniforms, loadTone) {
   const { renderer, view, size } = globe;
   // The parts that are on the way or here, by their key.
   const tiles = new Map();
   let store = null;
   let isStarted = false;
+  let isToneAsked = false;
+  let hasTone = false;
   // What the window needs, and with it what lies around it.
   let needed = [];
   let wanted = [];
@@ -147,6 +150,15 @@ export function createSharpGround(globe, uniforms) {
     return degrees > NEAR_DEGREES ? null : pickLevel(GROUND_LEVELS, degrees, latitude);
   };
 
+  async function getTone() {
+    if (!isToneAsked) {
+      isToneAsked = true;
+      await loadTone();
+      hasTone = true;
+      ask();
+    }
+  }
+
   function findWanted(target) {
     const level = getLevel(target);
     const inWindow = getPlaces(target, { x: LOOK_AROUND, y: LOOK_AROUND });
@@ -156,6 +168,7 @@ export function createSharpGround(globe, uniforms) {
       wanted = isSlowLine() ? [] : findTiles(COARSEST, inWindow);
       return;
     }
+    getTone();
     needed = [...findTiles(COARSEST, inWindow)];
     if (level.source === "deep") {
       // The lights are only in the land of NASA, and it shows until the finer parts are there.
@@ -238,11 +251,11 @@ export function createSharpGround(globe, uniforms) {
     globe.requestDraw();
   }
 
-  // Asks for the parts that wait, the most needed first. In a hidden tab nothing is asked again, and nothing of another service.
+  // Asks for the parts that wait, the most needed first. The finest land waits for its tone, or its colors would jump. In a hidden tab nothing is asked again, and nothing of another service.
   function ask() {
     const room = {
       land: services.land.getRoom(Infinity),
-      deep: document.hidden ? 0 : services.deep.getRoom(DEEP_AT_ONCE),
+      deep: document.hidden || !hasTone ? 0 : services.deep.getRoom(DEEP_AT_ONCE),
     };
     for (const { state, level } of tiles.values()) {
       room[level.source] -= state === "asked" ? 1 : 0;

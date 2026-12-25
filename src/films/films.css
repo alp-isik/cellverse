@@ -58,28 +58,54 @@
   }
 }
 
-/* A small window: the way back and the star stand over the film, and the film takes the whole width. */
+/* A small window: the way back and the star stand over the film, and the film takes the whole width. The name of the star would lie
+   on it. */
 @media (width <= 60rem) {
+  body.is-in-film {
+    --film-top: calc(max(1.25rem, env(safe-area-inset-top)) + var(--row) + 0.75rem);
+  }
+
   #film-room {
-    inset: calc(max(1.25rem, env(safe-area-inset-top)) + var(--row) + 0.75rem) 0
-      calc(var(--row-bottom) + var(--row) + 0.75rem);
+    inset: var(--film-top) 0 calc(var(--row-bottom) + var(--row) + 0.75rem);
+  }
+
+  .is-in-film #star .tip {
+    display: none;
   }
 }
 
-/* Higher than wide: what the search finds stands between the film and the row. */
-@media (width <= 60rem) and (aspect-ratio <= 1) {
+/* Narrow, or higher than wide: what the search finds stands between the film and the row. It gets what the film leaves, and always
+   the room for a message in two lines. */
+@media (width <= 40rem), (width <= 60rem) and (aspect-ratio <= 1) {
+  body.is-in-film {
+    --free: calc(100dvh - var(--film-top) - var(--row-bottom) - var(--row));
+    --found: max(5.25rem, var(--free) - 100vw * 9 / 16);
+  }
+
   .is-in-film:has(#search-results:not([hidden]), #search-message:not(:empty)) #film-room {
+    bottom: calc(var(--row-bottom) + var(--row) + var(--found));
     left: 0;
     place-items: start center;
   }
 
   .is-in-film #search-results {
-    max-height: calc(100dvh - var(--row-bottom) - 2 * var(--row) - 4rem - 100vw * 9 / 16);
+    max-height: calc(var(--found) - 1rem);
+  }
+}
+
+/* So low that both do not fit: while someone searches, the film takes the room of the way back and the star. */
+@media (width <= 40rem) and (height <= 28rem) {
+  .is-in-film:has(#search-results:not([hidden]), #search-message:not(:empty)) {
+    --film-top: max(0.5rem, env(safe-area-inset-top));
+
+    & :is(#top, #star) {
+      visibility: hidden;
+    }
   }
 }
 
 @media (width <= 40rem) {
-  .is-in-film :is(#controls, #star) .tip {
+  .is-in-film #controls .tip {
     display: none;
   }
 }
@@ -109,6 +135,17 @@
 
   .is-in-film :is(#controls, #star) .tip {
     display: none;
+  }
+}
+
+/* There the facts and a note stand in one line, and the weather gives its room to the note. */
+@media (width > 60rem) and (height <= 32rem) {
+  .is-in-film #words {
+    max-width: 100%;
+
+    &:has(#note:not(:empty)) #fact-weather {
+      display: none;
+    }
   }
 }
 

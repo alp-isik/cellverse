@@ -38,6 +38,7 @@ import { createSearch } from "./search/search-box.js";
 import { startSunLine } from "./screen/sun-line.js";
 import { followFixedBoxes } from "./screen/fixed-boxes.js";
 import { createTour } from "./screen/tour.js";
+import { createWindowStep } from "./screen/window-step.js";
 import { getCountryName } from "./search/countries.js";
 import {
   showGlobeWords,
@@ -106,6 +107,11 @@ const cameraView = createCameraView(
     onShow: uncoverFilm,
   }),
 );
+const getHashHere = () => {
+  const camera = cameraView.getCamera();
+  return camera === null ? "" : `#${camera.id}`;
+};
+const windowStep = createWindowStep(getHashHere);
 const pointing = createPointing(globe, {
   getLists: () => lists,
   plus,
@@ -174,20 +180,22 @@ async function askAboutFilm() {
     return;
   }
   if (!isYes) {
-    // Not a new step in the history: the button Back would lead to the question again.
-    history.replaceState(null, "", location.pathname + location.search);
+    // Back to what is still open. Not a new step in the history: the button Back would lead to the question again.
+    history.replaceState(null, "", location.pathname + location.search + getHashHere());
   }
   followAddress();
 }
 
 function followAddress() {
   addressCount += 1;
-  if (!isTourStep) {
+  const id = location.hash.slice(1);
+  const camera = findCamera(id);
+  // The visitor said no to a film, or closed a window while the tour went on: what shows stays as it is.
+  const isHere = camera !== null && camera === cameraView.getCamera();
+  if (!isTourStep && !isHere) {
     tour.stop();
   }
   isTourStep = false;
-  const id = location.hash.slice(1);
-  const camera = findCamera(id);
   if (camera !== null && isFilm(camera) && !hasYoutubeYes()) {
     askAboutFilm();
     document.documentElement.classList.remove("is-opening");
@@ -202,7 +210,9 @@ function followAddress() {
     pointing.leave();
     mark.putOn(null);
     savedPanel.close();
-    cameraView.open(camera, howToGo);
+    if (!isHere) {
+      cameraView.open(camera, howToGo);
+    }
   } else {
     cameraView.close();
     showNote(id === "" ? "" : "There is no camera at this address.");
@@ -218,7 +228,7 @@ function followAddress() {
 
 function goTo(camera, how) {
   howToGo = how;
-  location.hash = camera.id;
+  windowStep.goTo(camera.id);
 }
 
 // ---------- All, pictures or live video ----------
@@ -252,7 +262,7 @@ async function chooseKind(nextKind) {
     mark.putOn(null);
     showGlobeWords();
   } else {
-    location.hash = "";
+    windowStep.goTo("");
   }
 }
 
@@ -305,7 +315,7 @@ function goToPlace(entry) {
     showPlace(entry);
   } else {
     placeAfter = entry;
-    location.hash = "";
+    windowStep.goTo("");
   }
 }
 
@@ -331,13 +341,14 @@ function lookAt(what) {
   }
   // followAddress hears it first, and closes the camera.
   addEventListener("hashchange", fly, { once: true });
-  location.hash = "";
+  windowStep.goTo("");
   return true;
 }
 
 const about = createAbout({
   getCameras: () => kinds.pictures?.cameras.all ?? [],
   lookAt,
+  windowStep,
   setCover: (cover) => globe.setCover(cover, isCalm() ? 0 : ASIDE_MS),
 });
 
@@ -362,7 +373,7 @@ function showInTour(camera) {
   isTourStep = true;
   howToGo = FROM_FAR;
   if (cameraView.getCamera() === null) {
-    location.hash = camera.id;
+    windowStep.goTo(camera.id);
   } else {
     history.replaceState(null, "", `#${camera.id}`);
     followAddress();
@@ -415,6 +426,7 @@ const savedPanel = createSavedPanel({
   describeCountry,
   goToCamera: (camera) => goTo(camera, FROM_FAR),
   play: () => tour.play(goToNextSaved),
+  windowStep,
 });
 addEventListener("storage", savedList.readAgain);
 
@@ -428,7 +440,7 @@ addEventListener("keydown", (event) => {
     mark.putOn(null);
     showGlobeWords();
   } else {
-    location.hash = "";
+    windowStep.goTo("");
   }
 });
 
