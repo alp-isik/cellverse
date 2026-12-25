@@ -1,5 +1,8 @@
 // Which dots have room, checked with places whose way apart is known.
 import { expect, test } from "vitest";
+import { CAMERAS_OF_FINLAND } from "../src/cameras/finland/finland.js";
+import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
+import { GAP, LARGEST_RADIUS } from "../src/globe/camera-dots.js";
 import { getGaps } from "../src/globe/dot-gaps.js";
 import { toPoints } from "../src/globe/sphere.js";
 
@@ -29,4 +32,32 @@ test("the dots that show from any height are never closer than the gap", () => {
 test("two cameras at the same place: one of them has a dot", () => {
   const gaps = getGaps(toPoints([at(10), at(10)]), [0, 0]);
   expect([...gaps].sort()).toEqual([0, 9]);
+});
+
+test("two dots of the real cameras never touch, from far to very near, also with their light", () => {
+  expect(GAP).toBeGreaterThan(2 * LARGEST_RADIUS);
+  const cameras = [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_FINLAND];
+  const points = toPoints(cameras);
+  const gaps = getGaps(
+    points,
+    cameras.map(({ isGood }) => (isGood ? 1 : 0)),
+  );
+  // How long one pixel is on the ground, for a window of 900 pixels: from the whole Earth to very near.
+  const pixels = [4.6, 3, 1.55, 1.2, 1.03].map((distance) => ((distance - 1) * 0.536) / 900);
+  const counts = pixels.map((pixel) => {
+    const shown = cameras.map((_, i) => i).filter((i) => gaps[i] > GAP * pixel);
+    let closest = Infinity;
+    for (const a of shown) {
+      for (const b of shown) {
+        const [ax, ay, az] = points.subarray(a * 3, a * 3 + 3);
+        const [bx, by, bz] = points.subarray(b * 3, b * 3 + 3);
+        closest = a === b ? closest : Math.min(closest, Math.hypot(ax - bx, ay - by, az - bz));
+      }
+    }
+    expect(closest / pixel).toBeGreaterThanOrEqual(GAP);
+    return shown.length;
+  });
+  // Nearer, more of them show, and in the end almost every one.
+  expect(counts).toEqual([...counts].sort((a, b) => a - b));
+  expect(counts.at(-1)).toBeGreaterThan(cameras.length * 0.9);
 });

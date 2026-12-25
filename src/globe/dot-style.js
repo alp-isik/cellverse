@@ -1,13 +1,14 @@
-// How one dot looks: matte paint, one flat color without any light around it, a bit darker at night. A thin dark edge holds it on snow
-// and sand.
-// So many radii of the dot the drawing reaches.
-export const SPREAD = 2;
+// How one dot looks: a sharp core in the red of a recording light, a bit lighter in its middle, and a small soft light around it.
+// So many radii of the core the light reaches, and the drawing with it.
+export const LIGHT = 2.8;
+export const SPREAD = 3;
 
-// away: from the middle, in radii of the dot. pixel: one pixel of the screen in radii. day: 0 in the night. The color is multiplied by
-// its alpha already.
+// away: from the middle, in radii of the core. pixel: one pixel of the screen in radii. day: 0 in the night. The color is multiplied
+// by its alpha already, so more color than alpha is light.
 export const DOT_STYLE = `
 vec4 dotAt(float away, float pixel, float day, vec3 tint) {
-  float edge = 1.0 - smoothstep(1.5 - 0.6 * pixel, 1.5 + 0.6 * pixel, away);
-  float paint = 1.0 - smoothstep(1.15 - 0.6 * pixel, 1.15 + 0.6 * pixel, away);
-  return mix(vec4(0.0, 0.0, 0.0, 0.45) * edge, vec4(tint * mix(0.86, 1.0, day), 1.0), paint);
+  float core = 1.0 - smoothstep(1.0 - 0.6 * pixel, 1.0 + 0.6 * pixel, away);
+  float halo = 0.55 * pow(max(0.0, 1.0 - away / ${LIGHT}), 2.4);
+  vec3 heart = mix(tint, vec3(1.0, 0.62, 0.55), 0.55 * (1.0 - smoothstep(0.0, 0.7, away)));
+  return mix(vec4(tint, mix(0.5, 1.0, day)) * halo, vec4(heart, 1.0), core);
 }`;

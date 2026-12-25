@@ -2,10 +2,10 @@
 
 A calm window on the entire world, like a screensaver: clean live camera views, a clock and the weather, and nothing in the way.
 
-![The globe of Meanwhile: the Earth with its clouds, day and night, and blue dots for the cameras](docs/globe.webp)
+![The globe of Meanwhile: the Earth with its clouds, day and night, and red dots for the cameras](docs/globe.webp)
 
 - The globe shows the Earth as it is now: day and night, the city lights, the snow of the month and the latest clouds.
-- Each blue dot is a live camera, and more dots show as you come closer. Click it, or anywhere near it. They stand at volcanoes in Hawaii and Alaska, in Yellowstone, on Svalbard, in Iceland, the Pyrenees, the Atacama Desert, by the Baltic Sea and on an island in the Pacific, and on every main road of Finland. More follow.
+- Each red dot is a live camera, and more dots show as you come closer. Click it, or anywhere near it. They stand at volcanoes in Hawaii and Alaska, in Yellowstone, on Svalbard, in Iceland, the Pyrenees, the Atacama Desert, by the Baltic Sea and on an island in the Pacific, and on every main road of Finland. More follow.
 - Drag the globe or throw it, and zoom with the wheel or two fingers.
 - The search (the `/` key works everywhere) finds every country and 65,000 places. A place without a camera shows its clock and its weather.
 - **Random camera** and **Play tour** go to the best views. Nothing starts by itself.
@@ -47,6 +47,6 @@ In both, `?view=night` or `?view=62,26,1.9` (latitude, longitude, distance) open
 `tools/` holds the scripts. Each one runs once, and the app never needs them. The head of each file says how.
 
 - `build-places.js` makes `src/places/big-places.json` and `small-places.json` from a list of GeoNames.
-- `build-stations.js` makes `src/cameras/finland/stations.json`: all 811 road camera stations of Finland. It asks slowly, for 15 minutes.
+- `build-stations.js` makes `src/cameras/finland/stations.json`: the road camera stations of Finland, one for each place (678 of 811). It asks slowly, for 15 minutes.
 - `build-earth.py` makes `public/globe/earth.webp` and `lights.webp` from 150 tiles of NASA. `make-first-maps.py` makes the small copies that show first.
 - `public/globe/seasons.webp` has 12 grey maps of 720 x 360, January on top: how much snow and sea ice lies in each month. It was counted from the snowfall and the warmth of each month in ERA5. Its script needs 700 MB of raw weather data, so it is not here.

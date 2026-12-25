@@ -15,8 +15,8 @@
   ];
   // A picture of only 720 pixels: #loviisa-lansi.
   const SMALL_CAMERA = "C0162801";
-  // This camera is down, so the service answers a grey card, without a time: #espoo-lommila-2.
-  const CAMERA_WITHOUT_PICTURE = "C0162302";
+  // This camera is down, so the service answers a grey card, without a time: #espoo-finnoo.
+  const CAMERA_WITHOUT_PICTURE = "C0167101";
   // The other hosts with a camera, and its saved file.
   const FILE_BY_HOST = {
     "next.api.npolar.no": "ny-alesund",

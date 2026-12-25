@@ -1,12 +1,11 @@
 // What happens at the point that the mouse or the keyboard looks at: it says which place lies there, and a press opens the nearest
 // camera, or flies closer when no camera is near.
-import { DEGREES } from "../globe/sphere.js";
+import { DEGREES, EARTH_KM } from "../globe/sphere.js";
 import { getFullPicture, getSmallPicture } from "../data/camera-pictures.js";
 import { describeWay } from "../places/places.js";
 import { hideLabel, showLabel } from "./place-label.js";
 import { showGlobeWords, showNote } from "./words.js";
 
-const EARTH_KM = 6371;
 // The point is on a dot when it is so near on the screen.
 const DOT_PIXELS = 14;
 // A press opens a camera only when one is so near. Else the visitor would land somewhere far from the place.

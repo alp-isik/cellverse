@@ -1,5 +1,6 @@
-// A dot for each camera, lying on the ground: thinner towards the edge of the Earth. It has the same size from far as from near. Where many cameras stand close, only some of them have a dot from far, and the others come as
-// someone gets closer. The good cameras come first and are larger. The dots near the plus grow a little. All are drawn in one go.
+// A dot for each camera, flat on the ground at its real place: thinner towards the edge of the Earth. It has the same size from far as
+// from near. Two dots never touch, also with their light: where many cameras stand close, only some of them have a dot from far, the
+// good ones first, and the others come as someone gets closer. The dots near the plus grow a little. All are drawn in one go.
 import {
   Color,
   DynamicDrawUsage,
@@ -12,17 +13,16 @@ import {
   Vector3,
 } from "three";
 import { getGaps } from "./dot-gaps.js";
-import { DOT_STYLE, SPREAD } from "./dot-style.js";
+import { DOT_STYLE, LIGHT, SPREAD } from "./dot-style.js";
 import { DEGREES, toSpherePoint } from "./sphere.js";
-import { NEAREST } from "./view.js";
 
-// All in pixels of the page. The radius of a dot when the whole Earth shows, and from the nearest view.
-const FAR_RADIUS = 2.2;
-const NEAR_RADIUS = 2.6;
-const GOOD_SIZE = 1.3;
-// So far apart are the dots at least.
-const FAR_GAP = 11;
-const NEAR_GAP = 9;
+// All in pixels of the page. The radius of the core of a dot.
+const RADIUS = 2.2;
+const GOOD_SIZE = 1.2;
+const GROWN_SIZE = 1.3;
+export const LARGEST_RADIUS = RADIUS * GOOD_SIZE * GROWN_SIZE * LIGHT;
+// So far apart are the middles of two dots at least: more than the light of both, also when they grow under the mouse.
+export const GAP = 20;
 // The mouse reaches the dots so many pixels around it.
 const REACH = 26;
 // How long a dot takes to come or to go.
@@ -33,20 +33,18 @@ in vec3 place;
 in float good, share;
 out vec2 vAt;
 out float vRadius, vDay, vShare;
-uniform float uRadius, uReach, uPixel;
+uniform float uReach, uPixel;
 // Where the mouse lies. Far away from every dot when it is not on the Earth.
 uniform vec3 uMouse, uSun;
 void main() {
   float grown = 1.0 - smoothstep(0.0, uReach, distance(place, uMouse));
   vec3 toEye = normalize(cameraPosition - place);
-  vRadius = uRadius * mix(1.0, ${GOOD_SIZE}, good) * (1.0 + 0.5 * grown);
+  vRadius = ${RADIUS} * mix(1.0, ${GOOD_SIZE}, good) * mix(1.0, ${GROWN_SIZE}, grown);
   vShare = share * smoothstep(0.02, 0.2, dot(place, toEye));
   vDay = smoothstep(-0.1, 0.16, dot(place, uSun));
-  // Flat on the ground, and a bit up towards us, so a dot at the edge of the Earth does not get lost.
-  vec3 up = normalize(place + 0.3 * toEye);
-  vec3 east = normalize(vec3(up.z, 0.0, -up.x));
+  vec3 east = normalize(vec3(place.z, 0.0, -place.x));
   vAt = position.xy * vRadius * ${SPREAD.toFixed(1)};
-  vec3 spot = place + (east * vAt.x + cross(up, east) * vAt.y) * uPixel;
+  vec3 spot = place + (east * vAt.x + cross(place, east) * vAt.y) * uPixel;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(spot, 1.0);
   if (vShare < 0.01) {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -82,7 +80,6 @@ export function createCameraDots(globe, { all, points }, dotColor, sun) {
   let lastMs = 0;
 
   const uniforms = {
-    uRadius: { value: 0 },
     uReach: { value: 0 },
     // How long one pixel of the page is on the Earth.
     uPixel: { value: 0 },
@@ -123,12 +120,9 @@ export function createCameraDots(globe, { all, points }, dotColor, sun) {
 
   globe.onFrame((nowMs) => {
     const pixel = globe.getDegreesPerPixel() * DEGREES;
-    const height = (globe.view.distance - NEAREST) / (globe.getHomeDistance() - NEAREST);
-    const near = (1 - Math.min(1, height)) ** 2;
     uniforms.uPixel.value = pixel;
-    uniforms.uRadius.value = FAR_RADIUS + (NEAR_RADIUS - FAR_RADIUS) * near;
     uniforms.uReach.value = REACH * pixel;
-    leastGap = (FAR_GAP + (NEAR_GAP - FAR_GAP) * near) * pixel;
+    leastGap = GAP * pixel;
     const ms = Math.min(50, nowMs - lastMs);
     lastMs = nowMs;
     return stepShares(ms);

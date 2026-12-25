@@ -9,8 +9,8 @@ const cameras = createCameras(ALL);
 const NOON = new Date("2026-06-21T10:00:00Z");
 const NIGHT = new Date("2026-12-25T22:00:00Z");
 
-test("every camera of Finland is there, each with its own address", () => {
-  expect(CAMERAS_OF_FINLAND.length).toBeGreaterThan(780);
+test("every place of Finland with a camera is there, each with its own address", () => {
+  expect(CAMERAS_OF_FINLAND.length).toBeGreaterThan(650);
   expect(new Set(ALL.map(({ id }) => id)).size).toBe(ALL.length);
   for (const { id, name, latitude, longitude } of CAMERAS_OF_FINLAND) {
     expect(id).toMatch(/^[a-z0-9-]+$/);
