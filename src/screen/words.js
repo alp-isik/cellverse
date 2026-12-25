@@ -111,7 +111,7 @@ const stopWaiting = () => document.documentElement.classList.remove("is-opening"
 
 export function showNoCameras() {
   stopWaiting();
-  showNote("The cameras did not load. Load the page again in a moment.");
+  showNote("The cameras did not load. Reload to try again.");
 }
 
 // For a browser that cannot draw on the graphics card.
