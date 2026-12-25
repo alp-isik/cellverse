@@ -51,6 +51,9 @@ import { followFixedBoxes } from "./screen/fixed-boxes.js";
 import { createTour } from "./screen/tour.js";
 import { createWindowStep } from "./screen/window-step.js";
 import { getCountryName } from "./search/countries.js";
+import { getBox } from "./windy/boxes.js";
+import { createWindyDots } from "./windy/windy-dots.js";
+import { WINDY_SERVICE, createWindy, isWindy, isWindyAddress } from "./windy/windy.js";
 import {
   showGlobeWords,
   showNoCameras,
@@ -75,6 +78,8 @@ const AT_ONCE = { headMs: 0, flightMs: 0 };
 const ASIDE_MS = 700;
 // A place that someone searched has a camera of its own when one is so near.
 const SAME_PLACE_KM = 25;
+// A box of Windy at this zoom holds such a place and what lies around it.
+const TOWN_ZOOM = 9;
 // To find the room of so many dots is short enough for one frame, also on a weak laptop.
 const ROADS_AT_ONCE = 500;
 // Who searched a town waits no longer for its lists. Then the place shows without a camera.
@@ -109,10 +114,10 @@ const kinds = { all: null, pictures: null, films: null };
 let kind = "all";
 // { cameras, dots } of the plain live videos and the road cameras, as far as they are here. filmsAlone: the same videos for who sees
 // only videos, where they give way to no camera.
-const more = { films: null, filmsAlone: null, roads: null };
+const more = { films: null, filmsAlone: null, roads: null, windy: null };
 const MORE_OF_KIND = {
-  all: ["films", "roads"],
-  pictures: ["roads"],
+  all: ["films", "roads", "windy"],
+  pictures: ["roads", "windy"],
   films: ["filmsAlone"],
 };
 const getMore = (someKind) =>
@@ -120,11 +125,22 @@ const getMore = (someKind) =>
 // The countries whose road cameras are here.
 const roadCountriesHere = new Set();
 
+// The webcams of Windy, asked for only around the view. null: this app has no way to ask them.
+const windy =
+  WINDY_SERVICE === ""
+    ? null
+    : createWindy({
+        service: WINDY_SERVICE,
+        getZone: (place) => lists.places?.findNearest(place).place.zone ?? "",
+        getStorage: () => localStorage,
+      });
+
 // The camera or the film with this address, or null.
 const findCamera = (id) =>
   kinds.all.cameras.findByAddress(id) ??
   more.films?.cameras.findByAddress(id) ??
   more.roads?.cameras.findByAddress(id) ??
+  windy?.find(id) ??
   null;
 
 const globe = startGlobe();
@@ -141,6 +157,7 @@ const cameraView = createCameraView(
     onTouch: () => quietScreen.wake(),
     onShow: uncoverFilm,
   }),
+  (address) => windy.askWebcam(address),
 );
 const getHashHere = () => {
   const camera = cameraView.getCamera();
@@ -249,7 +266,9 @@ function followAddress() {
   closeYoutubeQuestion();
   if (camera !== null) {
     // A link, or a saved one, may lead out of the kind that shows.
-    const isInKind = [lists, ...lists.more].some(({ cameras }) => cameras.findByAddress(id));
+    const isInKind = isWindy(camera)
+      ? kind !== "films"
+      : [lists, ...lists.more].some(({ cameras }) => cameras.findByAddress(id));
     if (!isInKind) {
       showKind(isFilm(camera) ? "films" : "pictures");
     }
@@ -283,10 +302,23 @@ function isWaitingForList(id) {
   if (country !== null) {
     return !roadCountriesHere.has(country);
   }
+  if (windy !== null && isWindyAddress(id)) {
+    return windy.find(id) === null;
+  }
   return more.films === null && looksLikeMoreFilm(id) && findCamera(id) === null;
 }
 
+// Gives true when Windy answered, also when it does not have this webcam any more.
+const askWindyOf = (id) =>
+  windy.askWebcam(id).then(
+    () => true,
+    () => false,
+  );
+
 function askListOf(id) {
+  if (windy !== null && isWindyAddress(id)) {
+    return askWindyOf(id);
+  }
   const country = findRoadCountry(id);
   return country === null ? askMoreFilms() : askRoads([country]);
 }
@@ -296,8 +328,13 @@ async function hearAddress() {
   const { hash } = location;
   const id = hash.slice(1);
   if (isWaitingForList(id)) {
-    await askListOf(id);
+    const isHere = await askListOf(id);
     if (location.hash !== hash) {
+      return;
+    }
+    if (isWindyAddress(id) && findCamera(id) === null) {
+      followAddress();
+      showNote(isHere ? "This webcam is gone from Windy." : "Windy does not answer right now.");
       return;
     }
   }
@@ -332,6 +369,7 @@ function showMore() {
   for (const one of Object.values(more)) {
     one?.dots.setVisible(lists.more.includes(one));
   }
+  showWindyCredit();
 }
 
 async function chooseKind(nextKind) {
@@ -489,13 +527,50 @@ async function loadAllLists() {
   }
 }
 
+// ---------- The webcams of Windy, for who comes close ----------
+
+// They give way to all of ours, and a list of ours may come after them.
+function getPointsBeforeWindy() {
+  const before = getPointsBeforeRoads();
+  return more.roads === null ? before : joinPoints(before, more.roads.cameras.points);
+}
+
+function startWindy() {
+  if (windy === null) {
+    return;
+  }
+  more.windy = createWindyDots(globe, windy, {
+    mayShow: () => kind !== "films" && cameraView.getCamera() === null,
+    getPointsBefore: getPointsBeforeWindy,
+    addDots: addRoadDots,
+    onChange: showWindyCredit,
+  });
+  more.windy.dots.showSaved(savedList.has);
+  savedList.onChange(keepSavedWindy);
+  showMore();
+}
+
+// As long as one of their dots shows, Windy asks for its words.
+function showWindyCredit() {
+  const hasDots = more.windy?.hasDots() && lists.more.includes(more.windy);
+  document.body.classList.toggle("has-windy", hasDots === true);
+}
+
+const keepSavedWindy = () => windy.keep(savedList.getAddresses());
+
+// Only for a town where nothing of ours stands.
+async function findWindyInTown(place) {
+  const webcams = (await windy?.askBox(getBox(TOWN_ZOOM, place)).catch(() => null)) ?? [];
+  return createCameras(webcams).findInTown(place, SAME_PLACE_KM);
+}
+
 // ---------- The search ----------
 
 function showPlace({ place, spot, isCountry }) {
   const distance = isCountry ? COUNTRY_DISTANCE : PLACE_DISTANCE;
   globe.flyTo({ ...place, distance }, isCalm() ? 0 : FROM_FAR.flightMs);
   mark.putOn(place);
-  const known = [lists, ...lists.more].filter(({ cameras }) => cameras !== null);
+  const known = [lists, ...lists.more].filter((one) => one.cameras !== null && one !== more.windy);
   // The nearest one of all, also when it has no dot from so far.
   const nearest = findNearestOfAll(
     known.map(({ cameras }) => ({ cameras })),
@@ -511,7 +586,11 @@ async function findMoreInTown(place, inKind) {
   const countries = inKind === "films" ? [] : listRoadCountries(place, SAME_PLACE_KM);
   await Promise.race([Promise.all([askMoreFilms(), askRoads(countries)]), wait]);
   const found = getMore(inKind).map(({ cameras }) => cameras.findInTown(place, SAME_PLACE_KM));
-  return found.find((camera) => camera !== null) ?? null;
+  const ours = found.find((camera) => camera !== null) ?? null;
+  if (ours !== null || inKind === "films") {
+    return ours;
+  }
+  return (await Promise.race([findWindyInTown(place), wait])) ?? null;
 }
 
 async function goToPlace(entry, inKind = kind) {
@@ -808,6 +887,7 @@ async function startPlaces() {
   lists.places = await loadPlaces();
   search.listsHaveCome();
   savedPanel.listsHaveCome();
+  startWindy();
   await document.fonts.ready;
   const getFixedBoxes = followFixedBoxes(
     document.querySelectorAll("#words, #controls, #corner, #yours, #about"),

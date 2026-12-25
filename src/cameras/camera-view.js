@@ -4,6 +4,7 @@ import { getFullPicture, getNewPicture, getSmallPicture } from "../data/camera-p
 import { createNextAsk } from "../data/next-ask.js";
 import { showPictureLink } from "../screen/picture-link.js";
 import { isFilm } from "../films/films.js";
+import { isWindy } from "../windy/windy.js";
 import { CLOSE_MS, createOpening } from "./opening.js";
 import { getMinutesNow } from "./rhythm.js";
 import {
@@ -12,6 +13,7 @@ import {
   showGlobeWords,
   showNote,
   showPictureTime,
+  showSpot,
 } from "../screen/words.js";
 
 const layer = document.getElementById("camera");
@@ -31,6 +33,8 @@ const LATE_MS = 1500;
 const FADE_MS = 400;
 const RETURN_MS = 900;
 
+const hasPlayer = (camera) => isFilm(camera) || isWindy(camera);
+
 // Without the time of the camera, the time of loading is all that is known.
 const getTime = ({ takenAtMs, loadedAtMs }) => takenAtMs ?? loadedAtMs;
 
@@ -42,8 +46,9 @@ function moveFocus(element) {
   }
 }
 
-// films: the screen of the live films, for a camera that has one in place of pictures.
-export function createCameraView(globe, isCalm, films) {
+// films: the screen of the live films, for a camera that has one in place of pictures. askWebcam(address): the player of a webcam of
+// Windy, as in ../windy/windy.js.
+export function createCameraView(globe, isCalm, films, askWebcam) {
   let camera = null;
   // Counts the ways to a camera, so an answer that comes late changes nothing.
   let way = 0;
@@ -113,6 +118,35 @@ export function createCameraView(globe, isCalm, films) {
     showPictureLink(null);
   }
 
+  // Without a picture the globe shows, and it is free.
+  function showWhyNot(text) {
+    clear();
+    globeCanvas.inert = false;
+    showNote(text);
+  }
+
+  async function openWebcam(isWanted, flightMs) {
+    try {
+      const [webcam] = await Promise.all([askWebcam(camera.id), waitForHead(flightMs)]);
+      if (!isWanted()) {
+        return;
+      }
+      if (webcam === null) {
+        showWhyNot("This webcam is gone from Windy.");
+      } else {
+        showSpot(camera.spot);
+        films.show(camera, webcam.player);
+      }
+    } catch {
+      if (isWanted()) {
+        showWhyNot("Windy does not answer right now. Try again in a minute.");
+      }
+    }
+    if (isWanted()) {
+      isOnItsWay = false;
+    }
+  }
+
   async function open(nextCamera, { headMs, flightMs }) {
     const mine = ++way;
     const isWanted = () => mine === way;
@@ -144,6 +178,11 @@ export function createCameraView(globe, isCalm, films) {
         films.show(camera);
         isOnItsWay = false;
       }
+      return;
+    }
+
+    if (isWindy(camera)) {
+      await openWebcam(isWanted, flightMs);
       return;
     }
 
@@ -181,9 +220,7 @@ export function createCameraView(globe, isCalm, films) {
         isFullAnswered = true;
         hasFailed = true;
         nextAsk.fails();
-        clear();
-        globeCanvas.inert = false;
-        showNote("No picture right now. It is asked again each minute.");
+        showWhyNot("No picture right now. It is asked again each minute.");
       }
     }
   }
@@ -221,7 +258,7 @@ export function createCameraView(globe, isCalm, films) {
   }
 
   function isTimeToRenew(now) {
-    if (camera === null || isFilm(camera) || document.hidden || !nextAsk.isDue()) {
+    if (camera === null || hasPlayer(camera) || document.hidden || !nextAsk.isDue()) {
       return false;
     }
     if (hasFailed) {
@@ -271,6 +308,6 @@ export function createCameraView(globe, isCalm, films) {
     getCamera: () => camera,
     // True while the picture is on its way, and when the camera sends none.
     isWaiting: () =>
-      camera !== null && (isFilm(camera) ? isOnItsWay || films.isWaiting() : shown === null),
+      camera !== null && (hasPlayer(camera) ? isOnItsWay || films.isWaiting() : shown === null),
   };
 }
