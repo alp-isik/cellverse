@@ -52,6 +52,7 @@ vi.mock("../src/cameras/cameras.js", async (importOriginal) => {
 vi.mock("../src/cameras/roads/roads.js", () => ({
   ROAD_COUNTRY_NAMES: ["norway", "iowa"],
   findRoadCountry: (id) => /^road-(norway|iowa)-/.exec(id)?.[1] ?? null,
+  // As if Hawaii was in Iowa.
   listRoadCountries: ({ longitude }) => {
     if (longitude < -80) {
       return ["iowa"];
@@ -63,7 +64,7 @@ vi.mock("../src/cameras/roads/roads.js", () => ({
     if (!parts.canLoadRoads) {
       throw new Error("no line");
     }
-    return country === "norway" ? [ROAD] : [ROAD_OF_IOWA];
+    return country === "norway" ? [ROAD] : [ROAD_OF_IOWA, ROAD_AT_FILM];
   },
 }));
 vi.mock("../src/search/search-box.js", () => ({
@@ -167,6 +168,8 @@ const ROAD_OF_IOWA = {
   longitude: -93.6,
 };
 const AMES = { name: "Ames", latitude: 42.03, longitude: -93.62, zone: "America/Chicago" };
+const HILO = { name: "Hilo", latitude: 19.45, longitude: -155.2, zone: "Pacific/Honolulu" };
+const ROAD_AT_FILM = { ...ROAD, ...HILO, id: "road-iowa-hilo" };
 const OSLO = { name: "Oslo", latitude: 59.91, longitude: 10.75, zone: "Europe/Oslo" };
 const LISBON = { name: "Lisbon", latitude: 38.7, longitude: -9.1, zone: "Europe/Lisbon" };
 const FILM = "#live-kilauea";
@@ -296,6 +299,28 @@ test("'Stay with pictures' leads to the globe when no camera was open", async ()
   await answer("no");
   expect(location.hash).toBe("");
   expect(parts.shown).toBeNull();
+});
+
+test("'Stay with pictures' after a search leads to a camera with pictures in that place", async () => {
+  await import("../src/main.js");
+  parts.goToPlace({ place: HILO, spot: "Hawaii" });
+  await waitABit();
+  expect(location.hash).toBe(FILM);
+  await answer("no");
+  await waitABit();
+  expect(location.hash).toBe("#road-iowa-hilo");
+  expect(parts.shown.id).toBe("road-iowa-hilo");
+});
+
+test("'Stay with pictures' after a search shows the place when no camera with pictures is there", async () => {
+  parts.canLoadRoads = false;
+  await import("../src/main.js");
+  parts.goToPlace({ place: HILO, spot: "Hawaii" });
+  await waitABit();
+  await answer("no");
+  await waitABit();
+  expect(location.hash).toBe("");
+  expect(parts.placeWords[0]).toBe(HILO);
 });
 
 test("the tour goes on when the address comes back to the camera that shows", async () => {

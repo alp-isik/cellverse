@@ -51,7 +51,7 @@ export const ICELANDIC_ROADS = {
 export const DRIVE_BC = {
   name: "DriveBC, Province of British Columbia. Contains information licensed under the Open Government Licence – British Columbia",
   link: "https://www.drivebc.ca/",
-  license: "Open Government Licence",
+  license: "OGL BC",
   licenseLink:
     "https://www2.gov.bc.ca/gov/content/data/policy-standards/data-policies/open-data/open-government-licence-bc",
 };
