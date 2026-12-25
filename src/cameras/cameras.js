@@ -98,11 +98,21 @@ export function createCameras(all) {
 }
 
 export async function loadCameras() {
-  const [{ CAMERAS_OF_THE_WORLD }, { CAMERAS_OF_FINLAND }, { CAMERAS_OF_JAPAN }] =
-    await Promise.all([
-      import("./world.js"),
-      import("./finland/finland.js"),
-      import("./japan/japan.js"),
-    ]);
-  return createCameras([...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_FINLAND, ...CAMERAS_OF_JAPAN]);
+  const [
+    { CAMERAS_OF_THE_WORLD },
+    { CAMERAS_OF_AMERICA },
+    { CAMERAS_OF_FINLAND },
+    { CAMERAS_OF_JAPAN },
+  ] = await Promise.all([
+    import("./world.js"),
+    import("./america/america.js"),
+    import("./finland/finland.js"),
+    import("./japan/japan.js"),
+  ]);
+  return createCameras([
+    ...CAMERAS_OF_THE_WORLD,
+    ...CAMERAS_OF_AMERICA,
+    ...CAMERAS_OF_FINLAND,
+    ...CAMERAS_OF_JAPAN,
+  ]);
 }
