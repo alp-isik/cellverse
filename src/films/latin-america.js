@@ -128,4 +128,16 @@ export const LATIN_AMERICA = [
     by: "Vision-Environnement",
     isGoodAtNight: false,
   },
+  {
+    id: "live-atacama",
+    before: "in the",
+    name: "Atacama Desert",
+    spot: "The telescopes of ALMA, 5,000 meters high, Chile",
+    latitude: -23.023,
+    longitude: -67.755,
+    zone: "America/Santiago",
+    youtube: "BVKRAzTSnB0",
+    by: "NAOJ & Asahi Shimbun",
+    isGoodAtNight: false,
+  },
 ];

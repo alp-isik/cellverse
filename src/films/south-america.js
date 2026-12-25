@@ -45,4 +45,27 @@ export const SOUTH_AMERICA = [
     by: "TARTADRONE",
     isGoodAtNight: false,
   },
+  {
+    id: "live-santos",
+    name: "Santos",
+    spot: "Ships at the mouth of the harbor, Brazil",
+    latitude: -23.991,
+    longitude: -46.302,
+    zone: "America/Sao_Paulo",
+    youtube: "fGYrAZAdHBU",
+    by: "Praticagem de São Paulo",
+    isGoodAtNight: true,
+  },
+  {
+    // The camera turns.
+    id: "live-manaus",
+    name: "Manaus",
+    spot: "The beach of Ponta Negra on the Rio Negro, Brazil",
+    latitude: -3.064,
+    longitude: -60.102,
+    zone: "America/Manaus",
+    youtube: "xt5k4nWXOEc",
+    by: "AmzLive",
+    isGoodAtNight: false,
+  },
 ];
