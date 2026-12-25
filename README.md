@@ -11,7 +11,7 @@ A calm window on the entire world, like a screensaver: clean live camera views, 
 - The search (the `/` key works everywhere) finds every country and 65,000 places. A place without a camera shows its clock and its weather.
 - The round button with the video camera (or the `V` key) changes from pictures to live video: 13 places with a live film, such as the lava of Kilauea, the harbor of Sydney and a waterhole in the Namib. The films come from YouTube, and nothing loads from there before you say yes.
 - **Random camera** and **Play tour** go to the best views. No sound, no film and no jump starts by itself.
-- The star in a camera saves it, only in your browser. The button next to the tour lists the saved ones with their picture and the time there, and **Play these** makes a tour of them.
+- The star in a camera saves it, only in your browser. The button next to the tour lists the saved ones with their picture, the time and the temperature there, and **Play these** makes a tour of them.
 - After 10 quiet seconds the buttons go away, and only the picture stays, with its place and its clock. Move the mouse, and they are back.
 - Keyboard: the arrow keys turn, `+` and `-` zoom, Enter opens the camera in the middle, `R` a random one, `T` plays the tour, `S` saves the camera, `V` changes to live video, Escape goes back.
 

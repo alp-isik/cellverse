@@ -173,13 +173,24 @@
   white-space: nowrap;
 }
 
-.saved-detail,
-.saved-time {
+.saved-detail {
   color: var(--quiet);
 }
 
-.saved-time {
+/* The time, and under it the temperature, which has its room before it comes. */
+.saved-now {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-rows: 1.25rem 1.25rem;
+  min-width: 3.75rem;
   font-variant-numeric: tabular-nums;
+  line-height: 1.25rem;
+  text-align: right;
+}
+
+.saved-now .temperature {
+  color: var(--quiet);
+  animation: come 200ms ease-out;
 }
 
 /* As wide as "Undo", so the time stays where it is. */
@@ -204,4 +215,19 @@
 
 .is-out .saved-picture {
   opacity: 0.5;
+}
+
+/* On a very narrow phone the names need the room. */
+@media (width < 23rem) {
+  #saved-list .saved-line {
+    gap: 0.5rem;
+  }
+
+  .saved-picture {
+    width: 3rem;
+  }
+
+  #saved-list .saved-star {
+    width: 2.75rem;
+  }
 }
