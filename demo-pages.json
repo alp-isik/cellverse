@@ -15,6 +15,16 @@
     "note": "811 dots, one for each road camera station. More names show from near."
   },
   {
+    "name": "Kilauea",
+    "path": "#kilauea",
+    "note": "A volcano in Hawaii. In the dark its lava glows."
+  },
+  {
+    "name": "Paranal",
+    "path": "#paranal",
+    "note": "The Very Large Telescope in the desert of Chile."
+  },
+  {
     "name": "Ruka",
     "path": "#kuusamo-ruka",
     "note": "A ski hill in the north. The picture is a few minutes old, dark in the night there."

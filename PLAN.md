@@ -4,7 +4,7 @@
 
 ## Now
 
-1. **More cameras, beyond Finland.** Today all 811 cameras stand on Finnish roads, so most places on the globe have none near. A new source is one file in `src/cameras/<source>/` and one line in `loadCameras`. Two things to solve first: a source whose pictures another page may not read (no CORS), and one without a small picture or without a time on its pictures.
+1. **More cameras of the world.** Eleven stand outside of Finland. Africa and Asia have none, and South America has one. One camera is one entry in `src/cameras/world.js`. A source with many cameras gets its own folder, as Finland has.
 2. **Going online:** the address, and a check of every license.
 
 ## Next
@@ -22,16 +22,21 @@
 - **The app draws only when something moves.** Why: a globe that stands still costs no battery.
 - **Limits for the speed**, measured with saved answers on the built app. Why: a page that waits or stutters breaks the calm.
   - The globe stands in 0.3 seconds on a normal line, and in 2 seconds on a slow phone line (slow 4G, a processor 4 times slower).
-  - After a click something of the camera shows in 0.2 seconds, and on slow 4G in 0.7. A picture that was loaded before shows in 0.2 seconds on every line.
+  - After a click something of the camera shows in 0.2 seconds, and on slow 4G in 0.7. A picture that was loaded before shows in 0.2 seconds on every line. Five cameras have no small picture (Ny-Ålesund is 1.2 MB): on a slow line they take longer, and after 1.5 seconds a line says that the picture is on its way.
   - 60 frames a second while the globe turns, with all dots and names. No frame at all while nothing moves.
 - **What makes it fast:** a small Earth first, then the fine one, then the clouds. The small picture of a camera first, soft, and the full one in its place. The picture of a dot loads when the plus rests on it (one camera, never more), and the next camera of random and the tour waits ready. The flight hides the loading and never makes a ready picture wait.
 - **A camera is plain data, the same for every source** (`src/cameras/cameras.js`): its place, its two pictures, its credit, and an optional crop. Why: the camera view needs no special case for a source.
 - **Every picture fills the screen, also a small one.** The crop takes away only a loud bar or badge at the edge, a tenth of the picture at most, and the credit then says "cropped". A small, quiet logo or date stays. Nothing inside a picture is painted over. Why: it must stay real, and keep its detail.
-- **A picture without a time is not shown.** Why: the age of a picture always shows, and the grey card that Fintraffic sends for a broken camera has no time.
+- **The age of a picture always shows, and never a guess.** Fintraffic, USGS and ESO send the time. A picture of theirs without one is not shown, because the grey card for a broken camera has none. Five sources do not tell the time, or do not let the page read it (`isImageOnly`): there the line says when the picture was loaded, and "Time taken: unknown."
+- **A source that lets a page show a picture but not read it (no CORS) shows as a plain image,** when its terms allow that. No server of our own fetches it in between. Why: that would go around the choice of the source.
+- **The terms are read at the source before a camera comes in.** Left out:
+  - Hong Kong Observatory: only for non-commercial use, with its long disclaimer on the page, and the user must cover the costs of the government in a dispute.
+  - Crater Lake and Mount Rainier (US National Parks): the page with the terms only showed an error in December 2026. Read it again: https://www.nps.gov/aboutus/disclaimer.htm
+  - Niu de l'Aliga (La Molina): not in the open data list of its railway any more, and its picture stands still.
 - **Each camera has its own address** (`#rovaniemi-napapiiri`). Why: a link can be shared, and the buttons of the browser work as on any page. Turning and zooming add nothing to the history, and the whole tour is one step in it.
 - **A click opens a camera within 100 km, else it says that none is near.** Why: a jump to another country would feel broken.
-- **Random and the tour go only to the good cameras,** picked by eye (`good-views.js`), and in the dark only to those with light. Why: most road cameras show only a road.
-- **The dots are mint** (`#70ebcd`). Rose looks like an alarm, violet gets lost in the night, white and yellow look like city lights.
+- **Random and the tour go only to the good cameras,** picked by eye (`good-views.js`), and in the dark only to those with light. A round takes at most 3 cameras of one source, and the next one comes from another source than the last. Why: most road cameras show only a road, and the tour should feel like the world, not like one country.
+- **The dots are mint** (`#70ebcd`), and the good cameras are larger from far, so one alone in the sea still shows. Rose looks like an alarm, violet gets lost in the night, white and yellow look like city lights.
 - **The places of the whole world are in two files of our own,** from GeoNames: 4,107 big ones at the start, 61,065 small ones when someone comes close or searches. Why: a fast start, and no outside search service.
 - **The search is one quiet button and the "/" key.** A town with a camera within 25 km opens it. Any other place shows its clock and its weather on the globe, and names the nearest camera as a second choice.
 - **Drag, zoom and flights are our own small code** (`src/globe/hands.js`, `view.js`). Why: the zoom must keep the place under the mouse, and the ready-made controls of three.js turn around a point.
