@@ -2,6 +2,10 @@
 // runs in the page itself.
 export const PLAYER_HOST = "https://www.youtube-nocookie.com";
 const ASK_AGAIN_MS = 500;
+// Between two jumps to now the player has the time to load.
+const JUMP_AGAIN_MS = 30 * 1000;
+// More seconds than any stream has: the player then goes to its end, and that is now.
+const END_OF_STREAM = 1e10;
 const ENDED = 0;
 const PLAYING = 1;
 
@@ -20,7 +24,7 @@ const SETTINGS = {
 export const getPlayerAddress = (youtube, origin) =>
   `${PLAYER_HOST}/embed/${youtube}?${new URLSearchParams({ ...SETTINGS, origin })}`;
 
-// "plays", "is-dead" for an error or a stream that ended, or null for any other message.
+// "plays", "is-dead" for an error or a stream that ended, "is-behind" for a film of some hours ago, or null for any other message.
 export function readMessage(data) {
   let message;
   try {
@@ -33,7 +37,10 @@ export function readMessage(data) {
   if (event === "onError" || state === ENDED) {
     return "is-dead";
   }
-  return state === PLAYING ? "plays" : null;
+  if (state === PLAYING) {
+    return "plays";
+  }
+  return info?.progressState?.isAtLiveHead === false ? "is-behind" : null;
 }
 
 // onNews: gets "plays" or "is-dead". Gives { element, stop }.
@@ -57,6 +64,15 @@ export function createPlayer({ youtube, name }, onNews) {
       ask({ event: "command", func: "addEventListener", args: [news] });
     }
   }
+  // A stream keeps its last 12 hours, and sometimes the player begins there.
+  let jumpedAtMs = -Infinity;
+  function goToNow() {
+    if (performance.now() - jumpedAtMs > JUMP_AGAIN_MS) {
+      jumpedAtMs = performance.now();
+      ask({ event: "command", func: "seekTo", args: [END_OF_STREAM, true] });
+    }
+  }
+
   let asking;
   element.addEventListener("load", () => {
     askForNews();
@@ -69,7 +85,9 @@ export function createPlayer({ youtube, name }, onNews) {
     }
     clearInterval(asking);
     const news = readMessage(data);
-    if (news !== null) {
+    if (news === "is-behind") {
+      goToNow();
+    } else if (news !== null) {
       onNews(news);
     }
   }

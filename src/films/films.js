@@ -71,7 +71,7 @@ export const FILMS = [
     longitude: -43.19,
     zone: "America/Sao_Paulo",
     youtube: "1wHvXwpc1Kk",
-    by: "the film",
+    by: "Homes in Rio",
     isGoodAtNight: true,
   },
   {
@@ -110,12 +110,12 @@ export const FILMS = [
   {
     id: "live-venice",
     name: "Venice",
-    spot: "The water of the old city, Italy",
+    spot: "The water by St. Mark's Square, Italy",
     latitude: 45.43,
     longitude: 12.34,
     zone: "Europe/Rome",
     youtube: "7-XBRpKSv4Q",
-    by: "the film",
+    by: "I Love You Venice",
     isGoodAtNight: true,
   },
   {
@@ -126,7 +126,7 @@ export const FILMS = [
     longitude: 15.92,
     zone: "Africa/Windhoek",
     youtube: "AeMUdOPFcXI",
-    by: "the film",
+    by: "NamibiaCam",
     isGoodAtNight: true,
   },
   {

@@ -53,6 +53,12 @@ test("the player tells if its film plays", () => {
   expect(readMessage('{"event":"onStateChange","info":0}')).toBe("is-dead");
   expect(readMessage('{"event":"onError","info":150}')).toBe("is-dead");
   expect(readMessage('{"event":"onStateChange","info":3}')).toBe(null);
+  expect(
+    readMessage('{"event":"infoDelivery","info":{"progressState":{"isAtLiveHead":false}}}'),
+  ).toBe("is-behind");
+  expect(
+    readMessage('{"event":"infoDelivery","info":{"progressState":{"isAtLiveHead":true}}}'),
+  ).toBe(null);
   expect(readMessage('{"event":"onReady"}')).toBe(null);
   expect(readMessage("not for us")).toBe(null);
   expect(readMessage("null")).toBe(null);
