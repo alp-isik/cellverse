@@ -179,11 +179,15 @@ let howToGo = AT_ONCE;
 let isTourStep = false;
 // A place that shows as soon as the camera is closed.
 let placeAfter = null;
+// The place that someone searched, when a film stands there. Who says no to YouTube gets a camera with pictures in that place.
+let placeOfFilm = null;
 // Counts the addresses, so an answer about an older one changes nothing.
 let addressCount = 0;
 
 async function askAboutFilm() {
   const mine = addressCount;
+  const place = placeOfFilm;
+  placeOfFilm = null;
   const isYes = await askForYoutube();
   if (mine !== addressCount) {
     return;
@@ -193,6 +197,9 @@ async function askAboutFilm() {
     history.replaceState(null, "", location.pathname + location.search + getHashHere());
   }
   followAddress();
+  if (!isYes && place !== null) {
+    goToPlace(place, kinds.pictures.cameras);
+  }
 }
 
 function followAddress() {
@@ -236,6 +243,7 @@ function followAddress() {
   }
   star.show();
   placeAfter = null;
+  placeOfFilm = null;
   howToGo = FROM_CLICK;
   document.documentElement.classList.remove("is-opening");
 }
@@ -372,19 +380,20 @@ async function findRoadInTown(place) {
   return lists.roads?.cameras.findInTown(place, SAME_PLACE_KM) ?? null;
 }
 
-async function goToPlace(entry) {
+async function goToPlace(entry, cameras = lists.cameras) {
   addressCount += 1;
   const mine = addressCount;
   let camera = null;
   // The cameras may still be on their way, or never come.
-  if (!entry.isCountry && lists.cameras !== null) {
+  if (!entry.isCountry && cameras !== null) {
     const { place } = entry;
-    camera = lists.cameras.findInTown(place, SAME_PLACE_KM) ?? (await findRoadInTown(place));
+    camera = cameras.findInTown(place, SAME_PLACE_KM) ?? (await findRoadInTown(place));
   }
   if (mine !== addressCount) {
     return;
   }
   if (camera !== null) {
+    placeOfFilm = isFilm(camera) ? entry : null;
     goTo(camera, FROM_FAR);
   } else if (cameraView.getCamera() === null) {
     showPlace(entry);
