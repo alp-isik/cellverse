@@ -55,7 +55,7 @@ vi.mock("../src/cameras/roads/roads.js", () => ({
     if (!parts.canLoadRoads) {
       throw new Error("no line");
     }
-    return [[ROAD]];
+    return [[ROAD, ROAD_AT_FILM]];
   },
 }));
 vi.mock("../src/search/search-box.js", () => ({
@@ -151,6 +151,8 @@ const ROAD = {
   latitude: 59.9,
   longitude: 10.7,
 };
+const HILO = { name: "Hilo", latitude: 19.45, longitude: -155.2, zone: "Pacific/Honolulu" };
+const ROAD_AT_FILM = { ...ROAD, ...HILO, id: "road-hilo" };
 const OSLO = { name: "Oslo", latitude: 59.91, longitude: 10.75, zone: "Europe/Oslo" };
 const LISBON = { name: "Lisbon", latitude: 38.7, longitude: -9.1, zone: "Europe/Lisbon" };
 const FILM = "#live-kilauea";
@@ -278,6 +280,28 @@ test("'Stay with pictures' leads to the globe when no camera was open", async ()
   await answer("no");
   expect(location.hash).toBe("");
   expect(parts.shown).toBeNull();
+});
+
+test("'Stay with pictures' after a search leads to a camera with pictures in that place", async () => {
+  await import("../src/main.js");
+  parts.goToPlace({ place: HILO, spot: "Hawaii" });
+  await waitABit();
+  expect(location.hash).toBe(FILM);
+  await answer("no");
+  await waitABit();
+  expect(location.hash).toBe("#road-hilo");
+  expect(parts.shown.id).toBe("road-hilo");
+});
+
+test("'Stay with pictures' after a search shows the place when no camera with pictures is there", async () => {
+  parts.canLoadRoads = false;
+  await import("../src/main.js");
+  parts.goToPlace({ place: HILO, spot: "Hawaii" });
+  await waitABit();
+  await answer("no");
+  await waitABit();
+  expect(location.hash).toBe("");
+  expect(parts.placeWords[0]).toBe(HILO);
 });
 
 test("the tour goes on when the address comes back to the camera that shows", async () => {
