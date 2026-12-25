@@ -955,7 +955,8 @@ html:not(.shows-deep-land) .for-deep-land,
   #picture-source {
     display: inline-block;
     overflow: hidden;
-    max-width: 14rem;
+    /* A phone has to fit the license after it too. */
+    max-width: min(14rem, 100vw - 13.25rem);
     text-overflow: ellipsis;
     vertical-align: bottom;
   }

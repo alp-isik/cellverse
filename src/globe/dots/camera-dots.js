@@ -16,7 +16,7 @@ import {
   ShaderMaterial,
   Vector3,
 } from "three";
-import { getGaps } from "./dot-gaps.js";
+import { getGaps, getGapsBehind } from "./dot-gaps.js";
 import { DOT_STYLE, LIGHT, SPREAD } from "./dot-style.js";
 import { DEGREES, toSpherePoint } from "../sphere.js";
 
@@ -68,16 +68,6 @@ void main() {
   float away = length(vAt);
   color = dotAt(away / vRadius, fwidth(away) / vRadius, vDay, vSaved, uColor) * vShare;
 }`;
-
-// The gaps of a second list of dots, that gives way to every dot of the first one.
-function getGapsBehind(first, points, ranks) {
-  const joined = new Float32Array(first.length + points.length);
-  joined.set(first);
-  joined.set(points, first.length);
-  const count = first.length / 3;
-  const most = Math.max(...ranks) + 1;
-  return getGaps(joined, [...new Array(count).fill(most), ...ranks]).subarray(count);
-}
 
 // sun: the direction of the sun, from earth.js. inFront: the points of the other dots, for the quiet dots of the road cameras.
 export function createCameraDots(globe, { all, points }, dotColor, sun, inFront = null) {

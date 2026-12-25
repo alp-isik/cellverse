@@ -2,9 +2,10 @@
 import { expect, test } from "vitest";
 import { CAMERAS_OF_FINLAND } from "../src/cameras/finland/finland.js";
 import { CAMERAS_OF_JAPAN } from "../src/cameras/japan/japan.js";
+import { loadRoads } from "../src/cameras/roads/roads.js";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { GAP, LARGEST_RADIUS } from "../src/globe/dots/camera-dots.js";
-import { getGaps } from "../src/globe/dots/dot-gaps.js";
+import { getGaps, getGapsBehind } from "../src/globe/dots/dot-gaps.js";
 import { LIGHT, RING } from "../src/globe/dots/dot-style.js";
 import { toPoints } from "../src/globe/sphere.js";
 
@@ -70,4 +71,28 @@ test.each([
   // Nearer, more of them show, and in the end almost every one.
   expect(counts).toEqual([...counts].sort((a, b) => a - b));
   expect(counts.at(-1)).toBeGreaterThan(cameras.length * 0.9);
+});
+
+test("the dot of a road camera never touches another dot, and gives way to every other camera", async () => {
+  const cameras = [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_FINLAND, ...CAMERAS_OF_JAPAN];
+  const [others, roads] = [cameras, await loadRoads()].map(toPoints);
+  const count = roads.length / 3;
+  // As if every tenth one was saved.
+  const ranks = Array.from({ length: count }, (_, i) => (i % 10 === 0 ? 2 : 0));
+  const gaps = getGapsBehind(others, roads, ranks);
+  expect(gaps.length).toBe(count);
+  for (const distance of [4.6, 1.5, 1.2, 1.03]) {
+    const least = (GAP * (distance - 1) * 0.536) / 900;
+    const shown = [...gaps.keys()].filter((i) => gaps[i] > least);
+    expect(shown.length).toBeGreaterThan(0);
+    const spots = [...others, ...shown.flatMap((i) => [...roads.subarray(i * 3, i * 3 + 3)])];
+    for (let a = others.length; a < spots.length; a += 3) {
+      for (let b = 0; b < a; b += 3) {
+        const [x, y, z] = [0, 1, 2].map((axis) => spots[a + axis] - spots[b + axis]);
+        if (Math.hypot(x, y, z) < least) {
+          throw new Error(`Two dots touch at the distance ${distance}`);
+        }
+      }
+    }
+  }
 });

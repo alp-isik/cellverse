@@ -28,3 +28,13 @@ export function getGaps(points, ranks) {
   }
   return gaps;
 }
+
+// The gaps of a second list of dots, that gives way to every dot of the first one.
+export function getGapsBehind(first, points, ranks) {
+  const joined = new Float32Array(first.length + points.length);
+  joined.set(first);
+  joined.set(points, first.length);
+  const count = first.length / 3;
+  const most = Math.max(...ranks) + 1;
+  return getGaps(joined, [...new Array(count).fill(most), ...ranks]).subarray(count);
+}
