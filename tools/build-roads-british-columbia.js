@@ -9,7 +9,7 @@ import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { findWorking, readList, readPictures } from "./road-pictures.js";
-import { keepApart, nameTown, writeRows } from "./road-rows.js";
+import { keepMoreInTowns, nameTown, writeRows } from "./road-rows.js";
 
 const OUT = new URL("../src/cameras/roads/british-columbia.json", import.meta.url);
 const DAY_MS = 24 * 3600 * 1000;
@@ -97,6 +97,6 @@ const rows = cameras
     (a, b) => getOrder(a) - getOrder(b) || working.get(b.id).sharp - working.get(a.id).sharp,
   )
   .map(toRow);
-const kept = keepApart(rows, CAMERAS_OF_THE_WORLD);
+const kept = keepMoreInTowns(rows, CAMERAS_OF_THE_WORLD);
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${list.length} cameras to ${fileURLToPath(OUT)}`);

@@ -1,8 +1,9 @@
 // The road cameras: they fill the globe with smaller dots, and show a town that has no other camera. They are never in random or the
 // tour. The lists load one after the other when the app has nothing else to do, or at once when someone needs a country.
 //
-// A list is a file <country>.json with a row for each camera: [id, name, spot, latitude, longitude]. id: the number of the picture at
-// its source. name: the nearest town or place. spot: the road and its direction. The scripts tools/build-roads-*.js make them.
+// A list is a file <country>.json with a row for each camera: [id, name, spot, latitude, longitude, video]. id: the number of the
+// picture at its source. name: the nearest town or place. spot: the road and its direction. video: only for a camera with an open live
+// video, the part of its address that is its own. The scripts tools/build-roads-*.js make them.
 // What each part of a camera means stands in ../cameras.js.
 import { FINNISH_ROADS, getFinnishPictures } from "../finland/pictures.js";
 import { findNearest, toPoints } from "../../globe/sphere.js";
@@ -30,8 +31,13 @@ function getZoneOfBritishColumbia({ latitude, longitude }) {
   return latitude < 52 && isInRockies ? "America/Edmonton" : "America/Vancouver";
 }
 
+// Labrador has the time of the Atlantic, but its south coast goes with the island.
+const getZoneOfNewfoundland = ({ latitude }) =>
+  latitude > 52.5 ? "America/Goose_Bay" : "America/St_Johns";
+
 // By country or by a part of one, and its name stands in the address of its cameras: do not change it. loadRows: its list. box: it holds all
-// places of the list. getZone(place): the time zone there. source: the same for all of its cameras. getPictures(id): the parts of a camera that say where its picture is, and what of it shows.
+// places of the list. getZone(place): the time zone there. source: the same for all of its cameras. getPictures(id, video): the parts of a camera that say where its
+// picture and its video are, and what of them shows.
 const COUNTRIES = {
   norway: {
     loadRows: () => import("./norway.json"),
@@ -104,6 +110,87 @@ const COUNTRIES = {
     source: AUSTIN,
     getPictures: getAustinPictures,
   },
+  california: {
+    loadRows: () => import("./california.json"),
+    box: { south: 32.5, north: 42.1, west: -124.5, east: -114.1 },
+    getZone: () => "America/Los_Angeles",
+    source: {
+      name: "California Department of Transportation (Caltrans)",
+      link: "https://cwwp2.dot.ca.gov/vm/iframemap.htm",
+      license: "public domain",
+      licenseLink: "https://dot.ca.gov/conditions-of-use",
+    },
+    // id: with its district, such as "d3/hwy5atpocket". video: such as "D3/5_Pocket_Rd_OC_SAC5_SB".
+    getPictures(id, video) {
+      const [district, name] = id.split("/");
+      return {
+        // A grey bar with the time.
+        crop: { bottom: 6 },
+        smallPicture: null,
+        fullPicture: `https://cwwp2.dot.ca.gov/data/${district}/cctv/image/${name}/${name}.jpg`,
+        isWhiteWhenDown: true,
+        ...(video && { video: `https://wzmedia.dot.ca.gov/${video}.stream/playlist.m3u8` }),
+      };
+    },
+  },
+  taiwan: {
+    loadRows: () => import("./taiwan.json"),
+    box: { south: 21.8, north: 25.4, west: 119.9, east: 122.1 },
+    getZone: () => "Asia/Taipei",
+    // The words that the license asks for: who gives it, the year, and the full name of the data.
+    source: {
+      name: "Highway Bureau, Ministry of Transportation and Communications, Taiwan, 2026: Provincial highway traffic control roadside equipment data",
+      link: "https://data.gov.tw/en/datasets/29817",
+      license: "OGDL 1.0",
+      licenseLink: "https://data.gov.tw/en/license",
+    },
+    // id: with the number of its server, such as "02/T62-9K+020".
+    getPictures(id) {
+      const [server, name] = id.split("/");
+      return {
+        smallPicture: null,
+        fullPicture: `https://cctv-ss${server}.thb.gov.tw/${name}/snapshot`,
+        isImageOnly: true,
+        // A red cross on white.
+        cardWidth: 1024,
+        // The source asks for at most one picture in 60 seconds.
+        everyMinutes: { day: 1, night: 1 },
+      };
+    },
+  },
+  toronto: {
+    loadRows: () => import("./toronto.json"),
+    box: { south: 43.5, north: 43.9, west: -79.7, east: -79.1 },
+    getZone: () => "America/Toronto",
+    source: {
+      name: "City of Toronto. Contains information licensed under the Open Government Licence – Toronto",
+      link: "https://open.toronto.ca/dataset/traffic-cameras/",
+      license: "OGL - Toronto",
+      licenseLink: "https://open.toronto.ca/open-data-licence/",
+    },
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://opendata.toronto.ca/transportation/tmc/rescucameraimages/CameraImages/loc${id}.jpg`,
+      isImageOnly: true,
+      cardWidth: 704,
+    }),
+  },
+  newfoundland: {
+    loadRows: () => import("./newfoundland.json"),
+    box: { south: 46.6, north: 53.7, west: -66.9, east: -52.6 },
+    getZone: getZoneOfNewfoundland,
+    source: {
+      name: "Government of Newfoundland and Labrador. Contains information licensed under the Open Government Licence - Newfoundland and Labrador",
+      link: "https://www.gov.nl.ca/ti/",
+      license: "OGL - Newfoundland and Labrador",
+      licenseLink: "https://opendata.gov.nl.ca/public/opendata/page/?page-id=licence",
+    },
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://www.gov.nl.ca/ti/highway-cams/cameras/sites/${id}/current.jpg`,
+      isImageOnly: true,
+    }),
+  },
 };
 
 const START = "road-";
@@ -132,17 +219,18 @@ function getKmTo({ south, north, west, east }, place) {
 export const listRoadCountries = (place, mostKm) =>
   ROAD_COUNTRY_NAMES.filter((country) => getKmTo(COUNTRIES[country].box, place) < mostKm);
 
-// "0329002_1" of Norway gives "road-norway-0329002-1", and "metro/80tv010hd.jpeg" of Iowa "road-iowa-metro-80tv010hd".
+// "0329002_1" of Norway gives "road-norway-0329002-1", "metro/80tv010hd.jpeg" of Iowa "road-iowa-metro-80tv010hd", and
+// "02/T62-9K+020" of Taiwan "road-taiwan-02-t62-9k-020".
 function toAddress(country, id) {
   const name = id.toLowerCase().replace(/\.jpe?g$/, "");
-  return getStart(country) + name.replace(/[_/]/g, "-");
+  return getStart(country) + name.replace(/[^a-z0-9]/g, "-");
 }
 
 // The road cameras of one country as plain data.
 export async function loadRoads(country) {
   const { loadRows, getZone, source, getPictures } = COUNTRIES[country];
   const { default: rows } = await loadRows();
-  return rows.map(([id, name, spot, latitude, longitude]) => ({
+  return rows.map(([id, name, spot, latitude, longitude, video]) => ({
     id: toAddress(country, id),
     name,
     spot,
@@ -150,6 +238,6 @@ export async function loadRoads(country) {
     longitude,
     zone: getZone({ latitude, longitude }),
     source,
-    ...getPictures(id),
+    ...getPictures(id, video),
   }));
 }

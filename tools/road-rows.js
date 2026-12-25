@@ -5,6 +5,7 @@ import { findNearest, toPoints, toSpherePoint } from "../src/globe/sphere.js";
 
 // Two dots closer than this would show one place twice.
 const APART_KM = 1.5;
+const APART_IN_TOWN_KM = 0.7;
 // A town with so many thousand people gives its name to what lies so near. Further out the nearest place does, also a small one.
 const TOWN_THOUSANDS = 5;
 const TOWN_KM = 8;
@@ -28,18 +29,34 @@ export function nameTown(spot) {
   return place.km < PLACE_KM ? places[place.index].name : null;
 }
 
-// Keeps a row only when no row before it stands too near, and no camera that is in the app already.
-export function keepApart(rows, inTheApp = []) {
+// Takes a row only when no point stands nearer than this, and adds its own point.
+function takeApart(rows, points, km) {
   const kept = [];
-  const points = [...toPoints(inTheApp)];
   for (const row of rows) {
     const [, , , latitude, longitude] = row;
-    if (findNearest(points, { latitude, longitude }).km >= APART_KM) {
+    if (findNearest(points, { latitude, longitude }).km >= km) {
       kept.push(row);
       points.push(...toSpherePoint(latitude, longitude));
     }
   }
   return kept;
+}
+
+// Keeps a row only when no row before it stands too near, and no camera that is in the app already.
+export const keepApart = (rows, inTheApp = []) =>
+  takeApart(rows, [...toPoints(inTheApp)], APART_KM);
+
+const isInTown = ([, , , latitude, longitude]) =>
+  findNearest(townPoints, { latitude, longitude }).km < TOWN_KM;
+
+// The same, and then more of them in the towns, where the next street is another place.
+export function keepMoreInTowns(rows, inTheApp = []) {
+  const kept = keepApart(rows, inTheApp);
+  const points = [
+    ...toPoints(inTheApp),
+    ...kept.flatMap(([, , , latitude, longitude]) => toSpherePoint(latitude, longitude)),
+  ];
+  return [...kept, ...takeApart(rows.filter(isInTown), points, APART_IN_TOWN_KM)];
 }
 
 // One row on each line, in the order of their numbers, so a change is easy to see.

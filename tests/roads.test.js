@@ -9,7 +9,7 @@ import {
   loadRoads,
 } from "../src/cameras/roads/roads.js";
 import { getFullPicture } from "../src/data/camera-pictures.js";
-import { isBlack } from "../src/data/empty-picture.js";
+import { isBlack, isWhiteCard } from "../src/data/empty-picture.js";
 import { listSources } from "../src/screen/about/sources.js";
 
 const OSLO = { latitude: 59.913, longitude: 10.746 };
@@ -74,6 +74,10 @@ test("only the country of a place is near it", () => {
   // Omaha is on the other side of the river.
   expect(near(41.26, -95.94)).toEqual(["iowa"]);
   expect(near(30.27, -97.74)).toEqual(["austin"]);
+  expect(near(37.77, -122.42)).toEqual(["california"]);
+  expect(near(25.04, 121.56)).toEqual(["taiwan"]);
+  expect(near(43.65, -79.38)).toEqual(["toronto"]);
+  expect(near(47.56, -52.71)).toEqual(["newfoundland"]);
   expect(near(38.7, -9.1)).toEqual([]);
   expect(near(61, 9, 550)).toEqual(["norway"]);
 });
@@ -93,6 +97,44 @@ test("the pictures of North America stand at the address of their source", () =>
     zone: "America/Chicago",
     fullPicture: "https://cctv.austinmobility.io/image/1042.jpg",
   });
+});
+
+test("a road camera of California has its picture, and a live video when its source has one", () => {
+  const list = lists[ROAD_COUNTRY_NAMES.indexOf("california")];
+  const withVideo = list.filter(({ video }) => video !== undefined);
+  expect(withVideo.length).toBeGreaterThan(500);
+  expect(withVideo.length).toBeLessThan(list.length);
+  for (const { fullPicture, zone, video } of list) {
+    expect(fullPicture).toMatch(
+      /^https:\/\/cwwp2\.dot\.ca\.gov\/data\/d\d+\/cctv\/image\/(\w+)\/\1\.jpg$/,
+    );
+    expect(zone).toBe("America/Los_Angeles");
+    if (video !== undefined) {
+      expect(video).toMatch(
+        /^https:\/\/wzmedia\.dot\.ca\.gov\/D\d+\/[^/]+\.stream\/playlist\.m3u8$/,
+      );
+    }
+  }
+});
+
+test("a road camera of Taiwan is asked at most once in a minute, as its source wants", () => {
+  const list = lists[ROAD_COUNTRY_NAMES.indexOf("taiwan")];
+  for (const { id, fullPicture, everyMinutes } of list) {
+    expect(id).toMatch(/^road-taiwan-0\d-[tc]\d/);
+    expect(fullPicture).toMatch(/^https:\/\/cctv-ss0\d\.thb\.gov\.tw\/[TC]\d[^/]+\/snapshot$/);
+    expect(everyMinutes).toEqual({ day: 1, night: 1 });
+  }
+});
+
+test("Labrador has the time of the Atlantic, and the island and the south coast have their own", () => {
+  const list = lists[ROAD_COUNTRY_NAMES.indexOf("newfoundland")];
+  const getZone = (name) => list.find((camera) => camera.name === name).zone;
+  for (const name of ["Happy Valley-Goose Bay", "Wabush", "Churchill Falls"]) {
+    expect(getZone(name)).toBe("America/Goose_Bay");
+  }
+  for (const name of ["Gander", "St. Anthony", "L'Anse Au Loup"]) {
+    expect(getZone(name)).toBe("America/St_Johns");
+  }
 });
 
 test("the mountains in the southeast of British Columbia have the time of Alberta", () => {
@@ -184,6 +226,13 @@ test("a picture is black with the bar of its source, but not with one lamp or in
   expect(isBlack(paint((x, y) => (y >= 67 ? 200 : 3)))).toBe(true);
   expect(isBlack(paint((x, y) => (x === 60 && y === 30 ? 90 : 3)))).toBe(false);
   expect(isBlack(paint(() => 150))).toBe(false);
+});
+
+test("the white card of California is seen by its light, and a road in snow is no card", () => {
+  const isInWords = (x, y) => x > 20 && x < 108 && y > 22 && y < 44 && (x + y) % 3 === 0;
+  expect(isWhiteCard(paint((x, y) => (y >= 67 ? 90 : isInWords(x, y) ? 20 : 255)))).toBe(true);
+  expect(isWhiteCard(paint((x, y) => (y < 45 ? 225 : x < 40 ? 250 : 120)))).toBe(false);
+  expect(isWhiteCard(BLACK)).toBe(false);
 });
 
 test("a black picture of British Columbia counts as failed, and a good one tells its time", async () => {

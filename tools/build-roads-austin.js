@@ -8,14 +8,15 @@
 import { fileURLToPath } from "node:url";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { findWorking, readList, readPictures } from "./road-pictures.js";
-import { keepApart, writeRows } from "./road-rows.js";
+import { keepMoreInTowns, writeRows } from "./road-rows.js";
 
 const OUT = new URL("../src/cameras/roads/austin.json", import.meta.url);
 const CARD_WIDTH = 320;
 // A pole, a sign or a tree right in front, only the ground or the sky, or a lens that sees nothing but a blur.
 const BAD_VIEWS =
   `1353 1360 1391 1429 1451 1466 1471 1485 1487 1521 1540 170 181 207 220 233 250 32 339 345 368 410 478 512 513 514 525 526
-  535 541 569 599 713 803 953 1490 1510 286 433 48 97 1316 660 1310`.split(/\s+/);
+  535 541 569 599 713 803 953 1490 1510 286 433 48 97 1316 660 1310
+  1018 1315 1395 1410 1465 1527 148 151 167 424 523 584 71`.split(/\s+/);
 
 // The words that are not written like a name.
 const WORDS = { ih: "I", fm: "FM", us: "US", sh: "Hwy", of: "of", the: "the", mopac: "MoPac" };
@@ -52,6 +53,6 @@ const rows = cameras
   .filter(({ camera_id: id }) => working.has(id) && !BAD_VIEWS.includes(id))
   .toSorted((a, b) => working.get(b.camera_id).sharp - working.get(a.camera_id).sharp)
   .map(toRow);
-const kept = keepApart(rows, CAMERAS_OF_THE_WORLD);
+const kept = keepMoreInTowns(rows, CAMERAS_OF_THE_WORLD);
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${list.length} cameras to ${fileURLToPath(OUT)}`);

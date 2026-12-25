@@ -1,11 +1,14 @@
 // The camera on the whole screen. The globe dives to the dot of the camera, and the picture opens out of it (opening.js): the small one
-// first, soft and blurred, and the full one takes its place. Nobody waits for the flight: a picture that is here shows.
+// first, soft and blurred, and the full one takes its place. Nobody waits for the flight: a picture that is here shows. A camera with
+// an open video plays it in place of the full picture.
 import { getFullPicture, getNewPicture, getSmallPicture } from "../data/camera-pictures.js";
 import { createNextAsk } from "../data/next-ask.js";
 import { showPictureLink } from "../screen/picture-link.js";
 import { isFilm } from "../films/films.js";
 import { isWindy } from "../windy/windy.js";
+import { canPlayStreams, createOpenVideo, getStill } from "./open-video.js";
 import { CLOSE_MS, createOpening } from "./opening.js";
+import { createPictureFrame } from "./picture-frame.js";
 import { getMinutesNow } from "./rhythm.js";
 import {
   nameHere,
@@ -23,8 +26,6 @@ const globeCanvas = document.getElementById("globe");
 // How near the globe comes to a camera. Who is nearer already still comes nearer, by this part of the height.
 const DISTANCE = 1.4;
 const NEARER = 0.6;
-// Where the best part of a picture is, when its camera does not say it.
-const MIDDLE = 0.5;
 const MINUTE_MS = 60 * 1000;
 const RENEW_AGE_MS = 11 * MINUTE_MS;
 const RENEW_WAIT_MS = 5 * MINUTE_MS;
@@ -52,8 +53,11 @@ export function createCameraView(globe, isCalm, films, askWebcam) {
   let camera = null;
   // Counts the ways to a camera, so an answer that comes late changes nothing.
   let way = 0;
-  // The full picture on the screen.
+  // The full picture on the screen, or { player } of the video.
   let shown = null;
+  // The video of the camera, from its first try to its end.
+  let player = null;
+  let frame = null;
   // The globe still flies to a film.
   let isOnItsWay = false;
   let hasFailed = false;
@@ -74,45 +78,58 @@ export function createCameraView(globe, isCalm, films, askWebcam) {
     });
   }
 
-  // How much of the picture shows: page.css puts the crop outside of the window.
-  function setFrame(picture) {
-    const { top = 0, right = 0, bottom = 0, left = 0 } = camera.crop ?? {};
-    const width = picture.naturalWidth * (100 - left - right);
-    const height = picture.naturalHeight * (100 - top - bottom);
-    const cut = { top: top / 100, right: right / 100, bottom: bottom / 100, left: left / 100 };
-    const frame = { ...cut, ratio: width / height, focus: camera.focus ?? MIDDLE };
-    for (const [name, value] of Object.entries(frame)) {
-      picture.style.setProperty(`--${name}`, value);
+  const fitFrame = () => frame?.fit({ width: room.clientWidth, height: room.clientHeight });
+  addEventListener("resize", fitFrame);
+
+  // What shows, and what its frame needs to know. The crop of a camera is for its pictures only.
+  async function load({ address, player: some }) {
+    if (some !== undefined) {
+      const { element } = some;
+      const size = { width: element.videoWidth, height: element.videoHeight };
+      return { content: element, size, backdrop: getStill(element) };
     }
+    const image = new Image();
+    image.src = address;
+    await image.decode();
+    const size = { width: image.naturalWidth, height: image.naturalHeight };
+    return { content: image, size, backdrop: address, crop: camera?.crop };
   }
 
-  async function put({ address }, isStillWanted, isBlurred) {
-    const picture = new Image();
-    picture.src = address;
-    await picture.decode();
+  async function put(picture, isStillWanted, isSoft) {
+    const { content, ...facts } = await load(picture);
     if (!isStillWanted()) {
       return;
     }
     const old = [...room.children];
-    picture.alt = isBlurred ? "" : `The view of the camera ${nameHere(camera)}: ${camera.spot}`;
+    const words = isSoft ? "" : `The view of the camera ${nameHere(camera)}: ${camera.spot}`;
+    content[picture.player === undefined ? "alt" : "ariaLabel"] = words;
     // The globe lies behind the picture: a click on the picture is not for it.
     globeCanvas.inert = true;
-    setFrame(picture);
-    picture.classList.toggle("is-blurred", isBlurred);
-    picture.classList.toggle("is-whole", camera.isWhole === true);
+    const { focus, isWhole = false } = camera;
+    frame = createPictureFrame(content, { ...facts, focus, isWhole, isSoft });
     // The first picture comes with the opening, and each next one fades in over the one before.
-    picture.classList.toggle("is-first", !isStill && old.length === 0);
-    room.append(picture);
+    frame.element.classList.toggle("is-first", !isStill && old.length === 0);
+    fitFrame();
+    room.append(frame.element);
     opening.open(camera, isStill);
-    layer.dataset.shows = isBlurred ? "small" : "full";
-    showPictureLink(camera, picture.naturalWidth / picture.naturalHeight);
+    layer.dataset.shows = isSoft ? "small" : "full";
+    showPictureLink(camera, facts.size.width / facts.size.height);
     showNote("");
     setTimeout(() => old.forEach((one) => one.remove()), FADE_MS);
+  }
+
+  // A video is always of now.
+  function showTime() {
+    if (shown.player === undefined) {
+      showPictureTime(shown);
+    }
   }
 
   // Takes the picture away, so the globe shows.
   function clear() {
     films.hide();
+    player?.stop(CLOSE_MS);
+    player = null;
     opening.close();
     delete layer.dataset.shows;
     showPictureLink(null);
@@ -144,6 +161,27 @@ export function createCameraView(globe, isCalm, films, askWebcam) {
     }
     if (isWanted()) {
       isOnItsWay = false;
+    }
+  }
+
+  // The stream stopped by itself: the picture takes its place, as after a camera that failed.
+  function loseVideo() {
+    player = null;
+    shown = null;
+    hasFailed = true;
+    nextAsk.asks(0);
+  }
+
+  // The video as soon as it plays, and else the full picture.
+  async function getSharp(mine, itsCamera) {
+    try {
+      await mine.started;
+      return { player: mine };
+    } catch {
+      if (player === mine) {
+        player = null;
+      }
+      return getFullPicture(itsCamera);
     }
   }
 
@@ -186,7 +224,14 @@ export function createCameraView(globe, isCalm, films, askWebcam) {
       return;
     }
 
-    const [small, full] = [getSmallPicture(camera), getFullPicture(camera)];
+    if (camera.video !== undefined && !isCalm() && canPlayStreams()) {
+      player = createOpenVideo(camera.video, loseVideo);
+    }
+    // Until the video plays, the picture of the camera is the soft first look.
+    const [small, full] =
+      player === null
+        ? [getSmallPicture(camera), getFullPicture(camera)]
+        : [getFullPicture(camera), getSharp(player, camera)];
     const head = waitForHead(Math.max(headMs, leaveMs));
     let isFullAnswered = false;
     setTimeout(() => {
@@ -213,7 +258,7 @@ export function createCameraView(globe, isCalm, films, askWebcam) {
       }
       if (isWanted()) {
         shown = picture;
-        showPictureTime(shown);
+        showTime();
       }
     } catch {
       if (isWanted()) {
@@ -264,6 +309,9 @@ export function createCameraView(globe, isCalm, films, askWebcam) {
     if (hasFailed) {
       return true;
     }
+    if (player !== null) {
+      return false;
+    }
     const minutes = getMinutesNow(camera, new Date(now)) ?? 0;
     const renewAgeMs = Math.max(RENEW_AGE_MS, minutes * MINUTE_MS);
     return shown !== null && now - getTime(shown) >= renewAgeMs;
@@ -286,7 +334,7 @@ export function createCameraView(globe, isCalm, films, askWebcam) {
       if (mine === way) {
         shown = picture;
         hasFailed = false;
-        showPictureTime(shown);
+        showTime();
       }
     } catch {
       // The old picture stays, and its age stands next to it. Without one, the note stays.

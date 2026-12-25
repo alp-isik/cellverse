@@ -10,6 +10,7 @@
 //   downSign: { page, words }, for a source that shows a notice in place of the picture of a camera that is down. The page tells about
 //     this camera, and has these words while it is down.
 //   isBlackWhenDown: true when the source sends a black picture for a camera that is down.
+//   isWhiteWhenDown: true when the source sends a white card with a few words for a camera that is down.
 //   cardWidth: the width of the notice that the source sends for a camera that is down, when no real picture is so narrow.
 //   timeHeader: the header of the answer with the time of the picture, when it is not "last-modified".
 //   source: { name, link, license, licenseLink }, for the credit line.
@@ -20,6 +21,8 @@
 //     an edge. Nothing more: what else a source asks for has a field of its own, as the next two.
 //   page: the web page of this camera, when the source asks that a click on the picture opens it. The credit goes there too.
 //   everyMinutes: { day, night }, how often the source takes a new picture, when its terms count that. It is not asked more often.
+//   video: the address of an open stream (HLS) of this camera, that a page on another domain may load. It plays in place of the full
+//     picture, and the picture shows where it does not play. No crop lies on it.
 //   isGood, isGoodAtNight: random and the tour go there, and also in the dark.
 import { findNearest, toPoints } from "../globe/sphere.js";
 import { getSunHeight } from "../globe/sky/sun.js";
