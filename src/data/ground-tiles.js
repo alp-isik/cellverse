@@ -85,7 +85,7 @@ async function loadLand(tile, signal) {
   return { pictures: [{ picture, x: 0, y: 0 }], lights };
 }
 
-export function getDeepAddresses({ level, row, column }) {
+function getDeepAddresses({ level, row, column }) {
   return QUARTERS.map(
     ([right, down]) => `${DEEP}${level.zoom + 1}/${2 * row + down}/${2 * column + right}.jpg`,
   );

@@ -54,7 +54,8 @@ beforeEach(async () => {
     flyTo: flights.flyTo,
     getHomeDistance: () => homeDistance,
   };
-  cameraView = createCameraView(globe, () => false);
+  const films = { show: vi.fn(), hide: vi.fn(), isWaiting: () => false };
+  cameraView = createCameraView(globe, () => false, films);
 });
 
 afterEach(() => {

@@ -114,27 +114,28 @@ vec4 readPart(highp sampler2DArray pile, float size, vec3 at, float pixel) {
 // The city lights at a place, as readPart gives them. Near the edge of a part its neighbor lies in another picture, and bright lights
 // would end there in a line. So there each of the 16 pixels around the place is looked up by itself.
 float readLamps(int level, vec4 at, vec2 inMap, float pixel) {
+  float light = readPart(uLamps, LAMP_PIXELS, at.xyz, pixel).r;
   vec2 fromEdge = min(at.xy, 1.0 - at.xy) * LAMP_PIXELS;
-  if (min(fromEdge.x, fromEdge.y) > 2.0 || pixel * LAMP_PIXELS > 0.7) {
-    return readPart(uLamps, LAMP_PIXELS, at.xyz, pixel).r;
+  if (min(fromEdge.x, fromEdge.y) < 2.0 && pixel * LAMP_PIXELS < 0.7) {
+    vec2 spot = inMap * LAMP_PIXELS - 0.5;
+    ivec2 corner = ivec2(floor(spot));
+    vec2 f = fract(spot);
+    mat4 curve = mat4(1.0, 4.0, 1.0, 0.0, -3.0, 0.0, 3.0, 0.0, 3.0, -6.0, 3.0, 0.0, -1.0, 3.0, -3.0, 1.0) / 6.0;
+    vec4 across = curve * vec4(1.0, f.x, f.x * f.x, f.x * f.x * f.x);
+    vec4 down = curve * vec4(1.0, f.y, f.y * f.y, f.y * f.y * f.y);
+    // The sum of the lights, and of how much each one counts.
+    vec2 sum = vec2(0.0);
+    for (int i = 0; i < 16; i++) {
+      ivec2 there = corner + ivec2(i % 4, i / 4) - 1;
+      ivec2 cell = ivec2(floor(vec2(there) / LAMP_PIXELS));
+      vec2 part = lookUp(level, cell);
+      float weight = part.y > 0.0 ? across[i % 4] * down[i / 4] : 0.0;
+      float lamp = texelFetch(uLamps, ivec3(there - cell * int(LAMP_PIXELS), int(part.x)), 0).r;
+      sum += weight * vec2(lamp, 1.0);
+    }
+    light = sum.x / max(0.001, sum.y);
   }
-  vec2 spot = inMap * LAMP_PIXELS - 0.5;
-  ivec2 corner = ivec2(floor(spot));
-  vec2 f = fract(spot);
-  mat4 curve = mat4(1.0, 4.0, 1.0, 0.0, -3.0, 0.0, 3.0, 0.0, 3.0, -6.0, 3.0, 0.0, -1.0, 3.0, -3.0, 1.0) / 6.0;
-  vec4 across = curve * vec4(1.0, f.x, f.x * f.x, f.x * f.x * f.x);
-  vec4 down = curve * vec4(1.0, f.y, f.y * f.y, f.y * f.y * f.y);
-  float light = 0.0;
-  float all = 0.0;
-  for (int i = 0; i < 16; i++) {
-    ivec2 dot = corner + ivec2(i % 4, i / 4) - 1;
-    ivec2 cell = ivec2(floor(vec2(dot) / LAMP_PIXELS));
-    vec2 part = lookUp(level, cell);
-    float weight = part.y > 0.0 ? across[i % 4] * down[i / 4] : 0.0;
-    light += weight * texelFetch(uLamps, ivec3(dot - cell * int(LAMP_PIXELS), int(part.x)), 0).r;
-    all += weight;
-  }
-  return light / max(0.001, all);
+  return light;
 }
 
 // Lays the sharp parts over the maps of the whole world, the finest on top. a: the lights of the cities. pixel: how much of the map
@@ -240,7 +241,10 @@ void main() {
   // streets are light, forests and water stay dark.
   float detail = lightness(clean) / max(0.04, lightness(coarse));
   float built = clamp(pow(detail, 2.5), 0.1, 2.2) * mix(0.35, 1.0, smoothstep(0.1, 0.4, lightness(clean))) * (1.0 - 0.8 * sea);
-  float core = smoothstep(mix(0.3, 0.44, moon), 0.62, map.a) * mix(0.55, 0.42, moon) * built * smoothstep(0.03, -0.13, height);
+  // The glow falls evenly on the way down, from 0 at a height of 0.45 to 1 at 0.03.
+  float down = 1.0 - clamp(log(up / 0.03) / log(15.0), 0.0, 1.0);
+  float core = smoothstep(mix(0.05, 0.44, down), mix(0.7, 0.62, down), map.a) * mix(0.95, 0.28, down);
+  core *= built * smoothstep(0.03, -0.13, height);
   lamps = mix(lamps, core, moon);
   night += mix(vec3(1.0, 0.7, 0.4), vec3(1.0, 0.8, 0.5), moon) * lamps + vec3(0.35, 0.4, 0.4) * lamps * lamps * (1.0 - 0.7 * moon);
 

@@ -2,6 +2,7 @@
 // camera, or flies closer when no camera is near.
 import { DEGREES, EARTH_KM } from "../globe/sphere.js";
 import { getFullPicture, getSmallPicture } from "../data/camera-pictures.js";
+import { isFilm } from "../films/films.js";
 import { describeWay } from "../places/places.js";
 import { hideLabel, showLabel } from "./place-label.js";
 import { showGlobeWords, showNote } from "./words.js";
@@ -118,7 +119,7 @@ export function createPointing(globe, { getLists, plus, mark, openCamera, isCalm
     globe.flyTo({ ...place, distance }, isCalm() ? 0 : FLIGHT_MS);
     const near = places === null ? "here" : `near ${places.findNearest(place).place.name}`;
     showGlobeWords();
-    showNote(`There is no open camera ${near} yet.`);
+    showNote(`There is no ${isFilm(camera) ? "live video" : "open camera"} ${near} yet.`);
   }
 
   // True while the mouse rests on a dot.

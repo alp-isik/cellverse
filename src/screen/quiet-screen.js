@@ -94,4 +94,7 @@ export function createQuietScreen({ isTour, isLoading, onRest }) {
       isClickOff = false;
     }
   });
+
+  // For a press that the page does not hear itself, such as on a film.
+  return { wake: () => wake({ target: null }) };
 }

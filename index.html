@@ -20,6 +20,7 @@
     <link rel="preload" as="fetch" href="/globe/first/lights.webp" crossorigin />
     <link rel="preload" as="fetch" href="/globe/first/seasons.webp" crossorigin />
     <link rel="stylesheet" href="/src/page.css" />
+    <link rel="stylesheet" href="/src/films/films.css" />
     <link rel="stylesheet" href="/src/saved/saved.css" />
     <script>
       // An address of a camera: the words of the globe do not show for a moment before it.
@@ -40,6 +41,7 @@
       </p>
       <div id="camera"></div>
       <a id="picture-link" target="_blank" rel="noopener" hidden></a>
+      <div id="film" hidden><div id="film-room"></div></div>
 
       <div id="top" class="for-camera">
         <a id="back" class="button" href="#">
@@ -143,6 +145,20 @@
               <p id="saved-empty"></p>
             </dialog>
           </div>
+          <button
+            id="kind"
+            class="button"
+            type="button"
+            aria-label="Show live video"
+            aria-keyshortcuts="V"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M5 6.5h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM15 11l6-3.5v9L15 13"
+              />
+            </svg>
+            <span class="tip" aria-hidden="true"><span>Show live video</span> <kbd>V</kbd></span>
+          </button>
         </div>
 
         <section id="words">
@@ -168,26 +184,39 @@
             >Earth<span id="cloud-day"></span>:
             <a href="https://earthdata.nasa.gov/gibs">NASA GIBS</a>.
             <span class="for-deep-land"
-              >Land: <a href="https://cloudless.eox.at">EOxCloudless</a> by EOX,
+              ><span>Land: </span><a href="https://cloudless.eox.at">EOxCloudless</a> by EOX,
               <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</span
             ></span
           >
           <span
-            ><span class="for-deep-land"
-              ><span>Contains modified</span> Copernicus Sentinel data 2016.</span
-            >
-            Weather: <a href="https://open-meteo.com/">Open-Meteo</a>.</span
+            ><span class="for-deep-land">Contains modified Copernicus Sentinel data 2016.</span>
+            <span id="weather-credit"
+              ><span>Weather: </span><a href="https://open-meteo.com/">Open-Meteo</a>.</span
+            ></span
           >
         </p>
         <p class="credits for-camera">
           <span
-            >Picture: <a id="picture-source"></a>, <a id="picture-license"></a
-            ><span id="picture-crop"></span>.</span
+            ><span id="picture-kind">Picture</span>: <a id="picture-source"></a>,
+            <a id="picture-license"></a><span id="picture-crop"></span>.</span
           >
           <span>Weather: <a href="https://open-meteo.com/">Open-Meteo</a>.</span>
         </p>
+        <button id="about-open" type="button" aria-haspopup="dialog">About</button>
       </div>
     </main>
+
+    <dialog id="youtube-question" aria-labelledby="youtube-words">
+      <p id="youtube-words">
+        The live videos come from YouTube, which then gets data from your browser: see its
+        <a href="https://www.youtube.com/t/terms">terms</a> and the
+        <a href="https://policies.google.com/privacy">privacy policy of Google</a>.
+      </p>
+      <form method="dialog">
+        <button class="button" value="yes">Show live video</button>
+        <button class="button" value="no">Stay with pictures</button>
+      </form>
+    </dialog>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

@@ -6,10 +6,8 @@
 
 **First, the second round on the globe page:**
 
-- A switch between pictures and live video, later, in the row with the round buttons.
+- Live video: the space station (`1NnJYU17ulc`). It has no fixed place, so it needs a dot that moves.
 - More for the saved cameras: their picture and local time in the list, taking one out there with Undo, their number on the button, and a dot with a thin light ring.
-- A quiet way to turn the globe to the sun and to the moon. Why: the moon is in view in only 4% of the first looks.
-- "How this works", as on Watched: a short panel that says what the globe shows and where it all comes from.
 
 1. **More cameras of the world.** 194 stand outside of Finland, 19 of them in Japan and most of them in North America. The mainland of Africa has none. A camera comes in only when a person would look at it for a minute: no field, no wall of leaves, no pole in the way, no road. Big cities have two. One camera is one entry in a file of `src/cameras/world/`. A source with many cameras gets its own folder, as Finland has.
 2. **Going online:** the address. Before that, try it on a real phone, in Safari and in Firefox.
@@ -23,7 +21,11 @@
 
 ## Decisions
 
-- **The clean Earth is our own file, only the clouds come live.** Why: the globe stands at once, also offline. From NASA's photo of yesterday the app takes only what is white, so the strips of the satellite never show.
+- **The Earth is our own file, and only the clouds and the finest land come live.** Why: the globe stands at once, also offline. From NASA's photo of yesterday the app takes only what is white, so the strips of the satellite never show. On the way down the clouds go: from near that photo is too coarse.
+- **From near the Earth is made of small parts in three levels of our own** (`public/globe/land`, 27 MB, made once by `tools/build-land.py`). They load for the place where a zoom or a flight will end, the middle first, and a coarser level lies under them (`sharp-ground.js`). Why: nobody should see a coarse Earth get sharp.
+- **The finest land is Sentinel-2 cloudless of 2016 by EOX,** live, and only for a view that rests. Its colors are pulled to those of NASA. Why 2016: it is CC BY 4.0, and 2018 and later are not for commercial use. Checked on 2026-12-25 at cloudless.eox.at/license-non-commercial and /documentation/faq, which name the year. Their general page about the license names none, so do not go by that one. EOX promises no uptime, so without it our own land stays, with no error. Its credit shows as long as its land does, also on the quiet screen.
+- **At night from near the land shows in the moonlight, and the glow of the towns falls evenly on the way down.** Why: else all is black, or one yellow spot under the names.
+- **Limits for the sharp Earth:** about 2 MB for one place on a phone, and no frame over 50 ms. A slow line gets half the pixels, and nothing ahead of time.
 - **The app names each source that asks for it.** Natural Earth is public domain and stands only in the README. Why: the line on the screen must stay short. The build writes the license of three.js to `licenses.md`.
 - **A camera that failed is asked again each minute** while someone stays on it and the page is in view. Why: most of them are back soon, and more often would be a load for the source.
 - **Without WebGL the page says why, and shows no buttons.** Why: every part stands on the globe.
@@ -46,6 +48,9 @@
   - Hong Kong Observatory: only for non-commercial use, with its long disclaimer on the page, and the user must cover the costs of the government in a dispute.
   - US National Parks: the cameras of partners (Yosemite Conservancy, Glacier Conservancy, Jordan Pond) are not public domain. The cameras of Parashant stand on webcam.io, which sends other pages away. The air quality cameras (Grand Canyon, Yosemite, Big Bend) gave empty files in December 2026.
   - Volcanoes of the USGS list that belong to ski areas or to the flight service (FAA).
+  - HPWREN (mountains of southern California): a license is needed to show its current pictures in another app.
+  - OVSICORI (volcanoes of Costa Rica): eight cameras, but no license found on its pages. Ask first.
+  - ALMA: its panorama stands still since March 2020. Mauna Loa (NOAA): a mast in the middle of the picture.
   - New South Wales (roads): a logo and two bars on each picture, and a sign in place of a camera that is down.
   - Japan Coast Guard: four of its 79 cameras are in, from its new address. The others are smaller than 640 pixels, down, or show a wall, fog or homes (Ondo Strait). Its old address stands still since June 2024.
   - Beaches of Kyotango in Japan (CC BY 4.0): one new picture a day, with a new address that a page may not read.
@@ -64,7 +69,7 @@
 - **The places of the whole world are in two files of our own,** from GeoNames: 4,107 big ones at the start, 61,065 small ones when someone comes close or searches. Why: a fast start, and no outside search service.
 - **Nothing jumps: one small block at the bottom left, the same on the globe, at a place and in a camera,** a mirror of the corner at the right. The row with the search and the round buttons, and under it the place in one strong line of 20 pixels, then one quiet line: `07:13, 14 °C mostly clear, taken 2 minutes ago`. Only the text changes, with a short fade. While someone types, the search lies over the whole row, and the buttons stay where they are. A phone has the same block in three lines. Why: the picture is what people look at, and the project must feel like one piece. No to the large "Meanwhile at ..." title: it took too much of the picture.
 - **Every time and date is ISO and has 24 hours, the same for every visitor** (`clock.js`): `2026-12-25 17:09:40 UTC`, `17:09`, `2026-12-24`, and units are metric. Why: scientific and European, never AM and PM or the format of the browser.
-- **At the bottom right, on the same spot in every state: the time in UTC with its seconds, the place with the sun overhead, and one short line with the sources.** On the screen itself stand only NASA, the weather (Open-Meteo asks for a link next to its data) and the source of a camera picture. The seconds change only text, the globe is not drawn for them.
+- **At the bottom right: the time in UTC with its seconds, the place with the sun overhead, and one short line with the sources.** The sun shows only on the globe. In a camera, in a film and at a place its line fades with the start of the flight, and UTC glides down onto the credit. On the screen itself stand only NASA, the weather (Open-Meteo asks for a link next to its data) and the source of a camera picture. The seconds change only text, the globe is not drawn for them.
 - **The search is always an open line in the row at the bottom, and the "/" key.** What it finds grows upward, the best one nearest to the line. A town with a camera within 25 km opens it. Any other place shows its clock and its weather on the globe, and names the nearest camera as a second choice.
 - **Drag, zoom and flights are our own small code** (`src/globe/hands.js`, `view.js`). Why: the zoom must keep the place under the mouse, and the ready-made controls of three.js turn around a point.
 - **The sun and the moon stand where they really are, and look 3 times wider than they are.** Why: at the true half degree the moon has 15 pixels, and its face does not show. At 3 times it has 45, with its seas, and still looks like a moon far away. One number for both (`LARGER` in `space.js`), so they stay equally wide, as in the real sky.
@@ -78,8 +83,15 @@
 - **At the top right, on the globe: the blue dot and the number of live cameras,** counted from the list itself. Also on the quiet screen. Why: it says what the dots are and how many, in one place.
 - **Random and the tour are round buttons with only an icon,** as high as the search. Their name and key (R and T) come over them for a mouse and for the keyboard. While the tour plays, its button is lit in blue with a stop sign. Later buttons take the same form. Why: with words they were too big.
 - **When nobody does anything, only the picture stays, like the screen of a game** (`rest-clock.js`, `quiet-screen.js`). After 10 seconds the buttons, the names, the sources and the mouse fade away. The place with its clock, UTC and the number of cameras stay, and in a camera the credit of the picture, because its license asks for that. UTC glides down to the last line, so it never hangs over an empty room. After a button it takes 15 seconds, in the tour 5. Any input brings all of it back at once on the same spot, and the first tap only does that. It never goes while someone searches, reads a panel, uses the keyboard, rests the mouse on a button, or waits for a picture. Only the button of the tour does not hold it: who starts the tour leaves the mouse there and leans back. Why: it is a screensaver, but it must never take a button away from someone who wants it.
+- **"About" is one quiet link at the end of the last line at the bottom right,** and opens a window (`src/screen/about/`): "How it works" with all sources, and "The story". The list of the camera sources is made from the cameras themselves. In a film the link is away, because nothing may lie over the player. Why: the globe stays empty, and who wants to know finds everything in one place.
+- **"Show the sun" and "Show the moon" stand in that window** (`sky-view.js`). They turn the globe so that the one asked for stands at the top right beside the Earth, on every size of window, and the Earth waits there until someone moves it. Why: the moon is in view in only 4% of the first looks.
 - **Nothing else starts by itself:** no sound, no film, no jump to another place. The visitor starts everything, and stops it with the same button. Why: a page that starts something takes the control away.
+- **Live video is a switch, and pictures are the default** (`src/films/`). With live video on, the dots, the search, random, the tour (2 minutes at each place) and the number at the top right know only the films. A film has the parts of a camera (`films.js`), so all of them take it as it is. An address of a film or of a camera sets the switch.
+- **Nothing ever lies over the player of YouTube, also not the names of the buttons or what the search finds.** The film moves beside the search while someone searches. Why: the terms of YouTube, and a film with words on it is not calm. What YouTube shows itself stays: its title and buttons for the first seconds, and its logo.
+- **Before the first film one sentence says that YouTube gets data,** and nothing loads from there before the yes. The player comes from youtube-nocookie.com and speaks with the app by messages (`player.js`), so no script of YouTube runs in the page.
+- **A film with an error, or that does not start in 20 seconds, gets a short line,** and the tour goes on. A film that plays an older hour jumps to now.
+- **Nova Scotia Webcams stays out:** its license needs a yes first.
 - **Saved cameras live only in the browser of the visitor** (`src/saved/`): the addresses, the newest first, no account. The star stands next to the way back, because it belongs to this one camera, and the row stays the same everywhere. The list opens over the row, as what the search finds. "Play these" shows with 2 or more, and that tour takes them in their order, also in the dark. A camera that is gone is left out, and its address stays in case it comes back. Why: people come back to the places they like.
-- **Few things on the screen:** quiet dots that belong to the Earth, no cards, no small windows, and in the row never more than the search and three buttons.
+- **Few things on the screen:** quiet dots that belong to the Earth, no cards, no small windows, and in the row never more than the search and four buttons.
 - **Google Earth is out:** its satellite tiles are blocked for new accounts in the EEA, and nothing may be stored.
 - **Tests and tools never ask a live service.** They use saved answers.

@@ -7,10 +7,13 @@ const SECOND_MS = 1000;
 const formatDegrees = (degrees, [positive, negative]) =>
   `${Math.abs(degrees).toFixed(1)}° ${degrees < 0 ? negative : positive}`;
 
-export function getSunWords(date) {
+// "23.4° S, 68.2° W"
+export function getSunPlace(date) {
   const { latitude, longitude } = getSunPoint(date);
-  return `Sun overhead at ${formatDegrees(latitude, "NS")}, ${formatDegrees(longitude, "EW")}`;
+  return `${formatDegrees(latitude, "NS")}, ${formatDegrees(longitude, "EW")}`;
 }
+
+export const getSunWords = (date) => `Sun overhead at ${getSunPlace(date)}`;
 
 // It changes only text, so the globe is not drawn for it.
 export function startSunLine() {

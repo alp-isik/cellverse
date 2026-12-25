@@ -2,6 +2,7 @@
 // to the camera behind it, so the way there hides the loading. Nobody waits for the flight: a picture that is here shows.
 import { getFullPicture, getNewPicture, getSmallPicture } from "../data/camera-pictures.js";
 import { showPictureLink } from "../screen/picture-link.js";
+import { isFilm } from "../films/films.js";
 import {
   nameHere,
   showCameraWords,
@@ -35,12 +36,15 @@ function moveFocus(element) {
   }
 }
 
-export function createCameraView(globe, isCalm) {
+// films: the screen of the live films, for a camera that has one in place of pictures.
+export function createCameraView(globe, isCalm, films) {
   let camera = null;
   // Counts the ways to a camera, so an answer that comes late changes nothing.
   let way = 0;
   // The full picture on the screen.
   let shown = null;
+  // The globe still flies to a film.
+  let isOnItsWay = false;
   let hasFailed = false;
   let askedAtMs = 0;
   // From how far the visitor looked at the globe before. Infinity: the whole Earth, also when the window turns meanwhile.
@@ -89,6 +93,7 @@ export function createCameraView(globe, isCalm) {
 
   // Takes the picture away, so the globe shows.
   function clear() {
+    films.hide();
     for (const picture of layer.children) {
       picture.classList.add("is-leaving");
       setTimeout(() => picture.remove(), FADE_MS);
@@ -107,6 +112,7 @@ export function createCameraView(globe, isCalm) {
     }
     camera = nextCamera;
     shown = null;
+    isOnItsWay = true;
     hasFailed = false;
     askedAtMs = Date.now();
     clear();
@@ -116,6 +122,15 @@ export function createCameraView(globe, isCalm) {
     showCameraWords(camera);
     moveFocus(title);
     globe.flyTo({ ...camera, distance: DISTANCE }, isCalm() ? 0 : flightMs);
+
+    if (isFilm(camera)) {
+      await waitForHead(flightMs);
+      if (isWanted()) {
+        films.show(camera);
+        isOnItsWay = false;
+      }
+      return;
+    }
 
     const [small, full] = [getSmallPicture(camera), getFullPicture(camera)];
     const head = waitForHead(headMs);
@@ -174,7 +189,7 @@ export function createCameraView(globe, isCalm) {
   }
 
   function isTimeToRenew(now) {
-    if (camera === null || document.hidden) {
+    if (camera === null || isFilm(camera) || document.hidden) {
       return false;
     }
     if (hasFailed) {
@@ -217,6 +232,7 @@ export function createCameraView(globe, isCalm) {
     skip: () => endHead(),
     getCamera: () => camera,
     // True while the picture is on its way, and when the camera sends none.
-    isWaiting: () => camera !== null && shown === null,
+    isWaiting: () =>
+      camera !== null && (isFilm(camera) ? isOnItsWay || films.isWaiting() : shown === null),
   };
 }

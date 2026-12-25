@@ -108,6 +108,9 @@ export async function getSmallPicture({ smallPicture, isImageOnly }) {
 // When a camera is down, its source may answer a grey card in place of an error. A card has no time, and a real picture has one.
 export async function getFullPicture(camera) {
   const { fullPicture, isImageOnly } = camera;
+  if (fullPicture === null) {
+    throw new Error("This camera has no picture, but a film");
+  }
   const picture = await loadOnce(fullPicture, chooseLoader(camera));
   if (picture.takenAtMs === null && !isImageOnly) {
     throw new Error(`${fullPicture} does not say when it was taken`);

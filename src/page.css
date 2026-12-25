@@ -417,7 +417,7 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   display: none;
 }
 
-/* ---------- The row: the search and two buttons ---------- */
+/* ---------- The row: the search and the round buttons ---------- */
 
 #controls {
   position: relative;
@@ -685,7 +685,7 @@ body:not(.is-in-camera, .is-at-place) .for-place,
 /* On a phone the search takes all the room that the buttons leave. */
 @media (width <= 40rem) {
   :root {
-    --search: calc(100vw - 2 * var(--side) - 3 * (var(--row) + 0.5rem));
+    --search: calc(100vw - 2 * var(--side) - 4 * (var(--row) + 0.5rem));
   }
 }
 
@@ -758,6 +758,19 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   color: var(--text);
   font-size: 0.875rem;
   line-height: 1.25rem;
+}
+
+/* The place of the sun belongs to the globe. Its line keeps its room, so all the rest stays where it is. */
+:is(.is-in-camera, .is-at-place, .is-opening) #corner > #sun-place {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* UTC then glides down and stands right over the credit. On a small window it stands there already. */
+@media (width > 60rem) {
+  :is(.is-in-camera, .is-at-place, .is-opening) #utc {
+    translate: 0 1.125rem;
+  }
 }
 
 #globe-credit {
@@ -862,9 +875,15 @@ html:not(.shows-deep-land) .for-deep-land,
   }
 }
 
-/* On a phone the credit of the finest land has to be short. */
+/* On a phone the credit of the finest land has to fit in the same two lines, with the words that its license asks for. */
 @media (width <= 40rem) {
-  .for-deep-land > span {
+  .shows-deep-land #weather-credit span {
+    display: none;
+  }
+}
+
+@media (width < 22rem) {
+  .shows-deep-land :is(#weather-credit, .for-deep-land > span) {
     display: none;
   }
 }
@@ -884,8 +903,13 @@ html:not(.shows-deep-land) .for-deep-land,
   transition-property: opacity, translate;
 }
 
-/* The credit of a picture stays with it: its license asks for that. */
-.is-resting :is(#words, #corner > #utc, #corner > .credits.for-camera, #camera-count.is-ready) {
+#corner > #sun-place {
+  transition-property: opacity, visibility;
+}
+
+/* The credit of a picture and of the finest land stays with it: their licenses ask for that. */
+.is-resting :is(#words, #corner > #utc, #corner > .credits.for-camera, #camera-count.is-ready),
+.shows-deep-land .is-resting #corner #globe-credit.is-ready {
   opacity: 0.85;
   transition-duration: 1200ms;
 }
@@ -902,7 +926,8 @@ html:not(.shows-deep-land) .for-deep-land,
   translate: 0 calc(var(--under-utc) * 1.125rem);
 }
 
-.is-resting.is-in-camera #utc {
+.is-resting.is-in-camera #utc,
+.shows-deep-land .is-resting #utc {
   translate: 0 1.125rem;
 }
 
@@ -925,7 +950,8 @@ html:not(.shows-deep-land) .for-deep-land,
     translate: 0 calc(var(--under-utc) * 1.125rem + 1px);
   }
 
-  .is-resting.is-in-camera #utc {
+  .is-resting.is-in-camera #utc,
+  .shows-deep-land .is-resting:not(.is-in-camera) :is(#words, #utc) {
     translate: none;
   }
 }
