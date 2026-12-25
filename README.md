@@ -5,12 +5,13 @@ A calm window on the entire world, like a screensaver: clean live camera views, 
 ![The globe of Meanwhile: the Earth with its clouds, day and night, and light blue dots for the cameras](docs/globe.webp)
 
 - The globe shows the Earth as it is now: day and night, the city lights, the snow of the month and the latest clouds.
-- The sun and the moon stand where they really are, and the moon has the phase of this moment. Turn the globe to find them.
+- The sun and the moon stand where they really are, and the moon has the phase of this moment. Turn the globe to find them, or press **Show the sun** or **Show the moon** in **About**.
 - Each light blue dot is a live camera, and more dots show as you come closer. Click it, or anywhere near it. They stand at volcanoes in Hawaii, Alaska, Japan and New Zealand, by the red cliffs of Arizona, on the rivers and in the national parks of the United States, at the telescopes of Chile, above the clouds of Tenerife, in the Alps and the Pyrenees, on Svalbard, at the South Pole, and on every main road of Finland. More follow.
 - Drag the globe or throw it, and zoom with the wheel or two fingers.
 - The search (the `/` key works everywhere) finds every country and 65,000 places. A place without a camera shows its clock and its weather.
 - **Random camera** and **Play tour** go to the best views. No sound, no film and no jump starts by itself.
 - After 10 quiet seconds the buttons go away, and only the picture stays, with its place and its clock. Move the mouse, and they are back.
+- **About**, at the bottom right, says how it all works, how it came to be, and who made what.
 - Keyboard: the arrow keys turn, `+` and `-` zoom, Enter opens the camera in the middle, `R` a random one, `T` plays the tour, Escape goes back.
 
 ## Run it
@@ -29,6 +30,7 @@ In both, `?view=night` or `?view=62,26,1.9` (latitude, longitude, distance) open
 | What                                                                                   | From                                                                                                                        | License                                                                                            |
 | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | The Earth by day, the city lights, the clouds of yesterday                             | [NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/), part of NASA's Earth Science Data and Information System (ESDIS)   | free to use, with credit                                                                           |
+| The finest land, from near                                                             | [EOxCloudless](https://cloudless.eox.at) by EOX IT Services GmbH. Contains modified Copernicus Sentinel data 2016           | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                                          |
 | The face of the moon, its colors and its hills                                         | [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720), NASA's Scientific Visualization Studio                                      | [free to use, with credit](https://www.nasa.gov/nasa-brand-center/images-and-media/)               |
 | The snow of each month                                                                 | monthly weather of ERA5 (Copernicus Climate Change Service), coasts of [Natural Earth](https://www.naturalearthdata.com/)   | CC BY 4.0, public domain                                                                           |
 | The pictures of the road cameras of Finland                                            | [Fintraffic / digitraffic.fi](https://www.digitraffic.fi/en/)                                                               | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                                          |
