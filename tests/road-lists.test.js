@@ -1,8 +1,12 @@
-// The lists of the plain road cameras of Finland and Iceland: what the app needs of each row.
+// The lists of the plain road cameras, one for each source: what the app needs of each row.
 import { describe, expect, it } from "vitest";
 import { CAMERAS_OF_FINLAND } from "../src/cameras/finland/finland.js";
+import austin from "../src/cameras/roads/austin.json";
+import britishColumbia from "../src/cameras/roads/british-columbia.json";
 import finland from "../src/cameras/roads/finland.json";
 import iceland from "../src/cameras/roads/iceland.json";
+import iowa from "../src/cameras/roads/iowa.json";
+import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { CAMERAS_OF_ICELAND } from "../src/cameras/world/iceland.js";
 import { findNearest, toSpherePoint } from "../src/globe/sphere.js";
 
@@ -15,6 +19,7 @@ describe.each([
     country: "Finland",
     rows: finland,
     id: /^C\d{7}$/,
+    road: /road \d|^looking /,
     chosen: CAMERAS_OF_FINLAND,
     south: 59.7,
     north: 70.1,
@@ -25,23 +30,61 @@ describe.each([
     country: "Iceland",
     rows: iceland,
     id: /^[a-z_-]+_\d$/,
+    road: /road \d|^looking /,
     chosen: CAMERAS_OF_ICELAND,
     south: 63.3,
     north: 66.6,
     west: -24.6,
     east: -13.4,
   },
-])("the road cameras of $country", ({ rows, id, chosen, south, north, west, east }) => {
+  {
+    country: "British Columbia",
+    rows: britishColumbia,
+    id: /^\d+$/,
+    road: /highway|looking|Road|Ferry/,
+    chosen: CAMERAS_OF_THE_WORLD,
+    south: 48.3,
+    north: 60.1,
+    west: -139.1,
+    east: -114,
+  },
+  {
+    country: "Iowa",
+    rows: iowa,
+    id: /^(metro|rural|rwis)\/[\w-]+\.jpe?g$/,
+    road: /, mile \d| at /,
+    chosen: CAMERAS_OF_THE_WORLD,
+    south: 40.3,
+    north: 43.6,
+    west: -96.7,
+    east: -90.1,
+  },
+  {
+    country: "Austin",
+    rows: austin,
+    id: /^\d+$/,
+    road: /^[\w./ -]+$/,
+    chosen: CAMERAS_OF_THE_WORLD,
+    south: 30,
+    north: 30.6,
+    west: -98.1,
+    east: -97.4,
+  },
+])("the road cameras of $country", ({ rows, id, road, chosen, south, north, west, east }) => {
   it("each have an id for the picture, a name, a spot and a place in the country", () => {
     expect(rows.length).toBeGreaterThan(100);
     for (const [row, name, spot, latitude, longitude] of rows) {
       expect(row).toMatch(id);
       expect(name.trim(), row).not.toBe("");
-      expect(spot, row).toMatch(/road \d|^looking /);
+      expect(spot, row).toMatch(road);
       expect(spot, row).not.toMatch(/undefined|null/);
       expect(latitude > south && latitude < north, row).toBe(true);
       expect(longitude > west && longitude < east, row).toBe(true);
     }
+  });
+
+  it("each have an id of their own", () => {
+    expect(new Set(rows.map(([row]) => row)).size).toBe(rows.length);
   });
 
   it("stand 1.5 km or more from each other and from the chosen cameras", () => {

@@ -9,6 +9,9 @@
 //   isNamedInPage: true when each picture has a new address. Then fullPicture is the page that names the newest one first.
 //   downSign: { page, words }, for a source that shows a notice in place of the picture of a camera that is down. The page tells about
 //     this camera, and has these words while it is down.
+//   isBlackWhenDown: true when the source sends a black picture for a camera that is down.
+//   cardWidth: the width of the notice that the source sends for a camera that is down, when no real picture is so narrow.
+//   timeHeader: the header of the answer with the time of the picture, when it is not "last-modified".
 //   source: { name, link, license, licenseLink }, for the credit line.
 //   crop: most cameras have none. { top, right, bottom, left }, each one optional, in percent of the picture: this edge lies outside
 //     of the screen. Only for a loud bar or badge, and at most 10, so little of the picture is lost.

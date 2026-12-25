@@ -185,7 +185,6 @@ const rows = working.flatMap((station) => {
   const view = pickView(station.properties.presets, isFresh);
   return view ? [toRow(station, view, towns)] : [];
 });
-const inTheApp = chosen.map(({ view, latitude, longitude }) => [view, "", "", latitude, longitude]);
-const kept = keepApart([...inTheApp, ...rows]).slice(inTheApp.length);
+const kept = keepApart(rows, chosen);
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${stations.length} stations to ${fileURLToPath(OUT)}`);

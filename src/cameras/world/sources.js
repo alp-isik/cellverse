@@ -48,6 +48,13 @@ export const ICELANDIC_ROADS = {
   link: "https://www.vegagerdin.is/",
   ...CC_BY,
 };
+export const DRIVE_BC = {
+  name: "DriveBC, Province of British Columbia. Contains information licensed under the Open Government Licence – British Columbia",
+  link: "https://www.drivebc.ca/",
+  license: "OGL BC",
+  licenseLink:
+    "https://www2.gov.bc.ca/gov/content/data/policy-standards/data-policies/open-data/open-government-licence-bc",
+};
 export const GALICIAN_WEATHER = {
   name: "MeteoGalicia, Xunta de Galicia",
   link: "https://abertos.xunta.gal/catalogo/medio-abiente/-/dataset/0385/json-camaras-meteogalicia",
@@ -122,6 +129,14 @@ export function getGermanWeatherPictures(camera) {
   const start = `https://opendata.dwd.de/weather/webcam/${camera}/${camera}_latest`;
   return { smallPicture: `${start}_400.jpg`, fullPicture: `${start}_1920.jpg`, isImageOnly: true };
 }
+
+// id: the number of the camera, such as "1168".
+export const getDriveBcPictures = (id) => ({
+  smallPicture: null,
+  fullPicture: `https://www.drivebc.ca/images/${id}.jpg`,
+  timeHeader: "expires",
+  isBlackWhenDown: true,
+});
 
 // view: the name of the camera and its direction, such as "reynisfjall_1".
 export const getIcelandicPictures = (view) => ({

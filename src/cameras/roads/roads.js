@@ -1,11 +1,17 @@
 // The road cameras: for who looks at one place from near, or looks for a town that has no other camera. They are never in random or the
-// tour, and never on the globe from far. The lists load only when someone needs them.
+// tour, and never on the globe from far. A list loads only when someone needs its country.
 //
 // A list is a file <country>.json with a row for each camera: [id, name, spot, latitude, longitude]. id: the number of the picture at
 // its source. name: the nearest town or place. spot: the road and its direction. The scripts tools/build-roads-*.js make them.
 // What each part of a camera means stands in ../cameras.js.
 import { FINNISH_ROADS, getFinnishPictures } from "../finland/pictures.js";
-import { ICELANDIC_ROADS, getIcelandicPictures } from "../world/sources.js";
+import { findNearest, toPoints } from "../../globe/sphere.js";
+import {
+  DRIVE_BC,
+  ICELANDIC_ROADS,
+  getDriveBcPictures,
+  getIcelandicPictures,
+} from "../world/sources.js";
 
 const NORWAY = "https://ogckart-sn1.atlas.vegvesen.no/datex_3_1/ows";
 const ONE_OF_NORWAY = new URLSearchParams({
@@ -16,12 +22,19 @@ const ONE_OF_NORWAY = new URLSearchParams({
   outputFormat: "application/json",
 });
 
-// By country, and its name stands in the address of its cameras: do not change it. loadRows: its list. zone, source: the same for
-// all of its cameras. getPictures(id): the parts of a camera that say where its picture is, and what of it shows.
+// Most of the province has the time of the Pacific, and its mountains in the southeast the time of Alberta.
+function getZoneOfBritishColumbia({ latitude, longitude }) {
+  const isInRockies = longitude > -116.005 || (latitude > 50.3 && longitude > -117.53);
+  return latitude < 52 && isInRockies ? "America/Edmonton" : "America/Vancouver";
+}
+
+// By country or by a part of one, and its name stands in the address of its cameras: do not change it. loadRows: its list. box: it holds all
+// places of the list. getZone(place): the time zone there. source: the same for all of its cameras. getPictures(id): the parts of a camera that say where its picture is, and what of it shows.
 const COUNTRIES = {
   norway: {
     loadRows: () => import("./norway.json"),
-    zone: "Europe/Oslo",
+    box: { south: 57.9, north: 71.3, west: 4.5, east: 31.2 },
+    getZone: () => "Europe/Oslo",
     source: {
       name: "The Norwegian Public Roads Administration",
       link: "https://www.vegvesen.no/en/",
@@ -43,29 +56,99 @@ const COUNTRIES = {
   },
   finland: {
     loadRows: () => import("./finland.json"),
-    zone: "Europe/Helsinki",
+    box: { south: 59.7, north: 70.1, west: 19.3, east: 31.6 },
+    getZone: () => "Europe/Helsinki",
     source: FINNISH_ROADS,
     getPictures: getFinnishPictures,
   },
   iceland: {
     loadRows: () => import("./iceland.json"),
-    zone: "Atlantic/Reykjavik",
+    box: { south: 63.3, north: 66.6, west: -24.6, east: -13.4 },
+    getZone: () => "Atlantic/Reykjavik",
     source: ICELANDIC_ROADS,
     getPictures: getIcelandicPictures,
+  },
+  "british-columbia": {
+    loadRows: () => import("./british-columbia.json"),
+    box: { south: 48.3, north: 60, west: -139.1, east: -114 },
+    getZone: getZoneOfBritishColumbia,
+    source: DRIVE_BC,
+    // A black bar with the time. On the smallest pictures it takes the most room.
+    getPictures: (id) => ({ ...getDriveBcPictures(id), crop: { bottom: 6.3 } }),
+  },
+  iowa: {
+    loadRows: () => import("./iowa.json"),
+    box: { south: 40.3, north: 43.6, west: -96.7, east: -90.1 },
+    getZone: () => "America/Chicago",
+    source: {
+      name: "Iowa Department of Transportation",
+      link: "https://www.arcgis.com/home/item.html?id=c4063f200a7b4da5826e2ac86c677cf5",
+      license: "CC0",
+      licenseLink: "https://creativecommons.org/publicdomain/zero/1.0/",
+    },
+    // id: with its folder and its ending, such as "metro/80tv010hd.jpeg".
+    getPictures: (id) => ({
+      // A white strip with the road, the place and the time.
+      crop: { top: 7 },
+      smallPicture: null,
+      fullPicture: `https://atmsqf.iowadot.gov/snapshots/public/${id}`,
+      isImageOnly: true,
+    }),
+  },
+  austin: {
+    loadRows: () => import("./austin.json"),
+    box: { south: 30, north: 30.6, west: -98.1, east: -97.4 },
+    getZone: () => "America/Chicago",
+    source: {
+      name: "City of Austin, Texas",
+      link: "https://data.austintexas.gov/d/b4k4-adkb",
+      license: "public domain",
+      licenseLink: "https://data.austintexas.gov/stories/s/ranj-cccq",
+    },
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://cctv.austinmobility.io/image/${id}.jpg`,
+      isImageOnly: true,
+      cardWidth: 320,
+    }),
   },
 };
 
 const START = "road-";
-
-export const isRoadAddress = (id) => id.startsWith(START);
+// Such as "road-british-columbia-", of its address.
+const getStart = (country) => `${START}${country}-`;
 
 // Each one has its source, also before its list is here.
 export const ROAD_COUNTRIES = Object.values(COUNTRIES);
+export const ROAD_COUNTRY_NAMES = Object.keys(COUNTRIES);
 
-// "0329002_1" of Norway gives "road-norway-0329002-1".
-const toAddress = (country, id) => `${START}${country}-${id.toLowerCase().replaceAll("_", "-")}`;
+// The country of the road camera with this address, or null.
+export const findRoadCountry = (address) =>
+  ROAD_COUNTRY_NAMES.find((country) => address.startsWith(getStart(country))) ?? null;
 
-async function loadCountry([country, { loadRows, zone, source, getPictures }]) {
+const clamp = (number, least, most) => Math.min(most, Math.max(least, number));
+
+function getKmTo({ south, north, west, east }, place) {
+  const edge = {
+    latitude: clamp(place.latitude, south, north),
+    longitude: clamp(place.longitude, west, east),
+  };
+  return findNearest(toPoints([edge]), place).km;
+}
+
+// The countries that may have a road camera so near to a place.
+export const listRoadCountries = (place, mostKm) =>
+  ROAD_COUNTRY_NAMES.filter((country) => getKmTo(COUNTRIES[country].box, place) < mostKm);
+
+// "0329002_1" of Norway gives "road-norway-0329002-1", and "metro/80tv010hd.jpeg" of Iowa "road-iowa-metro-80tv010hd".
+function toAddress(country, id) {
+  const name = id.toLowerCase().replace(/\.jpe?g$/, "");
+  return getStart(country) + name.replace(/[_/]/g, "-");
+}
+
+// The road cameras of one country as plain data.
+export async function loadRoads(country) {
+  const { loadRows, getZone, source, getPictures } = COUNTRIES[country];
   const { default: rows } = await loadRows();
   return rows.map(([id, name, spot, latitude, longitude]) => ({
     id: toAddress(country, id),
@@ -73,11 +156,8 @@ async function loadCountry([country, { loadRows, zone, source, getPictures }]) {
     spot,
     latitude,
     longitude,
-    zone,
+    zone: getZone({ latitude, longitude }),
     source,
     ...getPictures(id),
   }));
 }
-
-// The road cameras as plain data: a list for each country.
-export const loadRoads = () => Promise.all(Object.entries(COUNTRIES).map(loadCountry));
