@@ -95,6 +95,20 @@ test("who asks twice loads one time", async () => {
   expect(asked.length).toBe(1);
 });
 
+test("an error that comes late does not throw away the newer picture", async () => {
+  const camera = { fullPicture: "https://a.example/now.jpg" };
+  const answers = [];
+  vi.stubGlobal("fetch", () => new Promise((yes, no) => answers.push({ yes, no })));
+  const old = pictures.getFullPicture(camera);
+  const newer = pictures.getNewPicture(camera);
+  answers[0].no(new Error("too late"));
+  await expect(old).rejects.toThrow("too late");
+  answers[1].yes(new Response("picture", { headers: { "last-modified": TAKEN } }));
+  const again = pictures.getFullPicture(camera);
+  expect(answers).toHaveLength(2);
+  expect(await again).toBe(await newer);
+});
+
 test("a camera that is down or has no small picture says so", async () => {
   const camera = { smallPicture: null, fullPicture: "https://a.example/broken", isImageOnly: true };
   await expect(pictures.getFullPicture(camera)).rejects.toThrow("gave no picture");

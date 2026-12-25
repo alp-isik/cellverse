@@ -10,6 +10,16 @@ const MOST_PIXELS = 2;
 
 const EARTH = new Sphere(new Vector3(), 1);
 
+// An error in one part never stops the globe. The browser still reports it as any other error that nobody caught.
+function runFrame(frame, nowMs) {
+  try {
+    return frame(nowMs) === true;
+  } catch (error) {
+    reportError(error);
+    return false;
+  }
+}
+
 export function createGlobe(canvas, start) {
   const renderer = new WebGLRenderer({
     canvas,
@@ -48,13 +58,13 @@ export function createGlobe(canvas, start) {
     isMoving = flights.step(nowMs) || isMoving;
     placeCamera();
     for (const frame of frames) {
-      isMoving = frame(nowMs) === true || isMoving;
+      isMoving = runFrame(frame, nowMs) || isMoving;
     }
+    isAsked = false;
     if (pixels.isTooSlow(nowMs, isMoving)) {
       renderer.setPixelRatio(pixels.getRatio());
     }
     renderer.render(scene, camera);
-    isAsked = false;
     if (isMoving) {
       requestDraw();
     }

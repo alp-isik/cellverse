@@ -1,8 +1,13 @@
 // The weather of now at a place, from Open-Meteo (free, no key, CC BY 4.0).
+import { createNextAsk } from "./next-ask.js";
+
 const SERVICE = "https://api.open-meteo.com/v1/forecast";
 const ANSWER_MS = 15000;
+const MINUTE_MS = 60 * 1000;
 // The service has a new answer each 15 minutes.
-export const KEEP_MS = 15 * 60 * 1000;
+const KEEP_MS = 15 * MINUTE_MS;
+// While no new one comes the last answer stays, but not for longer: then it may have turned to rain.
+const OLDEST_MS = 60 * MINUTE_MS;
 
 // The numbers of the World Meteorological Organization, each group with its last number.
 const WORDS = [
@@ -67,4 +72,47 @@ export function getWeatherOfAll(places) {
 export async function getWeather(place) {
   const answers = await getWeatherOfAll([place]);
   return answers === null ? null : answers[0];
+}
+
+// The weather of the one place that someone looks at, for as long as they stay. show: gets each new { degrees, words }, and null when
+// there is none that is still true.
+export function createWeatherWatch(show) {
+  const nextAsk = createNextAsk();
+  let here = null;
+  let answeredAtMs = 0;
+
+  async function ask() {
+    const place = here;
+    nextAsk.asks(KEEP_MS);
+    const answer = await getWeather(place);
+    if (here !== place) {
+      return;
+    }
+    if (answer !== null) {
+      answeredAtMs = Date.now();
+      show(answer);
+      return;
+    }
+    nextAsk.fails();
+    if (Date.now() - answeredAtMs >= OLDEST_MS) {
+      show(null);
+    }
+  }
+
+  return {
+    // place: null stops it.
+    watch(place) {
+      here = place;
+      answeredAtMs = 0;
+      if (place !== null) {
+        ask();
+      }
+    },
+    // Runs each second.
+    update() {
+      if (here !== null && !document.hidden && nextAsk.isDue()) {
+        ask();
+      }
+    },
+  };
 }

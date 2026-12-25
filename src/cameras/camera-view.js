@@ -1,6 +1,7 @@
 // The camera on the whole screen. The small picture shows first, soft and blurred, and the full one takes its place. The globe flies
 // to the camera behind it, so the way there hides the loading. Nobody waits for the flight: a picture that is here shows.
 import { getFullPicture, getNewPicture, getSmallPicture } from "../data/camera-pictures.js";
+import { createNextAsk } from "../data/next-ask.js";
 import { showPictureLink } from "../screen/picture-link.js";
 import { isFilm } from "../films/films.js";
 import { getMinutesNow } from "./rhythm.js";
@@ -19,8 +20,6 @@ const DISTANCE = 1.6;
 const MINUTE_MS = 60 * 1000;
 const RENEW_AGE_MS = 11 * MINUTE_MS;
 const RENEW_WAIT_MS = 5 * MINUTE_MS;
-// A camera that failed gets a new question so often.
-const RETRY_MS = MINUTE_MS;
 // Who sees no picture for so long gets a word about it.
 const LATE_MS = 1500;
 const FADE_MS = 400;
@@ -47,7 +46,7 @@ export function createCameraView(globe, isCalm, films) {
   // The globe still flies to a film.
   let isOnItsWay = false;
   let hasFailed = false;
-  let askedAtMs = 0;
+  const nextAsk = createNextAsk();
   // From how far the visitor looked at the globe before. Infinity: the whole Earth, also when the window turns meanwhile.
   let globeDistance = Infinity;
   let isReturning = false;
@@ -115,7 +114,7 @@ export function createCameraView(globe, isCalm, films) {
     shown = null;
     isOnItsWay = true;
     hasFailed = false;
-    askedAtMs = Date.now();
+    nextAsk.asks(RENEW_WAIT_MS);
     clear();
     document.body.classList.add("is-in-camera");
     // The globe lies behind the picture: a click on the picture is not for it.
@@ -165,6 +164,7 @@ export function createCameraView(globe, isCalm, films) {
       if (isWanted()) {
         isFullAnswered = true;
         hasFailed = true;
+        nextAsk.fails();
         clear();
         showNote("No picture right now. It is asked again each minute.");
       }
@@ -190,25 +190,23 @@ export function createCameraView(globe, isCalm, films) {
   }
 
   function isTimeToRenew(now) {
-    if (camera === null || isFilm(camera) || document.hidden) {
+    if (camera === null || isFilm(camera) || document.hidden || !nextAsk.isDue()) {
       return false;
     }
     if (hasFailed) {
-      return now - askedAtMs >= RETRY_MS;
+      return true;
     }
     const minutes = getMinutesNow(camera, new Date(now)) ?? 0;
     const renewAgeMs = Math.max(RENEW_AGE_MS, minutes * MINUTE_MS);
-    const isOld = shown !== null && now - getTime(shown) >= renewAgeMs;
-    return isOld && now - askedAtMs >= RENEW_WAIT_MS;
+    return shown !== null && now - getTime(shown) >= renewAgeMs;
   }
 
   // Most cameras take a new picture about every 10 minutes. Who stays sees it come, also after a camera failed. Runs each second.
   async function renew() {
-    const now = Date.now();
-    if (!isTimeToRenew(now)) {
+    if (!isTimeToRenew(Date.now())) {
       return;
     }
-    askedAtMs = now;
+    nextAsk.asks(RENEW_WAIT_MS);
     const mine = way;
     try {
       const picture = await getNewPicture(camera);
@@ -224,6 +222,9 @@ export function createCameraView(globe, isCalm, films) {
       }
     } catch {
       // The old picture stays, and its age stands next to it. Without one, the note stays.
+      if (mine === way) {
+        nextAsk.fails();
+      }
     }
   }
 

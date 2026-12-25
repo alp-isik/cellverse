@@ -15,7 +15,7 @@ A calm window on the entire world, like a screensaver: clean live camera views, 
 - **Random camera** and **Play tour** go to the best views. No sound, no film and no jump starts by itself.
 - The star at the top right of a camera saves it, only in your browser. On the globe the same star has the number of saved ones and lists them with their picture, the time and the temperature there, and **Play these** makes a tour of them.
 - After 10 quiet seconds the buttons go away, and only the picture stays, with its place and its clock. Move the mouse, and they are back.
-- **About**, at the bottom right, says how it all works, how it came to be, and who made what.
+- **About**, at the bottom right, opens beside the Earth: press a line, and the Earth turns to it. It also tells how it came to be, and who made what.
 - Keyboard: the arrow keys turn, `+` and `-` zoom, Enter opens the camera in the middle, `R` a random one, `T` plays the tour, `S` saves the camera, `V` changes to live video, Escape goes back.
 
 ## How it is built

@@ -3,10 +3,25 @@ import { isFilm } from "../films/films.js";
 
 const get = (id) => document.getElementById(id);
 
-// The line waits until it is known if there are clouds, and of which day, so it does not jump. day: 2026-12-24, or null without clouds.
-export function showGlobeCredit(day) {
-  get("cloud-day").textContent = day === null ? "" : ` and clouds of ${day}`;
-  get("globe-credit").classList.add("is-ready");
+const FADE_MS = 260;
+// The line waits so long for the day of the clouds, which stands in it.
+const WAIT_MS = 3000;
+
+// The line comes with the day of the clouds. When that is late the line comes without it, and the day follows with a short fade.
+export function startGlobeCredit() {
+  const [line, dayText] = [get("globe-credit"), get("cloud-day")];
+  const show = () => line.classList.add("is-ready");
+  const timer = setTimeout(show, WAIT_MS);
+  // day: 2026-12-24, or null without clouds.
+  return function showCloudDay(day) {
+    clearTimeout(timer);
+    dayText.textContent = day === null ? "" : ` and clouds of ${day}`;
+    // From near nobody sees the clouds, nor their day.
+    if (dayText.offsetWidth > 0) {
+      get("earth-credit").animate({ opacity: [0, 1] }, FADE_MS);
+    }
+    show();
+  };
 }
 
 function setLink(element, text, address) {
