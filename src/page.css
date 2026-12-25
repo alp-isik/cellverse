@@ -262,8 +262,12 @@ body:not(.is-in-camera) #camera::before {
   height: 100cqh;
 }
 
-/* The picture fills the window. camera-view.js gives the parts to cut off (0 to 1), the ratio of the rest, and its focus. */
-#camera img {
+/* The picture fills the window. picture-frame.js gives the parts to cut off (0 to 1), the ratio of the rest, and its focus. */
+#camera .picture {
+  animation: come 400ms ease-out;
+}
+
+#camera .picture > * {
   --shown-width: max(100cqw, 100cqh * var(--ratio));
   --shown-height: calc(var(--shown-width) / var(--ratio));
   --width: calc(var(--shown-width) / (1 - var(--left) - var(--right)));
@@ -278,12 +282,30 @@ body:not(.is-in-camera) #camera::before {
     calc(var(--top) * 100%) calc(var(--right) * 100%) calc(var(--bottom) * 100%)
       calc(var(--left) * 100%)
   );
-  animation: come 400ms ease-out;
+}
+
+/* A small picture stays sharp: it shows whole over the words, never larger than --most-width. The same picture lies behind it. */
+#camera .is-small > :not(.backdrop) {
+  --room: calc(100cqh - var(--row-bottom));
+  --shown-width: min(100cqw, var(--room) * var(--ratio), var(--most-width));
+
+  top: calc((var(--room) - var(--shown-height)) / 2 - var(--top) * var(--height));
+  left: calc((100cqw - var(--shown-width)) / 2 - var(--left) * var(--width));
+}
+
+#camera .backdrop {
+  filter: blur(28px) brightness(0.45);
+  /* The soft edge of the blur lies outside. */
+  transform: scale(1.2);
+}
+
+#camera .picture:not(.is-small) > .backdrop {
+  display: none;
 }
 
 /* Some sources ask that their picture always shows whole. It is as large as it can be over the words, on the dark of space, and no
    shade lies on it. */
-#camera img.is-whole {
+#camera .is-whole > * {
   --room: calc(100cqh - var(--row-bottom));
   --shown-width: min(100cqw, var(--room) * var(--ratio));
 
@@ -314,7 +336,7 @@ body:not(.is-in-camera) #camera::before {
   outline-offset: -6px;
 }
 
-#camera .is-first {
+#camera .picture.is-first {
   animation: none;
 }
 
