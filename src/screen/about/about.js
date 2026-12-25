@@ -27,8 +27,9 @@ function makeSource({ name, link, license, licenseLink }) {
 }
 
 // getCameras: gives the list of all cameras, empty until it is here. lookAt: turns the Earth to a thing (data-look), and gives true when
-// a camera must close for it. setCover: hears how much of the window this one covers, { right, bottom } in pixels.
-export function createAbout({ getCameras, lookAt, setCover }) {
+// a camera must close for it. setCover: hears how much of the window this one covers, { right, bottom } in pixels. windowStep: its step
+// in the history (../window-step.js).
+export function createAbout({ getCameras, lookAt, setCover, windowStep }) {
   document.body.insertAdjacentHTML("beforeend", page);
   const dialog = get("about");
   const looks = get("about-looks");
@@ -81,6 +82,7 @@ export function createAbout({ getCameras, lookAt, setCover }) {
     // The Earth beside it stays in use, so this is no modal window.
     dialog.show();
     showCover();
+    windowStep.open();
   }
 
   function close() {
@@ -92,6 +94,7 @@ export function createAbout({ getCameras, lookAt, setCover }) {
     root.classList.remove("is-about-open");
     dialog.close();
     setCover({ right: 0, bottom: 0 });
+    windowStep.leave();
   }
 
   function press(line) {

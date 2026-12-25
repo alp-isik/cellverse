@@ -19,8 +19,16 @@ const [box, button, count, panel, list, empty, message, playButton, tourButton] 
 const HOW_TO_SAVE = "Nothing here yet. Open a camera and press its star.";
 const NOT_LOADED = "The cameras are still on their way.";
 
-// hasCameras: false as long as the cameras have not loaded. describeCountry(camera): "Finland".
-export function createSavedPanel({ savedList, hasCameras, describeCountry, goToCamera, play }) {
+// hasCameras: false as long as the cameras have not loaded. describeCountry(camera): "Finland". windowStep: the step of the open list
+// in the history (../screen/window-step.js).
+export function createSavedPanel({
+  savedList,
+  hasCameras,
+  describeCountry,
+  goToCamera,
+  play,
+  windowStep,
+}) {
   // What the open list shows, also the cameras that were taken out since it opened.
   let rows = [];
 
@@ -104,6 +112,7 @@ export function createSavedPanel({ savedList, hasCameras, describeCountry, goToC
     panel.show();
     list.querySelector("button")?.focus();
     button.setAttribute("aria-expanded", true);
+    windowStep.open();
   }
 
   // The browser gives the focus back to the button.
@@ -114,6 +123,7 @@ export function createSavedPanel({ savedList, hasCameras, describeCountry, goToC
     panel.close();
     weather.watch(null);
     button.setAttribute("aria-expanded", false);
+    windowStep.leave();
   }
 
   button.addEventListener("click", () => (panel.open ? close() : open()));
@@ -150,6 +160,8 @@ export function createSavedPanel({ savedList, hasCameras, describeCountry, goToC
     }
   }
 
+  // The button Back of the browser.
+  addEventListener("popstate", close);
   savedList.onChange(showAgain);
   return {
     close,

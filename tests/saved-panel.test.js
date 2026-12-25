@@ -75,7 +75,12 @@ afterEach(() => {
 test("an open list asks the weather again after a minute, and a closed one asks nothing", async () => {
   const { createSavedPanel } = await import("../src/saved/saved-panel.js");
   const savedList = { getCameras: () => CAMERAS, has: () => true, onChange() {} };
-  const panel = createSavedPanel({ savedList, hasCameras: () => true, describeCountry: () => "" });
+  const panel = createSavedPanel({
+    savedList,
+    hasCameras: () => true,
+    describeCountry: () => "",
+    windowStep: { open() {}, leave() {} },
+  });
   const stay = async (ms) => {
     for (let i = 0; i < ms / 1000; i++) {
       await vi.advanceTimersByTimeAsync(1000);

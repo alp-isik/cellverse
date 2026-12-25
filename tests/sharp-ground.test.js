@@ -19,12 +19,12 @@ let frame;
 let land;
 let landAsked;
 
-function startGround() {
+function startGround({ distance = VIEW.distance, loadTone = async () => {} } = {}) {
   const camera = new PerspectiveCamera(40, 16 / 9, 0.01, 10);
-  camera.position.set(...toSpherePoint(VIEW.latitude, VIEW.longitude)).setLength(VIEW.distance);
+  camera.position.set(...toSpherePoint(VIEW.latitude, VIEW.longitude)).setLength(distance);
   camera.updateMatrixWorld();
   const globe = {
-    view: { ...VIEW },
+    view: { ...VIEW, distance },
     size: { width: 1280, height: 720 },
     camera,
     canvas: new EventTarget(),
@@ -32,12 +32,12 @@ function startGround() {
     renderer: { getPixelRatio: () => 1, copyTextureToTexture() {} },
     getTarget: () => null,
     getMiddle: () => ({ x: 640, y: 360 }),
-    getDegreesPerPixel: () => DEGREES_PER_PIXEL,
-    getStand: () => ({ ...VIEW, x: camera.view?.offsetX, y: camera.view?.offsetY }),
+    getDegreesPerPixel: () => (DEGREES_PER_PIXEL * (distance - 1)) / (VIEW.distance - 1),
+    getStand: () => ({ ...VIEW, distance, x: camera.view?.offsetX, y: camera.view?.offsetY }),
     onFrame: (next) => (frame = next),
     requestDraw() {},
   };
-  createSharpGround(globe, { uGround: {}, uLamps: {}, uTable: {} }).start();
+  createSharpGround(globe, { uGround: {}, uLamps: {}, uTable: {} }, loadTone).start();
   return globe;
 }
 
@@ -162,4 +162,19 @@ test("a hidden tab asks nothing, and goes on when it shows again", async () => {
   page.dispatchEvent(new Event("visibilitychange"));
   await vi.advanceTimersByTimeAsync(100);
   expect(asked).toHaveLength(1);
+});
+
+test("the map of the tones loads only from near, and the finest land waits for it", async () => {
+  const loadTone = vi.fn();
+  startGround({ distance: 5, loadTone });
+  await vi.advanceTimersByTimeAsync(200);
+  expect(loadTone).not.toHaveBeenCalled();
+
+  let bringTone;
+  startGround({ loadTone: () => new Promise((resolve) => (bringTone = resolve)) });
+  await vi.advanceTimersByTimeAsync(200);
+  expect(asked).toEqual([]);
+  bringTone();
+  await vi.advanceTimersByTimeAsync(200);
+  expect(asked.length).toBeGreaterThan(8);
 });

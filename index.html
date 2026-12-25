@@ -227,12 +227,14 @@
     <dialog id="youtube-question" aria-labelledby="youtube-words">
       <p id="youtube-words">
         The live videos come from YouTube, which then gets data from your browser: see its
-        <a href="https://www.youtube.com/t/terms">terms</a> and the
-        <a href="https://policies.google.com/privacy">privacy policy of Google</a>.
+        <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">terms</a> and the
+        <a href="https://policies.google.com/privacy" target="_blank" rel="noopener"
+          >privacy policy of Google</a
+        >.
       </p>
       <form method="dialog">
         <button class="button" value="yes">Show live video</button>
-        <button class="button" value="no">Stay with pictures</button>
+        <button class="button" value="no" autofocus>Stay with pictures</button>
       </form>
     </dialog>
     <script type="module" src="/src/main.js"></script>

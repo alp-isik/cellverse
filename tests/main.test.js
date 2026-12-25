@@ -25,7 +25,10 @@ vi.mock("../src/globe/earth/earth.js", () => ({
 }));
 vi.mock("../src/cameras/camera-view.js", () => ({
   createCameraView: () => ({
-    open: (camera) => (parts.shown = camera),
+    open(camera) {
+      parts.shown = camera;
+      parts.opened += 1;
+    },
     close: () => (parts.shown = null),
     getCamera: () => parts.shown,
     skip() {},
@@ -194,6 +197,7 @@ beforeEach(async () => {
   Object.assign(parts, {
     canLoadCameras: true,
     shown: null,
+    opened: 0,
     placeWords: null,
     flyTo: vi.fn(),
     isAboutOpen: false,
@@ -223,18 +227,36 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-test("after 'Stay with pictures' the button Back leads to where one was, with no new question", async () => {
+test("'Stay with pictures' leads back to the camera that was open, and Back asks no new question", async () => {
   await import("../src/main.js");
   location.hash = "teide";
   location.hash = FILM;
   expect(getQuestion().open).toBe(true);
   await answer("no");
-  expect(location.hash).toBe("");
-  expect(parts.shown).toBeNull();
+  expect(location.hash).toBe("#teide");
+  expect(parts.shown).toBe(CAMERA);
+  expect(parts.opened).toBe(1);
 
   history.back();
   expect(parts.shown).toBe(CAMERA);
   expect(getQuestion().open).toBe(false);
+});
+
+test("'Stay with pictures' leads to the globe when no camera was open", async () => {
+  await import("../src/main.js");
+  location.hash = FILM;
+  await answer("no");
+  expect(location.hash).toBe("");
+  expect(parts.shown).toBeNull();
+});
+
+test("the tour goes on when the address comes back to the camera that shows", async () => {
+  await import("../src/main.js");
+  location.hash = "teide";
+  parts.isTourOn = true;
+  page.dispatchEvent(new Event("hashchange"));
+  expect(parts.isTourOn).toBe(true);
+  expect(parts.opened).toBe(1);
 });
 
 test("the button Back closes the question, and the camera stays at its address", async () => {

@@ -47,6 +47,8 @@
   border-radius: 1.25rem;
   background: var(--panel);
   color: var(--text);
+  /* The corner around it lets a press go on to the globe. */
+  pointer-events: auto;
 }
 
 #saved-panel:focus {

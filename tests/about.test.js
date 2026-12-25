@@ -1,6 +1,8 @@
 import { existsSync } from "node:fs";
 import { expect, it } from "vitest";
 import { loadCameras } from "../src/cameras/cameras.js";
+import globePage from "../index.html?raw";
+import readme from "../README.md?raw";
 import page from "../src/screen/about/about.html?raw";
 import { listSources } from "../src/screen/about/sources.js";
 
@@ -26,5 +28,13 @@ it("has a picture file for each picture of the story, with its size and its word
     expect(picture).toMatch(/alt="[^"]+"/);
     expect(picture).toMatch(/width="\d+"\s+height="\d+"/);
     expect(picture).toContain('loading="lazy"');
+  }
+});
+
+it("names the year of the finest land as its service does, at each place", () => {
+  // The words of the layer s2cloudless_3857 in the list of layers of tiles.maps.eox.at.
+  for (const text of [globePage, page, readme]) {
+    const credit = text.replace(/\s+/g, " ").match(/modified Copernicus Sentinel data ([^|<.]*)/);
+    expect(credit[1].trim()).toBe("2016");
   }
 });
