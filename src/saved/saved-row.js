@@ -39,7 +39,9 @@ export function createSavedRow(camera, { open, toggle }) {
     item,
     showDetail: (text) => (detail.textContent = text),
     showTime: (date) => (time.textContent = formatTime(date, camera.zone)),
-    showTemperature: (degrees) => warmth.replaceChildren(createTemperature(degrees)),
+    // degrees: null when nobody knows.
+    showTemperature: (degrees) =>
+      warmth.replaceChildren(...(degrees === null ? [] : [createTemperature(degrees)])),
     showSaved(isSaved) {
       item.classList.toggle("is-out", !isSaved);
       star.setAttribute(

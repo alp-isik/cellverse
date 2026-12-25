@@ -36,13 +36,12 @@ test("many places take one question, and the answers keep their order", async ()
 
 test("one place gets an answer that is no list", async () => {
   answerWith(now(7, 3));
-  expect(await weather.getWeather(HANKO)).toEqual({ degrees: 7, words: "cloudy" });
   expect(await weather.getWeatherOfAll([HANKO])).toEqual([{ degrees: 7, words: "cloudy" }]);
 });
 
 test("a service that is down gives null, and is asked again the next time", async () => {
   answerWith({}, 500);
-  expect(await weather.getWeather(HANKO)).toBeNull();
+  expect(await weather.getWeatherOfAll([HANKO])).toBeNull();
   answerWith(now(7, 3));
-  expect(await weather.getWeather(HANKO)).toEqual({ degrees: 7, words: "cloudy" });
+  expect(await weather.getWeatherOfAll([HANKO])).toEqual([{ degrees: 7, words: "cloudy" }]);
 });

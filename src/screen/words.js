@@ -145,9 +145,14 @@ export function showCameraWords(camera) {
 }
 
 // A place without a camera of its own, and the way to the nearest one: "Nearest camera: Hanko, 1,900 km away."
-export function showPlaceWords(place, spotText, { camera, km }) {
+// nearest: { camera, km }, or undefined without the list of the cameras.
+export function showPlaceWords(place, spotText, nearest) {
   document.body.classList.add("is-at-place");
   showHere(place, spotText);
+  if (nearest === undefined) {
+    return;
+  }
+  const { camera, km } = nearest;
   const link = document.createElement("a");
   link.href = `#${camera.id}`;
   link.textContent = camera.name;

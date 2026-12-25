@@ -64,9 +64,10 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
     list.hidden = results.length === 0;
     text.setAttribute("aria-expanded", results.length > 0);
     const isNothing = text.value.trim() !== "" && results.length === 0;
-    const answer = hasAll
-      ? "No place with this name."
-      : "Not found yet: not all names have loaded.";
+    const answer =
+      hasAll && getLists().cameras !== null
+        ? "No place with this name."
+        : "Not found yet: not all names have loaded.";
     message.textContent = isNothing ? answer : "";
     showChosen();
   }
@@ -74,7 +75,7 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
   // The big places can be found at once, the small ones as soon as they are here. When they do not come, the next key tries again.
   async function fill() {
     const { cameras, places } = getLists();
-    if (isFilling || hasAll || cameras === null || places === null) {
+    if (isFilling || hasAll || places === null) {
       return;
     }
     isFilling = true;
@@ -82,7 +83,8 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
     entries = [
       ...toCountryEntries(big),
       ...big.map(toPlaceEntry),
-      ...cameras.all.map(toCameraEntry),
+      // They may still be on their way: then camerasHaveChanged adds them.
+      ...(cameras?.all ?? []).map(toCameraEntry),
     ];
     search();
     const hasSmall = await places.addSmall();
@@ -171,11 +173,12 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
   return {
     // For who opened the search before the lists were here.
     listsHaveCome: () => document.activeElement === text && fill(),
-    // The visitor changed from pictures to live video, or back.
+    // They came, or the visitor changed from pictures to live video, or back.
     camerasHaveChanged() {
       if (entries.length > 0) {
         const places = entries.filter(({ camera }) => camera === undefined);
         entries = [...places, ...getLists().cameras.all.map(toCameraEntry)];
+        search();
       }
     },
   };

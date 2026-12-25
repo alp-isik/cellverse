@@ -4,6 +4,7 @@
 // simply stay.
 import { Vector3 } from "three";
 import { loadTile } from "../../data/ground-tiles.js";
+import { createServiceRest } from "../../data/service-rest.js";
 import { toPlace, toSpherePoint } from "../sphere.js";
 import { GROUND_LEVELS, findTiles, pickLevel } from "./tile-math.js";
 import { createTileStore } from "./tile-store.js";
@@ -69,6 +70,8 @@ export function createSharpGround(globe, uniforms) {
   let isSharp = false;
   // Since when each level waits for its parts.
   const waitingSince = new Map();
+  // The finest land comes from another service.
+  const deepService = createServiceRest(ask);
 
   function startStore() {
     store = createTileStore(renderer, getRoom(size, renderer.getPixelRatio()));
@@ -181,12 +184,26 @@ export function createSharpGround(globe, uniforms) {
     tiles.delete(tile.key);
   }
 
+  // After a rest all the parts that the service refused may come at once.
+  function hearDeepWorks() {
+    if (deepService.isDown()) {
+      for (const tile of tiles.values()) {
+        tile.state = tile.state === "failed" ? "waiting" : tile.state;
+      }
+    }
+    deepService.works();
+  }
+
   async function load(tile) {
+    const isDeep = tile.level.source === "deep";
     tile.state = "asked";
     try {
       const loaded = await loadTile(tile, tile.stop.signal);
       if (tiles.get(tile.key) !== tile) {
         return;
+      }
+      if (isDeep) {
+        hearDeepWorks();
       }
       Object.assign(tile, loaded ?? {}, { state: loaded === null ? "sea" : "loaded" });
     } catch (error) {
@@ -195,14 +212,20 @@ export function createSharpGround(globe, uniforms) {
       }
       if (error.status === NOT_FOUND) {
         tile.state = "missing";
+        if (isDeep) {
+          hearDeepWorks();
+        }
         ask();
         globe.requestDraw();
         return;
       }
       const waitMs = ASK_AGAIN_MS[Math.min(tile.fails, ASK_AGAIN_MS.length - 1)];
       Object.assign(tile, { state: "failed", fails: tile.fails + 1 });
+      if (isDeep) {
+        deepService.fails();
+      }
       setTimeout(() => {
-        if (tiles.get(tile.key) === tile) {
+        if (tiles.get(tile.key) === tile && tile.state === "failed") {
           tile.state = "waiting";
           ask();
         }
@@ -212,8 +235,9 @@ export function createSharpGround(globe, uniforms) {
     globe.requestDraw();
   }
 
-  // Asks for the parts that wait, the most needed first.
+  // Asks for the parts that wait, the most needed first. In a hidden tab nothing is asked again, and nothing of another service.
   function ask() {
+    const deepRoom = document.hidden ? 0 : deepService.getRoom(DEEP_AT_ONCE);
     let deepCount = [...tiles.values()].filter(
       ({ state, level }) => state === "asked" && level.source === "deep",
     ).length;
@@ -223,7 +247,7 @@ export function createSharpGround(globe, uniforms) {
         continue;
       }
       const isDeep = tile.level.source === "deep";
-      if (isDeep && deepCount >= DEEP_AT_ONCE) {
+      if (isDeep ? deepCount >= deepRoom : document.hidden && tile.fails > 0) {
         continue;
       }
       deepCount += isDeep ? 1 : 0;
@@ -389,6 +413,7 @@ export function createSharpGround(globe, uniforms) {
     return fade(nowMs, ms) || isBringing;
   });
   addEventListener("resize", lookSoon);
+  document.addEventListener("visibilitychange", ask);
   // The graphics card lost all the parts.
   globe.canvas.addEventListener("webglcontextrestored", () => {
     [...tiles.values()].forEach(forget);

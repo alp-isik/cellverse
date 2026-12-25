@@ -1,6 +1,6 @@
 // The star with the number of saved cameras at the top right of the globe, and the list that it opens: a click on a camera goes there, its star takes it out, and "Play these" starts a
 // tour of them.
-import { getWeatherOfAll } from "../data/weather.js";
+import { createWeatherWatchOfAll } from "../data/weather.js";
 import { createSavedRow } from "./saved-row.js";
 
 const get = (id) => document.getElementById(id);
@@ -67,12 +67,10 @@ export function createSavedPanel({ savedList, hasCameras, describeCountry, goToC
     rows.forEach((row) => row.showTime(now));
   }
 
-  // Without an answer the rows show no temperature.
-  async function showTemperatures() {
-    const asked = rows;
-    const answers = await getWeatherOfAll(asked.map(({ camera }) => camera));
-    answers?.forEach(({ degrees }, i) => asked[i].showTemperature(degrees));
-  }
+  // The answers come in the order of the rows: with a new row the watch starts again.
+  const weather = createWeatherWatchOfAll((answers) =>
+    rows.forEach((row, i) => row.showTemperature(answers && answers[i].degrees)),
+  );
 
   function show() {
     const cameras = hasCameras() ? savedList.getCameras() : [];
@@ -89,7 +87,7 @@ export function createSavedPanel({ savedList, hasCameras, describeCountry, goToC
     }
     showTimes();
     if (added.length > 0) {
-      showTemperatures();
+      weather.watch(rows.map(({ camera }) => camera));
     }
     list.hidden = rows.length === 0;
     empty.hidden = rows.length > 0;
@@ -114,6 +112,7 @@ export function createSavedPanel({ savedList, hasCameras, describeCountry, goToC
       return;
     }
     panel.close();
+    weather.watch(null);
     button.setAttribute("aria-expanded", false);
   }
 
@@ -157,6 +156,11 @@ export function createSavedPanel({ savedList, hasCameras, describeCountry, goToC
     // For who opened it before the lists were here.
     listsHaveCome: showAgain,
     // Runs each second.
-    updateTimes: () => panel.open && showTimes(),
+    update() {
+      if (panel.open) {
+        showTimes();
+        weather.update();
+      }
+    },
   };
 }

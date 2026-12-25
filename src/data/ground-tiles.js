@@ -44,6 +44,16 @@ const waiting = new Map();
 let worker = null;
 let lastId = 0;
 
+// Without its worker no answer comes any more. The next question starts a new one.
+function dropWorker() {
+  worker.terminate();
+  worker = null;
+  for (const { reject } of waiting.values()) {
+    reject(new Error("The worker of the land stopped"));
+  }
+  waiting.clear();
+}
+
 function startWorker() {
   worker = new Worker(new URL("./land-worker.js", import.meta.url), { type: "module" });
   worker.addEventListener("message", ({ data: { id, pictures } }) => {
@@ -55,6 +65,7 @@ function startWorker() {
       resolve(pictures);
     }
   });
+  worker.addEventListener("error", dropWorker);
 }
 
 // Gives the land and the lights of a file.

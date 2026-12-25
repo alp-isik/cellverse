@@ -69,28 +69,24 @@ export function getWeatherOfAll(places) {
   return answer;
 }
 
-export async function getWeather(place) {
-  const answers = await getWeatherOfAll([place]);
-  return answers === null ? null : answers[0];
-}
-
-// The weather of the one place that someone looks at, for as long as they stay. show: gets each new { degrees, words }, and null when
-// there is none that is still true.
-export function createWeatherWatch(show) {
+// The weather of all the places that someone looks at, for as long as they stay. show: gets each new list of { degrees, words }, and
+// null when there is none that is still true.
+export function createWeatherWatchOfAll(show) {
   const nextAsk = createNextAsk();
+  // The list of the places, or null.
   let here = null;
   let answeredAtMs = 0;
 
   async function ask() {
-    const place = here;
+    const places = here;
     nextAsk.asks(KEEP_MS);
-    const answer = await getWeather(place);
-    if (here !== place) {
+    const answers = await getWeatherOfAll(places);
+    if (here !== places) {
       return;
     }
-    if (answer !== null) {
+    if (answers !== null) {
       answeredAtMs = Date.now();
-      show(answer);
+      show(answers);
       return;
     }
     nextAsk.fails();
@@ -100,11 +96,11 @@ export function createWeatherWatch(show) {
   }
 
   return {
-    // place: null stops it.
-    watch(place) {
-      here = place;
+    // places: null stops it.
+    watch(places) {
+      here = places;
       answeredAtMs = 0;
-      if (place !== null) {
+      if (places !== null) {
         ask();
       }
     },
@@ -115,4 +111,10 @@ export function createWeatherWatch(show) {
       }
     },
   };
+}
+
+// The same for one place. show: gets { degrees, words } or null.
+export function createWeatherWatch(show) {
+  const { watch, update } = createWeatherWatchOfAll((answers) => show(answers && answers[0]));
+  return { watch: (place) => watch(place && [place]), update };
 }
