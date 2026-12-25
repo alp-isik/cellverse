@@ -2,7 +2,7 @@
 // it.
 const STAY_MS = 14000;
 
-// goToNext: goes to the next camera.
+// goToNext: goes to the next camera. play(goTo) starts a tour that chooses its cameras in another way.
 export function createTour(button, goToNext) {
   const label = button.querySelector(".tip span");
   let timer = null;
@@ -22,12 +22,13 @@ export function createTour(button, goToNext) {
     }
   }
 
-  function start() {
-    timer = setInterval(() => document.hidden || goToNext(), STAY_MS);
+  function play(goTo) {
+    stop();
+    timer = setInterval(() => document.hidden || goTo(), STAY_MS);
     show(true);
-    goToNext();
+    goTo();
   }
 
-  button.addEventListener("click", () => (timer === null ? start() : stop()));
-  return { stop, isOn: () => timer !== null };
+  button.addEventListener("click", () => (timer === null ? play(goToNext) : stop()));
+  return { play, stop, isOn: () => timer !== null };
 }
