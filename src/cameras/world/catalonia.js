@@ -16,7 +16,7 @@ const VIEWS = [
     file: "ad8b20196afabc1b8299f4b238213e16",
     focus: 0.6,
     isGood: true,
-    isGoodAtNight: false,
+    isGoodAtNight: true,
   },
   {
     id: "port-aine",
@@ -38,7 +38,7 @@ const VIEWS = [
     file: "1c37da183e3c7049e1b7da5ed2ca0e87",
     focus: 0.6,
     isGood: true,
-    isGoodAtNight: false,
+    isGoodAtNight: true,
   },
   {
     id: "niu-de-l-aliga",
@@ -50,7 +50,7 @@ const VIEWS = [
     file: "3ae4179c7b9b5749b3affbace555e19a",
     focus: 0.4,
     isGood: true,
-    isGoodAtNight: false,
+    isGoodAtNight: true,
   },
   {
     id: "vallter",
