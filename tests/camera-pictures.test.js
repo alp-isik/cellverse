@@ -101,6 +101,12 @@ test("a camera that is down or has no small picture says so", async () => {
   await expect(pictures.getSmallPicture(camera)).rejects.toThrow("no small picture");
 });
 
+test("the small picture of a source that the page may only show comes too", async () => {
+  const camera = { smallPicture: "https://a.example/small.jpg", isImageOnly: true };
+  const { address } = await pictures.getTilePicture(camera);
+  expect(address).toMatch(/^https:\/\/a\.example\/small\.jpg\?at=\d+$/);
+});
+
 test("a tile gets the small picture, else the full one, and never a grey card", async () => {
   answerFetch({ "last-modified": TAKEN });
   const [smallPicture, fullPicture] = ["https://a.example/small.jpg", "https://a.example/now.jpg"];

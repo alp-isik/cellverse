@@ -93,19 +93,14 @@ function loadOnce(address, loadIt) {
   return kept.get(address).picture;
 }
 
-// How the full picture of a camera comes.
-function chooseLoader(camera) {
-  if (camera.isNamedInPage) {
-    return loadFromPage;
-  }
-  return camera.isImageOnly ? (address) => loadAsImage(address, camera) : load;
-}
+const chooseLoader = (camera) =>
+  camera.isImageOnly ? (address) => loadAsImage(address, camera) : load;
 
-export async function getSmallPicture({ smallPicture, isImageOnly }) {
-  if (smallPicture === null) {
+export async function getSmallPicture(camera) {
+  if (camera.smallPicture === null) {
     throw new Error("This camera has no small picture");
   }
-  return loadOnce(smallPicture, isImageOnly ? loadAsImage : load);
+  return loadOnce(camera.smallPicture, chooseLoader(camera));
 }
 
 // When a camera is down, its source may answer a grey card in place of an error. A card has no time, and a real picture has one.
@@ -131,7 +126,10 @@ export async function getFullPicture(camera) {
   if (fullPicture === null) {
     throw new Error("This camera has no picture, but a film");
   }
-  const picture = await loadOnce(fullPicture, chooseLoader(camera));
+  const picture = await loadOnce(
+    fullPicture,
+    camera.isNamedInPage ? loadFromPage : chooseLoader(camera),
+  );
   refuseCard(picture, camera, fullPicture);
   return picture;
 }
