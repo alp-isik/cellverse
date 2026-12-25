@@ -1,8 +1,11 @@
 // The start: it puts the parts together. The address says what shows: "#rovaniemi-napapiiri" is a camera, and no name is the globe.
 // So the buttons of the browser and a shared link work as on any page.
 import { createCameraView } from "./cameras/camera-view.js";
-import { loadCameras } from "./cameras/cameras.js";
+import { createCameras, loadCameras } from "./cameras/cameras.js";
 import { getFullPicture, getSmallPicture } from "./data/camera-pictures.js";
+import { createFilmScreen } from "./films/film-screen.js";
+import { FILMS, isFilm } from "./films/films.js";
+import { askForYoutube, hasYoutubeYes, keepKind, readKind } from "./films/youtube-yes.js";
 import { createCameraDots } from "./globe/camera-dots.js";
 import { createEarth } from "./globe/earth.js";
 import { getFirstView } from "./globe/first-view.js";
@@ -42,9 +45,14 @@ const AT_ONCE = { headMs: 0, flightMs: 0 };
 const SAME_PLACE_KM = 25;
 const PLACE_DISTANCE = 1.9;
 const COUNTRY_DISTANCE = 2.6;
+// How long the tour stays at one place.
+const STAY_MS = { pictures: 14 * SECOND_MS, films: 2 * MINUTE_MS };
+// In the tour the line about a film that does not play can be read for so long.
+const DEAD_FILM_MS = 3 * SECOND_MS;
 
 const canvas = document.getElementById("globe");
 const randomButton = document.getElementById("random");
+const kindButton = document.getElementById("kind");
 const calmMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const isCalm = () => calmMotion.matches;
 
@@ -58,8 +66,11 @@ function startGlobe() {
   }
 }
 
-// What has loaded so far. The globe works before the lists are here.
+// What has loaded so far. The globe works before the lists are here. cameras and dots: of the kind that shows, pictures or films.
 const lists = { cameras: null, places: null, dots: null };
+// { cameras, dots } of both kinds.
+const kinds = { pictures: null, films: null };
+let kind = "pictures";
 
 const globe = startGlobe();
 const earth = createEarth(globe);
@@ -67,7 +78,11 @@ const space = createSpace(globe, earth);
 const plus = createPlus(globe);
 // A second one, for a place that someone searched.
 const mark = createPlus(globe);
-const cameraView = createCameraView(globe, isCalm);
+const cameraView = createCameraView(
+  globe,
+  isCalm,
+  createFilmScreen({ onNews: hearFilm, onTouch: () => quietScreen.wake() }),
+);
 const pointing = createPointing(globe, {
   getLists: () => lists,
   plus,
@@ -75,7 +90,7 @@ const pointing = createPointing(globe, {
   openCamera: (camera) => goTo(camera, FROM_CLICK),
   isCalm,
 });
-const tour = createTour(document.getElementById("tour"), goToNextOfTour);
+const tour = createTour(document.getElementById("tour"), goToNextOfTour, () => STAY_MS[kind]);
 const turn = createTurn(globe, mayTurn);
 addHands(canvas, globe, pointing, isCalm, turn.isTurning);
 for (const type of ["pointerdown", "wheel", "keydown", "input"]) {
@@ -95,7 +110,7 @@ function mayTurn() {
   return !isCalm() && !hasOwnWords && !isTyping && !pointing.isOnDot();
 }
 
-createQuietScreen({
+const quietScreen = createQuietScreen({
   isTour: tour.isOn,
   isLoading: () => cameraView.isWaiting() || !canvas.classList.contains("is-ready"),
   onRest: pointing.leave,
@@ -114,8 +129,15 @@ function followAddress() {
   }
   isTourStep = false;
   const id = location.hash.slice(1);
-  const camera = lists.cameras.findByAddress(id);
+  const film = kinds.films.cameras.findByAddress(id);
+  const camera = film ?? kinds.pictures.cameras.findByAddress(id);
+  if (film !== null && !hasYoutubeYes()) {
+    askForYoutube().then((isYes) => (isYes ? followAddress() : (location.hash = "")));
+    document.documentElement.classList.remove("is-opening");
+    return;
+  }
   if (camera !== null) {
+    showKind(isFilm(camera) ? "films" : "pictures");
     pointing.leave();
     mark.putOn(null);
     cameraView.open(camera, howToGo);
@@ -135,6 +157,71 @@ function goTo(camera, how) {
   howToGo = how;
   location.hash = camera.id;
 }
+
+// ---------- Pictures or live video ----------
+
+function showKind(nextKind) {
+  kind = nextKind;
+  for (const [name, { dots }] of Object.entries(kinds)) {
+    dots.setVisible(name === kind);
+  }
+  if (lists.cameras === kinds[kind].cameras) {
+    return;
+  }
+  Object.assign(lists, kinds[kind]);
+  next = null;
+  search.camerasHaveChanged();
+  const isFilms = kind === "films";
+  const name = isFilms ? "Show pictures" : "Show live video";
+  kindButton.classList.toggle("is-on", isFilms);
+  kindButton.setAttribute("aria-label", name);
+  kindButton.querySelector(".tip span").textContent = name;
+  const count = document.getElementById("camera-count");
+  const what = isFilms ? "live videos" : "live cameras";
+  count.querySelector("span").textContent = `${lists.cameras.all.length} ${what}`;
+  count.classList.add("is-ready");
+}
+
+async function changeKind() {
+  if (lists.cameras === null) {
+    return;
+  }
+  const nextKind = kind === "films" ? "pictures" : "films";
+  if (nextKind === "films" && !(await askForYoutube())) {
+    return;
+  }
+  keepKind(nextKind);
+  tour.stop();
+  showKind(nextKind);
+  if (cameraView.getCamera() === null) {
+    mark.putOn(null);
+    showGlobeWords();
+  } else {
+    location.hash = "";
+  }
+}
+
+const FILM_NOTES = {
+  plays: "",
+  "is-dead": "This film does not play right now.",
+  "is-late": "This film has not started yet. A click on it may help.",
+};
+
+function hearFilm(news) {
+  showNote(FILM_NOTES[news]);
+  if (news === "plays" || !tour.isOn()) {
+    return;
+  }
+  const film = cameraView.getCamera();
+  setTimeout(() => {
+    if (tour.isOn() && cameraView.getCamera() === film) {
+      tour.goOn();
+    }
+  }, DEAD_FILM_MS);
+}
+
+kindButton.addEventListener("click", changeKind);
+onKey("v", () => kindButton.click());
 
 // ---------- The search ----------
 
@@ -268,15 +355,17 @@ setInterval(() => {
 // ---------- What loads, in the order that a visitor needs it ----------
 
 async function startCameras() {
-  lists.cameras = await loadCameras();
-  search.listsHaveCome();
   const color = getComputedStyle(canvas).getPropertyValue("--camera-dot");
-  lists.dots = createCameraDots(globe, lists.cameras, color, earth.uniforms.uSun.value);
+  const addDots = (cameras) => ({
+    cameras,
+    dots: createCameraDots(globe, cameras, color, earth.uniforms.uSun.value),
+  });
+  kinds.pictures = addDots(await loadCameras());
+  kinds.films = addDots(createCameras(FILMS));
+  showKind(readKind());
+  search.listsHaveCome();
   followAddress();
   addEventListener("hashchange", followAddress);
-  const count = document.getElementById("camera-count");
-  count.querySelector("span").textContent = `${lists.cameras.all.length} live cameras`;
-  count.classList.add("is-ready");
 }
 
 async function startPlaces() {

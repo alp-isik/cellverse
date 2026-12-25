@@ -20,6 +20,7 @@
     <link rel="preload" as="fetch" href="/globe/first/lights.webp" crossorigin />
     <link rel="preload" as="fetch" href="/globe/first/seasons.webp" crossorigin />
     <link rel="stylesheet" href="/src/page.css" />
+    <link rel="stylesheet" href="/src/films/films.css" />
     <script>
       // An address of a camera: the words of the globe do not show for a moment before it.
       document.documentElement.classList.toggle("is-opening", location.hash.length > 1);
@@ -38,6 +39,7 @@
         <span></span><span></span><span></span>
       </p>
       <div id="camera"></div>
+      <div id="film" hidden><div id="film-room"></div></div>
 
       <a id="back" class="button for-camera" href="#">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" /></svg>
@@ -95,6 +97,20 @@
             </svg>
             <span class="tip" aria-hidden="true"><span>Play tour</span> <kbd>T</kbd></span>
           </button>
+          <button
+            id="kind"
+            class="button"
+            type="button"
+            aria-label="Show live video"
+            aria-keyshortcuts="V"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M5 6.5h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM15 11l6-3.5v9L15 13"
+              />
+            </svg>
+            <span class="tip" aria-hidden="true"><span>Show live video</span> <kbd>V</kbd></span>
+          </button>
         </div>
 
         <section id="words">
@@ -133,13 +149,25 @@
         </p>
         <p class="credits for-camera">
           <span
-            >Picture: <a id="picture-source"></a>, <a id="picture-license"></a
-            ><span id="picture-crop"></span>.</span
+            ><span id="picture-kind">Picture</span>: <a id="picture-source"></a>,
+            <a id="picture-license"></a><span id="picture-crop"></span>.</span
           >
           <span>Weather: <a href="https://open-meteo.com/">Open-Meteo</a>.</span>
         </p>
       </div>
     </main>
+
+    <dialog id="youtube-question" aria-labelledby="youtube-words">
+      <p id="youtube-words">
+        The live videos come from YouTube, which then gets data from your browser: see its
+        <a href="https://www.youtube.com/t/terms">terms</a> and the
+        <a href="https://policies.google.com/privacy">privacy policy of Google</a>.
+      </p>
+      <form method="dialog">
+        <button class="button" value="yes">Show live video</button>
+        <button class="button" value="no">Stay with pictures</button>
+      </form>
+    </dialog>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

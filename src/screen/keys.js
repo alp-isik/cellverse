@@ -1,4 +1,4 @@
-// The keys that work everywhere on the page: "/" for the search, R for a random camera, T for the tour. Not while someone types.
+// The keys that work everywhere on the page: "/" for the search, R for a random camera, T for the tour, V for live video. Not while someone types.
 export function onKey(key, act) {
   addEventListener("keydown", (event) => {
     const isTyping = document.activeElement?.tagName === "INPUT";
