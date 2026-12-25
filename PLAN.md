@@ -6,6 +6,10 @@
 
 **First, the second round on the globe page:**
 
+- The pictures of Galicia still lose their edges in a window of another shape: show them whole (`isWhole`), as the decision below says.
+- The tour skips a picture that is all white from fog or snow.
+- The sea around Hawaii shows edges from very near.
+- Cameras in the Alps that lay in clouds: another look on a clear day.
 - Live video: the space station (`1NnJYU17ulc`). It has no fixed place, so it needs a dot that moves.
 
 1. **More cameras of the world.** 253 stand outside of Finland, 59 of them from foto-webcam.eu, 19 in Japan and many in North America. The mainland of Africa has none. A camera comes in only when a person would look at it for a minute: no field, no wall of leaves, no pole in the way, no road. Big cities have two. One camera is one entry in a file of `src/cameras/world/`. A source with many cameras gets its own folder, as Finland has.
