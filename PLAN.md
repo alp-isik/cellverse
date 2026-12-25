@@ -7,6 +7,7 @@
 **First, the second round on the globe page:**
 
 - Live video: the space station (`1NnJYU17ulc`). It has no fixed place, so it needs a dot that moves.
+- The number of saved cameras, where the list opens.
 
 1. **More cameras of the world.** 194 stand outside of Finland, 19 of them in Japan and most of them in North America. The mainland of Africa has none. A camera comes in only when a person would look at it for a minute: no field, no wall of leaves, no pole in the way, no road. Big cities have two. One camera is one entry in a file of `src/cameras/world/`. A source with many cameras gets its own folder, as Finland has.
 2. **Going online:** the address. Before that, try it on a real phone, in Safari and in Firefox.
