@@ -411,6 +411,11 @@
     padding: 0;
     text-overflow: ellipsis;
   }
+
+  /* So the credit of the finest land fits. */
+  &.shows-deep-land #weather-credit span {
+    display: none;
+  }
 }
 
 /* A sheet under the Earth, over the words and the buttons. */
