@@ -121,8 +121,32 @@ body.is-in-film {
   min-width: 0;
 }
 
+.is-in-film #facts > #fact-weather {
+  flex-shrink: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .is-in-film #words:has(#note:not(:empty)) #spot {
   display: none;
+}
+
+/* In one line a note needs the room of the weather too, and the name always shows whole. */
+@media (width >= 90rem) {
+  .is-in-film #words:has(#note:not(:empty)) {
+    & #fact-weather {
+      display: none;
+    }
+
+    & > div:first-child {
+      flex-shrink: 0;
+    }
+
+    & > div:last-child {
+      flex-shrink: 1;
+      min-width: 0;
+    }
+  }
 }
 
 /* The name of a button stands where the name of the place stands, for as long as the mouse rests on the button. */
@@ -267,12 +291,6 @@ body.is-in-film {
     padding: 0;
     border: 0;
     background: none;
-  }
-
-  .is-in-film #facts > #fact-weather {
-    flex-shrink: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   .is-in-film #picture-source {
