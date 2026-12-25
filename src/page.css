@@ -1,0 +1,1133 @@
+@font-face {
+  font-family: Jost;
+  font-weight: 200 500;
+  font-display: block;
+  src: url("/fonts/jost/jost-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: Jost;
+  font-weight: 200 500;
+  font-display: block;
+  src: url("/fonts/jost/jost-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+/* The whole app is space at night, so there is one set of colors. */
+:root {
+  --space: #030410;
+  --text: #f2f5f8;
+  --quiet: #b4bfcc;
+  --line: rgb(255 255 255 / 0.22);
+  --button: rgb(8 14 28 / 0.55);
+  --button-hover: rgb(30 42 66 / 0.75);
+  --panel: rgb(8 14 28 / 0.98);
+  --camera-dot: #5ab4ff;
+  --side: max(1.25rem, env(safe-area-inset-left));
+  --bottom: max(1.25rem, env(safe-area-inset-bottom));
+  /* The words have this room in every state, so nothing moves when they change. Under them lies the corner, on a small window. */
+  --words: 3.25rem;
+  --under: 0rem;
+  --row: 2.25rem;
+  /* So high over the lower edge begins the row of the controls. */
+  --row-bottom: calc(var(--bottom) + var(--under) + var(--words) + 0.75rem);
+  --search: 10.5rem;
+  /* The width of the star with its word. */
+  --star: 5.75rem;
+  --open-search: min(24rem, 100vw - 2 * var(--side));
+  /* So many lines lie under UTC. */
+  --under-utc: 2;
+  color-scheme: dark;
+}
+
+/* A small window: the words in three lines, and the corner under them. */
+@media (width <= 60rem) {
+  :root {
+    --words: 4.5rem;
+    --under: 4rem;
+  }
+}
+
+/* A finger needs more room than a mouse. */
+@media (width <= 60rem), (pointer: coarse) {
+  :root {
+    --row: 2.75rem;
+  }
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--space);
+  color: var(--text);
+  font:
+    400 1rem/1.5 Jost,
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+p,
+h1 {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+/* ---------- The globe ---------- */
+
+#globe {
+  display: block;
+  width: 100%;
+  height: 100dvh;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 800ms;
+}
+
+/* The first map of the Earth is here: it comes out of the dark. */
+#globe.is-ready {
+  opacity: 1;
+}
+
+#globe.is-ready ~ #names {
+  opacity: 1;
+  animation: come 800ms;
+}
+
+/* Here plus.js draws a plus that lies on the Earth. */
+#globe.is-on-earth {
+  cursor: none;
+}
+
+#globe.is-held {
+  cursor: grabbing;
+}
+
+#globe:focus-visible {
+  outline-offset: -4px;
+}
+
+/* A script gives it the focus, nobody can press it. */
+#title:focus {
+  outline: none;
+}
+
+#names,
+#camera {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#names {
+  color: var(--text);
+  font-size: 0.875rem;
+  opacity: 0;
+  transition: opacity 150ms;
+}
+
+/* A name moves with its place, by transform only. Its point lies in the corner that moves. */
+#names span {
+  position: absolute;
+  top: -0.75em;
+  left: var(--gap);
+  opacity: 0;
+  line-height: 1.5;
+  text-shadow:
+    0 0 2px rgb(0 8 20 / 0.9),
+    0 0 8px rgb(0 8 20 / 0.7);
+  white-space: nowrap;
+  transition: opacity 200ms;
+  will-change: transform;
+}
+
+#names span::before {
+  position: absolute;
+  top: calc(50% - 1.5px);
+  left: calc(-1 * var(--gap) - 1.5px);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--text);
+  content: "";
+}
+
+/* On the globe: a shade along the lower edge, so the credits read well over white clouds. In space nobody sees it. */
+body:not(.is-in-camera) #camera::before {
+  position: absolute;
+  inset: auto 0 0;
+  height: 6rem;
+  background: linear-gradient(to top, rgb(3 4 16 / 0.85), rgb(3 4 16 / 0.6) 45%, transparent);
+  content: "";
+}
+
+#place-label {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.6em;
+  opacity: 0;
+  pointer-events: none;
+  text-shadow:
+    0 0 3px rgb(0 8 20 / 1),
+    0 0 12px rgb(0 8 20 / 0.9);
+  white-space: nowrap;
+  transition: opacity 120ms;
+  will-change: transform;
+}
+
+#place-label.is-on {
+  opacity: 1;
+}
+
+#place-label > span {
+  position: relative;
+  top: 14px;
+  left: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+#place-label > span:first-child {
+  grid-column: 1 / -1;
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+#place-label.is-left {
+  translate: -100% 0;
+}
+
+#place-label.is-left > span {
+  left: -18px;
+}
+
+/* ---------- The camera ---------- */
+
+#camera {
+  container-type: size;
+  transition: background-color 400ms;
+}
+
+/* The picture fills the window. camera-view.js gives the parts to cut off (0 to 1), the ratio of the rest, and its focus. */
+#camera img {
+  --shown-width: max(100cqw, 100cqh * var(--ratio));
+  --shown-height: calc(var(--shown-width) / var(--ratio));
+  --width: calc(var(--shown-width) / (1 - var(--left) - var(--right)));
+  --height: calc(var(--shown-height) / (1 - var(--top) - var(--bottom)));
+
+  position: absolute;
+  top: calc((100cqh - var(--shown-height)) / 2 - var(--top) * var(--height));
+  left: calc((100cqw - var(--shown-width)) * var(--focus) - var(--left) * var(--width));
+  width: var(--width);
+  height: var(--height);
+  clip-path: inset(
+    calc(var(--top) * 100%) calc(var(--right) * 100%) calc(var(--bottom) * 100%)
+      calc(var(--left) * 100%)
+  );
+  animation: come 400ms ease-out;
+}
+
+/* Some sources ask that their picture always shows whole. It is as large as it can be over the words, on the dark of space, and no
+   shade lies on it. */
+#camera img.is-whole {
+  --room: calc(100cqh - var(--row-bottom));
+  --shown-width: min(100cqw, var(--room) * var(--ratio));
+
+  top: calc((var(--room) - var(--shown-height)) / 2);
+  left: calc((100cqw - var(--shown-width)) / 2);
+}
+
+#camera:has(.is-whole) {
+  background: var(--space);
+}
+
+.is-in-camera #camera:has(.is-whole)::after {
+  opacity: 0;
+}
+
+/* It lies on that picture, edge on edge. */
+#picture-link {
+  --room: calc(100dvh - var(--row-bottom));
+
+  position: fixed;
+  inset: 0 0 var(--row-bottom);
+  width: min(100vw, var(--room) * var(--ratio));
+  height: min(var(--room), 100vw / var(--ratio));
+  margin: auto;
+}
+
+#picture-link:focus-visible {
+  outline-offset: -6px;
+}
+
+#camera .is-blurred {
+  filter: blur(10px);
+  /* The soft edge of the blur lies outside too. */
+  transform: scale(1.04);
+}
+
+#camera .is-leaving {
+  opacity: 0;
+  transition: opacity 400ms ease-out;
+}
+
+@keyframes come {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A shade under the words, so they read well on snow too. The rest of the picture stays as it is. */
+#camera::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(
+      to top,
+      rgb(3 4 16 / 0.86),
+      rgb(3 4 16 / 0.76) var(--row-bottom),
+      transparent calc(var(--row-bottom) + 8rem)
+    ),
+    linear-gradient(to bottom, rgb(3 4 16 / 0.4), transparent 16%);
+  content: "";
+  opacity: 0;
+  transition: opacity 400ms;
+}
+
+.is-in-camera #camera::after {
+  opacity: 1;
+}
+
+/* The globe takes no fingers here, and the page must not zoom in their place: nobody could zoom it back on the globe. */
+.is-in-camera {
+  touch-action: none;
+}
+
+/* ---------- One block at the bottom left, the same in every state: the row of the controls, and under it where we are ---------- */
+
+#panel {
+  position: fixed;
+  bottom: calc(var(--bottom) + var(--under));
+  left: var(--side);
+  pointer-events: none;
+}
+
+/* From near the Earth lies under the words: a soft shade keeps them easy to read. In space nobody sees it. */
+#panel::before {
+  position: absolute;
+  bottom: calc(-1 * var(--bottom) - var(--under));
+  left: calc(-1 * var(--side));
+  z-index: -1;
+  width: min(54rem, 100vw);
+  height: calc(var(--row-bottom) + var(--row) + 3rem);
+  background: radial-gradient(
+    farthest-side at 0 100%,
+    rgb(3 4 16 / 0.86),
+    rgb(3 4 16 / 0.7) 55%,
+    transparent
+  );
+  content: "";
+}
+
+/* The camera has a shade of its own. */
+.is-in-camera #panel::before {
+  display: none;
+}
+
+#words {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  width: fit-content;
+  height: var(--words);
+  margin-top: 0.75rem;
+  color: var(--quiet);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25rem;
+  text-shadow: 0 0 6px var(--space);
+  white-space: nowrap;
+}
+
+.is-opening #words {
+  visibility: hidden;
+}
+
+#words > div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  /* The corner on the other side keeps its room. */
+  max-width: calc(100vw - 2 * var(--side) - 24rem);
+}
+
+#words :is(h1, p) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#title {
+  flex-shrink: 0;
+  max-width: 100%;
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.5rem;
+}
+
+/* Each fact in a frame, as the search and the buttons: the eye finds it at once. On a small window the age gives way first. */
+#facts {
+  display: flex;
+  gap: 0.375rem;
+}
+
+#facts > span {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  height: 1.5rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--button);
+  color: var(--text);
+  line-height: 1.375rem;
+}
+
+#facts > #fact-age {
+  flex-shrink: 1;
+  overflow: hidden;
+  color: var(--quiet);
+  text-overflow: ellipsis;
+}
+
+/* The thermometer is a bit higher than the digits, with its middle on theirs. Its outline is as thick as in the round buttons. */
+.temperature {
+  color: var(--text);
+}
+
+.temperature svg {
+  height: 1em;
+  margin-right: 0.32em;
+  vertical-align: -0.143em;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 1.2;
+}
+
+.temperature .liquid {
+  stroke-width: 1.1;
+}
+
+.temperature .ball {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* Over a bright cloud the letters have a shadow, and so the icon has one. */
+#place-label svg {
+  filter: drop-shadow(0 0 2px rgb(0 8 20 / 0.9));
+}
+
+#note a {
+  color: var(--text);
+  pointer-events: auto;
+}
+
+/* On the globe a note stands in place of the first sentence. */
+#hint:has(~ #note:not(:empty)) {
+  display: none;
+}
+
+/* What belongs only to the globe, only to a camera, or to a camera and a place that someone searched. An id sets how some of it
+   shows, so this must be stronger. */
+body:not(.is-in-camera) .for-camera,
+body:not(.is-in-camera, .is-at-place) .for-place,
+.is-in-camera .for-globe,
+.is-at-place #hint {
+  display: none !important;
+}
+
+/* Without a globe only the words stand there, and say why. */
+.has-no-globe :is(#globe, #controls, #corner) {
+  display: none;
+}
+
+/* ---------- The row: the search and the round buttons ---------- */
+
+#controls {
+  position: relative;
+  display: flex;
+  gap: 0.5rem;
+  width: fit-content;
+  height: var(--row);
+  font-size: 0.875rem;
+  pointer-events: auto;
+}
+
+/* The room of the search. While someone types, its line lies over the whole row, and the buttons stay where they are. */
+#search {
+  flex: 0 0 var(--search);
+}
+
+#search svg {
+  position: absolute;
+  top: calc(50% - 0.5rem);
+  left: 0.75rem;
+  z-index: 2;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: var(--quiet);
+  stroke-linecap: round;
+  stroke-width: 1.6;
+  pointer-events: none;
+}
+
+/* The key that begins a search, for who has a keyboard. */
+#search kbd {
+  display: none;
+}
+
+@media (hover: hover) and (width > 60rem) {
+  #search:not(:focus-within) kbd {
+    position: absolute;
+    top: calc(50% - 0.625rem);
+    left: calc(var(--search) - 1.875rem);
+    display: block;
+    box-sizing: border-box;
+    width: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 0.375rem;
+    color: var(--quiet);
+    font: inherit;
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+    text-align: center;
+    pointer-events: none;
+  }
+}
+
+#search-text {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 1;
+  box-sizing: border-box;
+  width: var(--search);
+  padding: 0 0.875rem 0 2.25rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--button);
+  color: var(--text);
+  font: inherit;
+  text-overflow: ellipsis;
+  transition: width 160ms ease-out;
+}
+
+#search-text:focus {
+  width: var(--open-search);
+}
+
+#search-text:focus-visible {
+  border-color: var(--text);
+  background: var(--panel);
+  outline-width: 1px;
+  outline-offset: 0;
+}
+
+#search-text::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+/* Both grow upward from the line, and nothing under them moves. */
+#search-results,
+#search-message:not(:empty) {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 0;
+  box-sizing: border-box;
+  width: var(--open-search);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--panel);
+}
+
+/* The best one stands nearest to the line. */
+#search-results {
+  display: flex;
+  flex-direction: column-reverse;
+  margin: 0;
+  padding: 0.375rem;
+  max-height: calc(100dvh - var(--row-bottom) - var(--row) - 2rem);
+  overflow-y: auto;
+  list-style: none;
+}
+
+#search-results li {
+  display: flex;
+  flex-shrink: 0;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.875rem;
+  cursor: pointer;
+}
+
+#search-results span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#search-results span:first-child {
+  flex-shrink: 0;
+  max-width: 65%;
+}
+
+#search-results span:last-child {
+  color: var(--quiet);
+}
+
+#search-results [aria-selected="true"] {
+  background: var(--button-hover);
+}
+
+#search-message:not(:empty) {
+  padding: 0.75rem 1.25rem;
+}
+
+@media (hover: hover) {
+  #search-results li:hover {
+    background: var(--button);
+  }
+
+  #search-results [aria-selected="true"]:hover {
+    background: var(--button-hover);
+  }
+}
+
+.button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.4rem;
+  box-sizing: border-box;
+  height: var(--row);
+  padding: 0 1rem 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--button);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms;
+}
+
+.button svg {
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.button:active {
+  background: var(--button-hover);
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background: var(--button-hover);
+  }
+}
+
+/* The way back. */
+#top {
+  position: fixed;
+  top: max(1.25rem, env(safe-area-inset-top));
+  left: var(--side);
+}
+
+/* A round button with only its icon. Its name and its key come over it, for a mouse and for the keyboard. */
+#controls .button {
+  position: relative;
+  justify-content: center;
+  width: var(--row);
+  padding: 0;
+}
+
+.tip {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% 0;
+  transition: opacity 120ms;
+}
+
+.tip kbd {
+  margin-left: 0.25rem;
+  color: var(--quiet);
+  font: inherit;
+}
+
+button:focus-visible .tip {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  button:hover .tip {
+    opacity: 1;
+  }
+}
+
+/* While the tour plays, its button is lit. */
+#tour.is-on {
+  border-color: var(--camera-dot);
+  color: var(--camera-dot);
+}
+
+#tour .stop {
+  fill: currentColor;
+}
+
+#tour .stop,
+#tour.is-on .play {
+  display: none;
+}
+
+#tour.is-on .stop {
+  display: inline;
+}
+
+/* On a phone the search takes all the room that the buttons leave. */
+@media (width <= 40rem) {
+  :root {
+    --search: calc(100vw - 2 * var(--side) - 2 * (var(--row) + 0.5rem));
+  }
+}
+
+/* ---------- The top right: what you see (kind-switch.js), and what is yours (src/saved/) ---------- */
+
+#yours {
+  position: fixed;
+  top: max(1.25rem, env(safe-area-inset-top));
+  right: var(--side);
+  display: flex;
+  gap: 0.5rem;
+  visibility: hidden;
+  color: var(--quiet);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 400ms;
+}
+
+#yours.is-ready {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* The Earth or a bright picture lies under it. */
+#yours::before {
+  position: absolute;
+  inset: -1.25rem calc(-1 * var(--side)) -2.5rem -5rem;
+  z-index: -1;
+  background: radial-gradient(
+    farthest-side at 100% 0,
+    rgb(3 4 16 / 0.8),
+    rgb(3 4 16 / 0.6) 50%,
+    transparent
+  );
+  content: "";
+}
+
+.is-in-film #yours::before {
+  display: none;
+}
+
+/* One frame with three parts, and the chosen one is lit. */
+#kinds {
+  display: flex;
+  box-sizing: border-box;
+  height: var(--row);
+  padding: 0.1875rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--button);
+}
+
+#kinds button {
+  display: flex;
+  align-items: center;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--quiet);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+#kinds b {
+  margin-left: 0.375rem;
+  font-weight: inherit;
+  opacity: 0.75;
+}
+
+#kinds [aria-pressed="true"] {
+  background: rgb(90 180 255 / 0.2);
+  color: var(--text);
+  cursor: default;
+}
+
+@media (hover: hover) {
+  #kinds button:hover {
+    color: var(--text);
+  }
+}
+
+/* It stands in the corner in place of all the rest, while nobody does anything. */
+#live-count {
+  position: absolute;
+  top: calc((var(--row) - 1.25rem) / 2);
+  right: 0;
+  opacity: 0;
+  white-space: nowrap;
+}
+
+#live-count::before {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--camera-dot);
+  vertical-align: 0.06em;
+  content: "";
+}
+
+#yours .button {
+  position: relative;
+  padding: 0 0.75rem;
+  pointer-events: auto;
+}
+
+/* It stands at the top of the window, so its name comes under it. */
+#yours .tip {
+  top: calc(100% + 0.25rem);
+  bottom: auto;
+}
+
+/* This one would be cut off at the edge. */
+#saved-button .tip,
+#star .tip {
+  right: 0;
+  left: auto;
+  translate: none;
+}
+
+@media (width <= 40rem) {
+  .for-wide {
+    display: none;
+  }
+
+  #kinds button {
+    padding: 0 0.625rem;
+  }
+}
+
+/* ---------- The quiet corner at the bottom right: the time, the sun, and who made what is on the screen ---------- */
+
+#corner {
+  position: fixed;
+  right: var(--side);
+  bottom: var(--bottom);
+  color: var(--quiet);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.125rem;
+  text-align: right;
+  white-space: nowrap;
+  /* Clouds may lie right under it. */
+  text-shadow:
+    0 0 2px var(--space),
+    0 0 6px var(--space),
+    0 0 12px var(--space);
+}
+
+#utc {
+  color: var(--text);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+/* The place of the sun belongs to the globe. Its line keeps its room, so all the rest stays where it is. */
+:is(.is-in-camera, .is-at-place, .is-opening) #corner > #sun-place {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* UTC then glides down and stands right over the credit. On a small window it stands there already. */
+@media (width > 60rem) {
+  :is(.is-in-camera, .is-at-place, .is-opening) #utc {
+    translate: 0 1.125rem;
+  }
+}
+
+#globe-credit {
+  opacity: 0;
+}
+
+/* The finest land has a source of its own, and no clouds lie over it. */
+html:not(.shows-deep-land) .for-deep-land,
+.shows-deep-land #cloud-day {
+  display: none;
+}
+
+#globe-credit.is-ready {
+  opacity: 1;
+}
+
+/* The credit takes two lines here, always, so the lines over it stay where they are. */
+@media (width < 80rem) {
+  :root {
+    --under-utc: 3;
+  }
+
+  .credits > span {
+    display: block;
+  }
+
+  /* A long name of a source ends with dots, and its link goes on to it. */
+  #picture-source {
+    display: inline-block;
+    overflow: hidden;
+    max-width: 14rem;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+  }
+}
+
+/* On a small window all of it lies under the words, and those take three lines: the place, what the camera sees, and the facts. A note
+   takes the place of the second. */
+@media (width <= 60rem) {
+  #panel {
+    right: var(--side);
+  }
+
+  #panel::before {
+    width: 100vw;
+    background: linear-gradient(to top, rgb(3 4 16 / 0.86), rgb(3 4 16 / 0.72) 70%, transparent);
+  }
+
+  #controls {
+    width: fit-content;
+  }
+
+  #words {
+    display: grid;
+    grid-template-rows: 1.5rem 1.25rem 1.5rem;
+    row-gap: 0;
+    place-content: space-between start;
+    width: auto;
+  }
+
+  #words > div {
+    display: contents;
+  }
+
+  #title {
+    grid-row: 1;
+  }
+
+  #spot,
+  #note {
+    grid-row: 2;
+  }
+
+  #facts {
+    grid-row: 3;
+  }
+
+  #hint {
+    grid-row: 2;
+  }
+
+  #words:has(#note:not(:empty)) #spot {
+    display: none;
+  }
+
+  #corner {
+    left: var(--side);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    text-align: left;
+  }
+
+  /* The sun begins this line, so UTC stands at the right as on a large window. */
+  #utc {
+    order: 1;
+    font-size: 0.75rem;
+  }
+
+  .credits {
+    order: 2;
+    width: 100%;
+  }
+}
+
+/* On a phone the credit of the finest land has to fit in the same two lines, with the words that its license asks for. */
+@media (width <= 40rem) {
+  .shows-deep-land #weather-credit span {
+    display: none;
+  }
+}
+
+@media (width < 22rem) {
+  .shows-deep-land :is(#weather-credit, .for-deep-land > span) {
+    display: none;
+  }
+}
+
+/* ---------- Nobody does anything: only the place with its clock, UTC and the number of cameras stay (quiet-screen.js) ---------- */
+
+#controls,
+#top,
+#words,
+#corner > p,
+#saved,
+#yours.is-ready,
+#kinds,
+#live-count {
+  transition: opacity 150ms;
+}
+
+#words,
+#corner > #utc {
+  transition-property: opacity, translate;
+}
+
+#corner > #sun-place {
+  transition-property: opacity, visibility;
+}
+
+/* The credit of a picture and of the finest land stays with it: their licenses ask for that. */
+.is-resting :is(#words, #corner > #utc, #corner > .credits.for-camera, #live-count),
+.shows-deep-land .is-resting #corner #globe-credit.is-ready {
+  opacity: 0.85;
+  transition-duration: 1200ms;
+}
+
+.is-resting :is(#controls, #top, #kinds, #saved, #corner #sun-place, #corner #globe-credit),
+.is-resting.is-in-camera #yours,
+.is-resting #globe.is-ready ~ #names {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1200ms;
+}
+
+/* UTC glides down to the last line, and does not hang over an empty room. In a camera the credit stays under it. */
+.is-resting #utc {
+  translate: 0 calc(var(--under-utc) * 1.125rem);
+}
+
+.is-resting.is-in-camera #utc,
+.shows-deep-land .is-resting #utc {
+  translate: 0 1.125rem;
+}
+
+/* On a small window the words lie over the corner, so they glide down too. The globe has no third line. */
+@media (width <= 60rem) {
+  :root {
+    --under-utc: 2;
+  }
+
+  .is-resting:not(.is-in-camera) #words {
+    translate: 0 calc(var(--under) + 1.75rem);
+  }
+
+  .is-resting.is-at-place #words {
+    translate: 0 var(--under);
+  }
+
+  /* Its letters are smaller here, and stand 1 pixel higher in their line. */
+  .is-resting #utc {
+    translate: 0 calc(var(--under-utc) * 1.125rem + 1px);
+  }
+
+  .is-resting.is-in-camera #utc,
+  .shows-deep-land .is-resting:not(.is-in-camera) :is(#words, #utc) {
+    translate: none;
+  }
+}
+
+.is-resting,
+.is-resting * {
+  cursor: none !important;
+}
+
+/* With less motion nothing glides: it stands at its new place at once, and comes there softly. */
+@media (prefers-reduced-motion: reduce) {
+  #names,
+  #controls,
+  #top,
+  #words,
+  #saved,
+  #yours,
+  #kinds,
+  #live-count,
+  #corner > p {
+    transition: none !important;
+  }
+
+  .is-resting:not(.is-in-camera) :is(#words, #utc, #live-count) {
+    animation: come 400ms;
+  }
+}

@@ -1,35 +1,8 @@
-# Screenshots and the Chrome profile from tools/screenshots.
-tools/screenshots/out/
-
-# Reference pictures by other artists. They stay on this PC, never in git.
-inspo/
-
-# Packages for the tools.
 node_modules/
-
-# The built page from npm run build.
 dist/
-
-# Frames for the README GIF.
-tools/gif/out/
-
-# The cache Python makes for the tool scripts.
-__pycache__/
-
-# The big public data the land tool builds from (see tools/land/README.md).
-tools/land/data/
-
-# The Natural Earth places the city lights tool builds from (see tools/globe/README.md).
-tools/globe/data/
-
-# The ERA5 data the climate tool builds from (see tools/climate/README.md).
-tools/climate/data/
-
-# The IANA time zone files the time zone tool builds from (see tools/time-zones/README.md).
-tools/time-zones/data/
-
-# Local notes, not for the repo.
-*.local.md
-
-# Keys for the tools, like the Copernicus (CDS) API key. Never in git.
 .env
+*.local.md
+test-results/
+
+# What the build-once scripts loaded
+tools/data/

@@ -1,0 +1,152 @@
+[
+  {
+    "id": "meakandake",
+    "station": 10501,
+    "name": "Mount Meakan",
+    "spot": "A smoking volcano in the Akan Mashu National Park, Hokkaido",
+    "latitude": 43.262,
+    "longitude": 144.112,
+    "focus": 0.35,
+    "isGoodAtNight": false
+  },
+  {
+    "id": "asahidake",
+    "station": 10702,
+    "name": "Mount Asahi",
+    "spot": "Steam on the highest mountain of Hokkaido",
+    "latitude": 43.662,
+    "longitude": 142.825,
+    "focus": 0.6,
+    "isGoodAtNight": false
+  },
+  {
+    "id": "jigokudani",
+    "station": 11102,
+    "name": "Jigokudani",
+    "spot": "The Hell Valley of Noboribetsu, Hokkaido",
+    "latitude": 42.497,
+    "longitude": 141.146,
+    "focus": 0.5,
+    "isGoodAtNight": false
+  },
+  {
+    "id": "ontake",
+    "station": 31202,
+    "name": "Mount Ontake",
+    "spot": "The bare rock at the top, between Nagano and Gifu",
+    "latitude": 35.887,
+    "longitude": 137.48,
+    "focus": 0.6,
+    "isGoodAtNight": false
+  },
+  {
+    "id": "hakusan",
+    "station": 31301,
+    "name": "Hakusan",
+    "spot": "The White Mountain over the village of Shiramine, Ishikawa",
+    "latitude": 36.165,
+    "longitude": 136.635,
+    "focus": 0.4,
+    "isGoodAtNight": false
+  },
+  {
+    "id": "fuji",
+    "station": 31401,
+    "name": "Mount Fuji",
+    "spot": "Seen from the south, Shizuoka",
+    "latitude": 35.31,
+    "longitude": 138.932,
+    "focus": 0.55,
+    "isGoodAtNight": false
+  },
+  {
+    "id": "izu-oshima",
+    "station": 31701,
+    "name": "Izu Oshima",
+    "spot": "Mount Mihara, on an island south of Tokyo",
+    "latitude": 34.738,
+    "longitude": 139.38,
+    "focus": 0.6,
+    "isGoodAtNight": false
+  },
+  {
+    "id": "miyakejima",
+    "station": 32001,
+    "name": "Miyakejima",
+    "spot": "Mount Oyama, on an island south of Tokyo",
+    "latitude": 34.08,
+    "longitude": 139.558,
+    "focus": 0.6,
+    "isGoodAtNight": false
+  },
+  {
+    "id": "hachijojima",
+    "station": 32101,
+    "name": "Hachijojima",
+    "spot": "A green cone over the airport of the island, south of Tokyo",
+    "latitude": 33.105,
+    "longitude": 139.785,
+    "focus": 0.5,
+    "isGoodAtNight": true
+  },
+  {
+    "id": "aso",
+    "station": 50301,
+    "name": "Mount Aso",
+    "spot": "The grassland of Kusasenri, by the crater, Kyushu",
+    "latitude": 32.886,
+    "longitude": 131.052,
+    "focus": 0.5,
+    "isGoodAtNight": false
+  },
+  {
+    "id": "unzen",
+    "station": 50401,
+    "name": "Mount Unzen",
+    "spot": "The young lava dome of 1991, Kyushu",
+    "latitude": 32.742,
+    "longitude": 130.288,
+    "focus": 0.45,
+    "isGoodAtNight": false
+  },
+  {
+    "id": "takachiho",
+    "station": 50502,
+    "name": "Mount Takachiho",
+    "spot": "A holy peak of the Kirishima mountains, Kyushu",
+    "latitude": 31.845,
+    "longitude": 130.875,
+    "focus": 0.7,
+    "isGoodAtNight": false
+  },
+  {
+    "id": "sakurajima",
+    "station": 50601,
+    "name": "Sakurajima",
+    "spot": "A volcano that smokes nearly each day, from the east, Kyushu",
+    "latitude": 31.583,
+    "longitude": 130.784,
+    "focus": 0.5,
+    "isGoodAtNight": false
+  },
+  {
+    "id": "satsuma-iojima",
+    "station": 50801,
+    "name": "Satsuma Iojima",
+    "spot": "A smoking island in the sea south of Kyushu",
+    "latitude": 30.784,
+    "longitude": 130.275,
+    "focus": 0.5,
+    "isGoodAtNight": false
+  },
+  {
+    "id": "kuchinoerabu",
+    "station": 50901,
+    "name": "Kuchinoerabujima",
+    "spot": "A green volcano island near Yakushima",
+    "latitude": 30.464,
+    "longitude": 130.19,
+    "focus": 0.4,
+    "isGoodAtNight": false
+  }
+]

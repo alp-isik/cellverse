@@ -1,0 +1,228 @@
+/* Saved cameras: the star at the top right, and the list that it opens on the globe. The colors and the sizes come from page.css. */
+
+/* On the globe with a number, in a camera with a word, and always in the corner. The longer word has its room from the start. */
+#star {
+  width: var(--star);
+}
+
+#saved-button {
+  padding: 0 0.75rem;
+}
+
+#saved-count:empty {
+  display: none;
+}
+
+.star.is-filled svg,
+.star[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+
+#star-message,
+#saved-message {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The open list stands where the name would come. */
+#saved-button[aria-expanded="true"] .tip {
+  opacity: 0;
+}
+
+/* It hangs under the star. */
+#saved-panel {
+  position: absolute;
+  inset: calc(100% + 0.5rem) 0 auto auto;
+  box-sizing: border-box;
+  width: var(--open-search);
+  /* It ends over the row of the search. */
+  max-height: max(12rem, 100dvh - var(--row-bottom) - 2 * var(--row) - 3rem);
+  margin: 0;
+  padding: 0.375rem;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--panel);
+  color: var(--text);
+}
+
+#saved-panel:focus {
+  outline: none;
+}
+
+#saved-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--row);
+  padding-left: 0.875rem;
+}
+
+#saved-head h2 {
+  margin: 0;
+  color: var(--quiet);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+#saved-empty {
+  padding: 0 0.875rem 0.625rem;
+}
+
+#saved-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#saved-panel button {
+  display: flex;
+  align-items: center;
+  min-height: var(--row);
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 0.875rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+#saved-panel button:focus-visible {
+  outline-offset: -2px;
+}
+
+#saved-panel button:active {
+  background: var(--button-hover);
+}
+
+@media (hover: hover) {
+  #saved-panel button:hover {
+    background: var(--button-hover);
+  }
+}
+
+#saved-play {
+  gap: 0.375rem;
+}
+
+#saved-play svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+/* The picture, the words and the time stand in one button, and the star in the next one. */
+#saved-list li {
+  display: flex;
+  align-items: center;
+}
+
+#saved-list .saved-line {
+  flex: 1;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: 0 0.5rem 0 0.375rem;
+  text-align: left;
+}
+
+/* It has its room before the picture comes, and stays a quiet dark tile when none comes. */
+.saved-picture {
+  flex-shrink: 0;
+  overflow: hidden;
+  width: 4rem;
+  height: 2.5rem;
+  border-radius: 0.5rem;
+  background: var(--button-hover);
+}
+
+.saved-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: come 200ms ease-out;
+}
+
+.saved-picture .is-whole {
+  object-fit: contain;
+}
+
+.saved-words {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25rem;
+}
+
+.saved-words span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.saved-detail {
+  color: var(--quiet);
+}
+
+/* The time, and under it the temperature, which has its room before it comes. */
+.saved-now {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-rows: 1.25rem 1.25rem;
+  min-width: 3.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25rem;
+  text-align: right;
+}
+
+.saved-now .temperature {
+  color: var(--quiet);
+  animation: come 200ms ease-out;
+}
+
+/* As wide as "Undo", so the time stays where it is. */
+#saved-list .saved-star {
+  flex-shrink: 0;
+  justify-content: center;
+  width: 3.25rem;
+  min-height: 3.25rem;
+  padding: 0;
+}
+
+.saved-star svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: currentColor;
+}
+
+/* Taken out: it goes when the list closes. */
+.is-out .saved-line {
+  opacity: 0.65;
+}
+
+.is-out .saved-picture {
+  opacity: 0.5;
+}
+
+/* On a very narrow phone the names need the room. */
+@media (width < 23rem) {
+  #saved-list .saved-line {
+    gap: 0.5rem;
+  }
+
+  .saved-picture {
+    width: 3rem;
+  }
+
+  #saved-list .saved-star {
+    width: 2.75rem;
+  }
+}

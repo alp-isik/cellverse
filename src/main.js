@@ -1,0 +1,502 @@
+// The start: it puts the parts together. The address says what shows: "#rovaniemi-napapiiri" is a camera, and no name is the globe.
+// So the buttons of the browser and a shared link work as on any page.
+import { createCameraView } from "./cameras/camera-view.js";
+import { createCameras, loadCameras } from "./cameras/cameras.js";
+import { getFullPicture, getSmallPicture } from "./data/camera-pictures.js";
+import { createFilmScreen } from "./films/film-screen.js";
+import { FILMS, isFilm } from "./films/films.js";
+import { askForYoutube, hasYoutubeYes, keepKind, readKind } from "./films/youtube-yes.js";
+import { createCameraDots } from "./globe/camera-dots.js";
+import { createEarth } from "./globe/earth.js";
+import { getFirstView } from "./globe/first-view.js";
+import { createGlobe } from "./globe/globe.js";
+import { addHands } from "./globe/hands.js";
+import { getMoonPoint } from "./globe/moon.js";
+import { createPlus } from "./globe/plus.js";
+import { getSkyView } from "./globe/sky-view.js";
+import { createSpace } from "./globe/space.js";
+import { getSunPoint } from "./globe/sun.js";
+import { createTurn } from "./globe/turn.js";
+import { createNames } from "./places/names.js";
+import { loadPlaces } from "./places/places.js";
+import { createSavedList } from "./saved/saved-list.js";
+import { createSavedPanel } from "./saved/saved-panel.js";
+import { createStar } from "./saved/star.js";
+import { createAbout } from "./screen/about/about.js";
+import { showGlobeCredit } from "./screen/credits.js";
+import { getLabelBox, updateLabel } from "./screen/place-label.js";
+import { onKey } from "./screen/keys.js";
+import { createKindSwitch } from "./screen/kind-switch.js";
+import { createPointing } from "./screen/pointing.js";
+import { createQuietScreen } from "./screen/quiet-screen.js";
+import { createSearch } from "./screen/search.js";
+import { startSunLine } from "./screen/sun-line.js";
+import { followFixedBoxes } from "./screen/fixed-boxes.js";
+import { createTour } from "./screen/tour.js";
+import { getCountryName } from "./search/countries.js";
+import {
+  showGlobeWords,
+  showNoGlobe,
+  showNote,
+  showPlaceWords,
+  updateWords,
+} from "./screen/words.js";
+
+// From so near, the globe has room for the names of small places too.
+const NEAR_DISTANCE = 3;
+const SECOND_MS = 1000;
+const MINUTE_MS = 60 * SECOND_MS;
+// How the globe goes to a camera. headMs: how long the globe shows before the picture may cover it.
+const FROM_CLICK = { headMs: 120, flightMs: 900 };
+const FROM_FAR = { headMs: 1100, flightMs: 1700 };
+const AT_ONCE = { headMs: 0, flightMs: 0 };
+// A place that someone searched has a camera of its own when one is so near.
+const SAME_PLACE_KM = 25;
+const PLACE_DISTANCE = 1.9;
+const COUNTRY_DISTANCE = 2.6;
+// How long the tour stays at one place.
+const STAY_MS = { picture: 14 * SECOND_MS, film: 2 * MINUTE_MS };
+// In the tour the line about a film that does not play can be read for so long.
+const DEAD_FILM_MS = 3 * SECOND_MS;
+
+const canvas = document.getElementById("globe");
+const randomButton = document.getElementById("random");
+const calmMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const isCalm = () => calmMotion.matches;
+
+// Everything here stands on the globe. Without it the page says why, and stops.
+function startGlobe() {
+  try {
+    return createGlobe(canvas, getFirstView(new Date(), location.search));
+  } catch (error) {
+    showNoGlobe();
+    throw error;
+  }
+}
+
+// What has loaded so far. The globe works before the lists are here. cameras and dots: of the kind that shows.
+const lists = { cameras: null, places: null, dots: null };
+// { cameras, dots } of each kind.
+const kinds = { all: null, pictures: null, films: null };
+let kind = "all";
+
+// The camera or the film with this address, or null.
+const findCamera = (id) => kinds.all.cameras.findByAddress(id);
+
+const globe = startGlobe();
+const earth = createEarth(globe);
+const space = createSpace(globe, earth);
+const plus = createPlus(globe);
+// A second one, for a place that someone searched.
+const mark = createPlus(globe);
+const cameraView = createCameraView(
+  globe,
+  isCalm,
+  createFilmScreen({ onNews: hearFilm, onTouch: () => quietScreen.wake() }),
+);
+const pointing = createPointing(globe, {
+  getLists: () => lists,
+  plus,
+  mark,
+  openCamera: (camera) => goTo(camera, FROM_CLICK),
+  isCalm,
+});
+const savedList = createSavedList({
+  getStorage: () => localStorage,
+  findCamera,
+});
+const star = createStar(savedList, cameraView.getCamera);
+const tour = createTour(document.getElementById("tour"), goToNextOfTour, getStayMs);
+const turn = createTurn(globe, mayTurn);
+// Someone asked for the sun or the moon: the Earth waits, or it would turn them out of the window.
+let isAtSky = false;
+addHands(canvas, globe, pointing, isCalm, turn.isTurning);
+for (const type of ["pointerdown", "wheel", "keydown", "input"]) {
+  addEventListener(type, turn.wait, { passive: true });
+  addEventListener(type, () => (isAtSky = false), { passive: true });
+}
+canvas.addEventListener("pointermove", ({ clientX, clientY }) => {
+  if (globe.pick(clientX, clientY) !== null) {
+    turn.wait();
+  }
+});
+
+// The Earth turns by itself only while its own words show, and nobody types or looks at a dot.
+function mayTurn() {
+  const { classList } = document.body;
+  const hasOwnWords = classList.contains("is-in-camera") || classList.contains("is-at-place");
+  const isTyping = document.activeElement?.id === "search-text";
+  return !isCalm() && !isAtSky && !hasOwnWords && !isTyping && !pointing.isOnDot();
+}
+
+const quietScreen = createQuietScreen({
+  isTour: tour.isOn,
+  isLoading: () => cameraView.isWaiting() || !canvas.classList.contains("is-ready"),
+  onRest() {
+    pointing.leave();
+  },
+});
+
+// ---------- Where we are ----------
+
+let howToGo = AT_ONCE;
+let isTourStep = false;
+// A place that shows as soon as the camera is closed.
+let placeAfter = null;
+
+function followAddress() {
+  if (!isTourStep) {
+    tour.stop();
+  }
+  isTourStep = false;
+  const id = location.hash.slice(1);
+  const camera = findCamera(id);
+  if (camera !== null && isFilm(camera) && !hasYoutubeYes()) {
+    askForYoutube().then((isYes) => (isYes ? followAddress() : (location.hash = "")));
+    document.documentElement.classList.remove("is-opening");
+    return;
+  }
+  if (camera !== null) {
+    // A link, or a saved one, may lead out of the kind that shows.
+    if (lists.cameras.findByAddress(id) === null) {
+      showKind(isFilm(camera) ? "films" : "pictures");
+    }
+    pointing.leave();
+    mark.putOn(null);
+    savedPanel.close();
+    cameraView.open(camera, howToGo);
+  } else {
+    cameraView.close();
+    showNote(id === "" ? "" : "There is no camera at this address.");
+    if (placeAfter !== null) {
+      showPlace(placeAfter);
+    }
+  }
+  star.show();
+  placeAfter = null;
+  howToGo = FROM_CLICK;
+  document.documentElement.classList.remove("is-opening");
+}
+
+function goTo(camera, how) {
+  howToGo = how;
+  location.hash = camera.id;
+}
+
+// ---------- All, pictures or live video ----------
+
+function showKind(nextKind) {
+  kind = nextKind;
+  kindSwitch.show(kind);
+  for (const [name, { dots }] of Object.entries(kinds)) {
+    dots.setVisible(name === kind);
+  }
+  if (lists.cameras === kinds[kind].cameras) {
+    return;
+  }
+  Object.assign(lists, kinds[kind]);
+  next = null;
+  search.camerasHaveChanged();
+}
+
+async function chooseKind(nextKind) {
+  if (lists.cameras === null || nextKind === kind) {
+    return;
+  }
+  if (nextKind === "films" && !(await askForYoutube())) {
+    return;
+  }
+  keepKind(nextKind);
+  tour.stop();
+  showKind(nextKind);
+  if (cameraView.getCamera() === null) {
+    mark.putOn(null);
+    showGlobeWords();
+  } else {
+    location.hash = "";
+  }
+}
+
+const FILM_NOTES = {
+  plays: "",
+  "is-dead": "This film does not play right now.",
+  "is-late": "This film has not started yet. A click on it may help.",
+};
+
+function hearFilm(news) {
+  showNote(FILM_NOTES[news]);
+  if (news === "plays" || !tour.isOn()) {
+    return;
+  }
+  const film = cameraView.getCamera();
+  setTimeout(() => {
+    if (tour.isOn() && cameraView.getCamera() === film) {
+      tour.skip();
+    }
+  }, DEAD_FILM_MS);
+}
+
+const kindSwitch = createKindSwitch(chooseKind);
+
+// ---------- The search ----------
+
+function showPlace({ place, spot, isCountry }) {
+  const distance = isCountry ? COUNTRY_DISTANCE : PLACE_DISTANCE;
+  globe.flyTo({ ...place, distance }, isCalm() ? 0 : FROM_FAR.flightMs);
+  mark.putOn(place);
+  showPlaceWords(place, spot, lists.cameras.findNearest(place));
+  document.getElementById("title").focus();
+}
+
+function goToPlace(entry) {
+  const camera = entry.isCountry ? null : lists.cameras.findInTown(entry.place, SAME_PLACE_KM);
+  if (camera !== null) {
+    goTo(camera, FROM_FAR);
+  } else if (cameraView.getCamera() === null) {
+    showPlace(entry);
+  } else {
+    placeAfter = entry;
+    location.hash = "";
+  }
+}
+
+const search = createSearch({
+  getLists: () => lists,
+  goToCamera: (camera) => goTo(camera, FROM_FAR),
+  goToPlace,
+});
+
+// ---------- The window About, and the way to the sun and the moon ----------
+
+function flyToSky(point) {
+  mark.putOn(null);
+  showGlobeWords();
+  const view = getSkyView(point, globe.size, globe.camera.fov, globe.getHomeDistance());
+  globe.flyTo(view, isCalm() ? 0 : FROM_FAR.flightMs);
+  isAtSky = true;
+}
+
+// getPoint: gives the place on the Earth that has it straight overhead.
+function showInSky(getPoint) {
+  const fly = () => flyToSky(getPoint(new Date()));
+  if (cameraView.getCamera() === null) {
+    fly();
+  } else {
+    // followAddress hears it first, and closes the camera.
+    addEventListener("hashchange", fly, { once: true });
+    location.hash = "";
+  }
+}
+
+const about = createAbout({
+  getCameras: () => kinds.pictures?.cameras.all ?? [],
+  showSun: () => showInSky(getSunPoint),
+  showMoon: () => showInSky(getMoonPoint),
+});
+
+// ---------- The next camera, loaded before it is needed ----------
+
+let next = null;
+
+function getStayMs() {
+  const camera = cameraView.getCamera();
+  return camera !== null && isFilm(camera) ? STAY_MS.film : STAY_MS.picture;
+}
+
+function chooseNext() {
+  next = lists.cameras.getNextGood(new Date());
+  getSmallPicture(next).catch(() => {});
+}
+
+// Gives false as long as there are no cameras.
+function hasNext() {
+  if (lists.cameras === null) {
+    return false;
+  }
+  const here = cameraView.getCamera();
+  if (next === null || !lists.cameras.isStillNext(next, here, new Date())) {
+    chooseNext();
+  }
+  return true;
+}
+
+function loadNextFully() {
+  if (next !== null) {
+    getFullPicture(next).catch(() => {});
+  }
+}
+
+function goToRandom() {
+  if (hasNext()) {
+    const camera = next;
+    goTo(camera, FROM_FAR);
+    chooseNext();
+  }
+}
+
+// The whole tour is one step in the history, so Back leaves it with one press.
+function showInTour(camera) {
+  isTourStep = true;
+  howToGo = FROM_FAR;
+  if (cameraView.getCamera() === null) {
+    location.hash = camera.id;
+  } else {
+    history.replaceState(null, "", `#${camera.id}`);
+    followAddress();
+  }
+}
+
+function goToNextOfTour() {
+  if (hasNext()) {
+    showInTour(next);
+    chooseNext();
+    loadNextFully();
+  }
+}
+
+randomButton.addEventListener("click", goToRandom);
+randomButton.addEventListener("pointerenter", loadNextFully);
+randomButton.addEventListener("focus", loadNextFully);
+onKey("r", () => randomButton.click());
+onKey("t", () => document.getElementById("tour").click());
+
+// ---------- The saved cameras ----------
+
+function showSavedDots() {
+  for (const { dots } of Object.values(kinds)) {
+    dots.showSaved(savedList.has);
+  }
+}
+
+function goToNextSaved() {
+  const camera = savedList.getNext(cameraView.getCamera());
+  // The visitor may have taken the others out by now.
+  if (camera !== null) {
+    showInTour(camera);
+    getFullPicture(savedList.getNext(camera) ?? camera).catch(() => {});
+  }
+}
+
+// The country of its time zone: near a border the nearest town may lie on the other side. A far island has a zone without a town.
+function describeCountry(camera) {
+  if (camera.zone.startsWith("Antarctica/")) {
+    return "Antarctica";
+  }
+  const { places } = lists;
+  if (places === null) {
+    return "";
+  }
+  const place = places.all.find(({ zone }) => zone === camera.zone);
+  return getCountryName((place ?? places.findNearest(camera).place).country);
+}
+
+const savedPanel = createSavedPanel({
+  savedList,
+  hasCameras: () => lists.cameras !== null,
+  describeCountry,
+  goToCamera: (camera) => goTo(camera, FROM_FAR),
+  play: () => tour.play(goToNextSaved),
+});
+addEventListener("storage", savedList.readAgain);
+
+addEventListener("pointerdown", cameraView.skip);
+addEventListener("keydown", (event) => {
+  cameraView.skip();
+  if (event.key !== "Escape") {
+    return;
+  }
+  if (cameraView.getCamera() === null) {
+    mark.putOn(null);
+    showGlobeWords();
+  } else {
+    location.hash = "";
+  }
+});
+
+// ---------- Small places, for who comes close ----------
+
+let isSmallAsked = false;
+
+globe.onFrame(() => {
+  const isNear = cameraView.getCamera() === null && globe.view.distance < NEAR_DISTANCE;
+  if (isNear && !isSmallAsked && lists.places !== null) {
+    isSmallAsked = true;
+    lists.places.addSmall().then(globe.requestDraw);
+  }
+});
+
+// ---------- The time ----------
+
+function setTime() {
+  const now = new Date();
+  earth.setTime(now);
+  space.setTime(now);
+}
+
+setTime();
+startSunLine();
+setInterval(setTime, MINUTE_MS);
+setInterval(() => {
+  updateWords();
+  updateLabel();
+  savedPanel.updateTimes();
+  cameraView.renew();
+}, SECOND_MS);
+
+// ---------- What loads, in the order that a visitor needs it ----------
+
+async function startCameras() {
+  const color = getComputedStyle(canvas).getPropertyValue("--camera-dot");
+  const addDots = (cameras) => ({
+    cameras,
+    dots: createCameraDots(globe, cameras, color, earth.uniforms.uSun.value),
+  });
+  const pictures = await loadCameras();
+  const maySee = (camera) => !isFilm(camera) || hasYoutubeYes();
+  kinds.all = addDots(createCameras([...FILMS, ...pictures.all], maySee));
+  kinds.pictures = addDots(pictures);
+  kinds.films = addDots(createCameras(FILMS));
+  kindSwitch.showCounts(
+    Object.fromEntries(
+      Object.entries(kinds).map(([name, { cameras }]) => [name, cameras.all.length]),
+    ),
+  );
+  showKind(readKind());
+  search.listsHaveCome();
+  savedPanel.listsHaveCome();
+  showSavedDots();
+  savedList.onChange(showSavedDots);
+  followAddress();
+  addEventListener("hashchange", followAddress);
+}
+
+async function startPlaces() {
+  lists.places = await loadPlaces();
+  search.listsHaveCome();
+  savedPanel.listsHaveCome();
+  await document.fonts.ready;
+  const getFixedBoxes = followFixedBoxes(
+    document.querySelectorAll("#words, #controls, #corner, #yours"),
+  );
+  createNames(document.getElementById("names"), globe, lists.places, () =>
+    [...getFixedBoxes(), getLabelBox()].filter((box) => box !== null),
+  );
+}
+
+// A part that does not come never stops the others.
+const goOn = (part) => part.catch((error) => console.error(error));
+
+const hasCamera = location.hash.length > 1;
+if (hasCamera) {
+  await goOn(startCameras());
+}
+await goOn(earth.showFirst());
+canvas.classList.add("is-ready");
+performance.mark("globe-first");
+await Promise.all([hasCamera || goOn(startCameras()), goOn(startPlaces()), goOn(earth.showFine())]);
+performance.mark("globe-fine");
+hasNext();
+// Without the clouds of NASA the clean Earth stays.
+const cloudDay = await earth.showClouds().catch(() => null);
+showGlobeCredit(cloudDay);
+about.setCloudDay(cloudDay);

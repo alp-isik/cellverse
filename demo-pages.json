@@ -1,55 +1,47 @@
 [
   {
     "name": "Globe",
-    "path": "?globe&city=Oslo",
-    "note": "The globe, with day and night on Earth right now. Click a city to fly down."
+    "path": "",
+    "note": "The Earth as it is now. After a few quiet seconds it turns by itself. Drag it, throw it, zoom, rest on a blue dot, click. The / key searches. The star at the top right lists the saved cameras. About, at the bottom right, shows the sun and the moon."
   },
   {
-    "name": "Oslo",
-    "path": "?city=Oslo",
-    "note": "Oslo at this moment, with its real sun, moon and weather. The small arrows at the bottom right go to the other scenes."
+    "name": "The night side",
+    "path": "?view=night",
+    "note": "The lights of the cities under the clouds."
   },
   {
-    "name": "Waterfall",
-    "path": "?city=Oslo&hour=12&weather=rain",
-    "note": "The falls of the Akerselva. Rain by day opens this scene of Oslo."
+    "name": "The cameras of Finland",
+    "path": "?view=62,26,1.9",
+    "note": "Many of the 678 road cameras of Finland. More dots and names show from near."
   },
   {
-    "name": "London",
-    "path": "?city=London",
-    "note": "London at this moment. The small arrows go to its other scene."
+    "name": "Kilauea",
+    "path": "#kilauea",
+    "note": "A volcano in Hawaii. In the dark its lava glows. The star at the top right or the S key saves it."
   },
   {
-    "name": "Tokyo",
-    "path": "?city=Tokyo&hour=20&weather=clear",
-    "note": "Tokyo Tower in its light, behind the temple Zojo-ji. On 3 April the cherries bloom."
+    "name": "Paranal",
+    "path": "#paranal",
+    "note": "The Very Large Telescope in the desert of Chile."
   },
   {
-    "name": "Istanbul",
-    "path": "?city=Istanbul&hour=21&weather=rain",
-    "note": "The Golden Horn. The light of the tower at the left tells the weather: green is rain, blue is clear, yellow is fog, red is snow."
+    "name": "The Three Peaks",
+    "path": "#three-peaks",
+    "note": "A valley of the Dolomites, by foto-webcam.eu. The picture shows whole, and a click on it opens the page of the camera."
   },
   {
-    "name": "Paris",
-    "path": "?city=Paris&hour=21&weather=rain",
-    "note": "The closed end of the Avenue de Camoëns. The Eiffel Tower is golden from dusk until 23:45, and sparkles in the first 5 minutes of each hour."
+    "name": "Ruka",
+    "path": "#kuusamo-ruka",
+    "note": "A ski hill in the north. The picture is a few minutes old, dark in the night there."
   },
   {
-    "name": "New York",
-    "path": "?city=New%20York&hour=17&weather=clear",
-    "note": "The Pond in Central Park. In winter the sun goes low through the whole picture, behind the towers."
+    "name": "Rovaniemi",
+    "path": "#rovaniemi-napapiiri",
+    "note": "A road in a snowy forest on the Arctic Circle, with light by day and by night."
   },
   {
-    "name": "Sydney",
-    "path": "?city=Sydney&hour=20.5&weather=clear",
-    "note": "The Harbour Bridge from Blues Point, with golden towers at night. In December the sun comes up behind the arch."
-  },
-  { "name": "Fjord", "path": "?city=Oslo&view=fjord&hour=11" },
-  { "name": "Beach", "path": "?city=Oslo&view=beach&hour=13" },
-  { "name": "Savanna", "path": "?city=Nairobi&view=savanna&hour=11" },
-  {
-    "name": "Real sky",
-    "path": "?city=Berlin",
-    "note": "A city with no painting yet: its real sky, its time and its weather, and a line that says so."
+    "name": "Live video",
+    "path": "#live-tromso",
+    "note": "The harbor of Tromsø as a live film from YouTube, after one question. On the globe the filter at the top right shows all, only the cameras, or only the live videos."
   }
 ]

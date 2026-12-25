@@ -1,0 +1,143 @@
+// The latest pictures of the cameras, straight from their sources. The small copy (about 10 KB) comes long before the full picture
+// (about 150 KB). A picture is { address, takenAtMs, loadedAtMs }: address shows it without a second load, and takenAtMs is null
+// when nobody can say when it was taken.
+import { getMinutesNow } from "../cameras/rhythm.js";
+
+const ANSWER_MS = 20000;
+const MINUTE_MS = 60 * 1000;
+// A new picture is on the server this long after it was taken, at the latest.
+const ARRIVE_MS = 5 * MINUTE_MS;
+// A picture that was loaded before it was needed may wait so long.
+const KEEP_MS = 3 * MINUTE_MS;
+
+// { atMs, picture } by web address.
+const kept = new Map();
+
+async function load(address) {
+  const response = await fetch(address, {
+    signal: AbortSignal.timeout(ANSWER_MS),
+    priority: "high",
+  });
+  if (!response.ok) {
+    throw new Error(`${address} answered ${response.status}`);
+  }
+  const takenAtMs = Date.parse(response.headers.get("last-modified"));
+  return {
+    address: URL.createObjectURL(await response.blob()),
+    takenAtMs: Number.isNaN(takenAtMs) ? null : takenAtMs,
+    loadedAtMs: Date.now(),
+  };
+}
+
+// For a source with a new address for each picture: its page names the newest picture first.
+async function loadFromPage(page) {
+  const response = await fetch(page, { signal: AbortSignal.timeout(ANSWER_MS) });
+  const [newest] = (await response.text()).match(/[\w./-]+\.jpg/) ?? [];
+  if (!response.ok || newest === undefined) {
+    throw new Error(`${page} names no picture`);
+  }
+  return load(new URL(newest, page).href);
+}
+
+// The browser keeps a picture by its address. Without a new one the page would get the old picture again. When it is known how often a
+// new picture comes, the address changes as often, so the source does not send the same picture twice.
+function getNumberNow(camera) {
+  const minutes = getMinutesNow(camera, new Date());
+  if (minutes === null) {
+    return Date.now();
+  }
+  return Math.floor((Date.now() - ARRIVE_MS) / (minutes * MINUTE_MS));
+}
+
+// For a source that lets other pages show its pictures, but not read them: so nothing is known but the picture.
+async function loadAsImage(address, camera) {
+  const newest = new URL(address);
+  newest.searchParams.set("at", getNumberNow(camera));
+  const image = new Image();
+  image.src = newest.href;
+  await new Promise((resolve, reject) => {
+    image.onload = resolve;
+    image.onerror = () => reject(new Error(`${address} gave no picture`));
+    setTimeout(() => reject(new Error(`${address} did not answer`)), ANSWER_MS);
+  });
+  // The image goes along, so the browser keeps it for who shows the address.
+  return { address: newest.href, takenAtMs: null, loadedAtMs: Date.now(), image };
+}
+
+function forget(address) {
+  const entry = kept.get(address);
+  kept.delete(address);
+  // Who got it a moment ago still has the time to show it.
+  entry?.picture.then(
+    ({ address: shown }) => setTimeout(() => URL.revokeObjectURL(shown), ANSWER_MS),
+    () => {},
+  );
+}
+
+function forgetOld() {
+  for (const [address, { atMs }] of kept) {
+    if (Date.now() - atMs > KEEP_MS) {
+      forget(address);
+    }
+  }
+}
+
+// Loads one time, however many ask. After an error the next one may try again.
+function loadOnce(address, loadIt) {
+  forgetOld();
+  if (!kept.has(address)) {
+    const picture = loadIt(address);
+    kept.set(address, { atMs: Date.now(), picture });
+    picture.catch(() => kept.delete(address));
+  }
+  return kept.get(address).picture;
+}
+
+// How the full picture of a camera comes.
+function chooseLoader(camera) {
+  if (camera.isNamedInPage) {
+    return loadFromPage;
+  }
+  return camera.isImageOnly ? (address) => loadAsImage(address, camera) : load;
+}
+
+export async function getSmallPicture({ smallPicture, isImageOnly }) {
+  if (smallPicture === null) {
+    throw new Error("This camera has no small picture");
+  }
+  return loadOnce(smallPicture, isImageOnly ? loadAsImage : load);
+}
+
+// When a camera is down, its source may answer a grey card in place of an error. A card has no time, and a real picture has one.
+function refuseCard({ takenAtMs }, { isImageOnly }, address) {
+  if (takenAtMs === null && !isImageOnly) {
+    throw new Error(`${address} does not say when it was taken`);
+  }
+}
+
+// For a small tile: the small picture, and the full one of a source without a small one.
+export async function getTilePicture(camera) {
+  const { smallPicture } = camera;
+  if (smallPicture === null) {
+    return getFullPicture(camera);
+  }
+  const picture = await getSmallPicture(camera);
+  refuseCard(picture, camera, smallPicture);
+  return picture;
+}
+
+export async function getFullPicture(camera) {
+  const { fullPicture } = camera;
+  if (fullPicture === null) {
+    throw new Error("This camera has no picture, but a film");
+  }
+  const picture = await loadOnce(fullPicture, chooseLoader(camera));
+  refuseCard(picture, camera, fullPicture);
+  return picture;
+}
+
+// The full picture as it is now, also when an older one is here.
+export function getNewPicture(camera) {
+  forget(camera.fullPicture);
+  return getFullPicture(camera);
+}

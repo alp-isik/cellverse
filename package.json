@@ -1,35 +1,30 @@
 {
-  "name": "postcard-earth",
+  "name": "meanwhile",
   "private": true,
+  "type": "module",
   "engines": {
     "node": "^22.12.0 || >=24"
   },
-  "description": "A quiet window to a real place, as it is right now: painted landscapes with the real sun, moon, weather and season, in plain JavaScript.",
+  "description": "The real Earth as it is right now, with live open cameras behind a calm clock and the weather.",
   "scripts": {
     "dev": "vite",
-    "start": "vite --open /",
+    "dev:saved": "vite --mode saved",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:ui": "node --test --test-concurrency=6 \"tests/ui/*-ui.js\"",
-    "screenshots": "node tools/screenshots/take-screenshots.js",
-    "compare": "node tools/screenshots/compare-screenshots.js",
-    "speed": "node tools/speed/time-frames.js",
-    "readme:pictures": "node tools/screenshots/take-readme-pictures.js",
-    "gif:globe": "node tools/gif/take-gif-frames.js globe && python tools/gif/make-gif.py globe",
-    "gif:tour": "node tools/gif/take-gif-frames.js tour && python tools/gif/make-gif.py tour",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "eslint": "^10.16.0",
-    "globals": "^17.15.0",
-    "jsdom": "^31.0.1",
-    "playwright-core": "^1.65.2",
-    "prettier": "^3.10.2",
-    "vite": "^8.4.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
 }

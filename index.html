@@ -1,493 +1,238 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Stops the Dark Reader extension from painting dark boxes over the scene. -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#030410" />
     <meta name="darkreader-lock" />
-    <title>Postcard Earth</title>
-    <meta
-      name="description"
-      content="A quiet window to a real place, as it is right now: painted views of real cities, with their true time, light, weather and season."
-    />
-    <link rel="canonical" href="https://alp-isik.github.io/postcard-earth/" />
-    <!-- What a chat or a social network shows for a link. The picture: tools/screenshots/take-link-pictures.js. -->
-    <meta property="og:title" content="Postcard Earth" />
+    <meta name="description" content="The real Earth as it is right now, with live open cameras." />
+    <title>Meanwhile</title>
+    <link rel="canonical" href="https://meanwhile.isik.no/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Meanwhile" />
     <meta
       property="og:description"
-      content="A quiet window to a real place, as it is right now: painted views of real cities, with their true time, light, weather and season."
+      content="The real Earth as it is right now, with live open cameras."
     />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://alp-isik.github.io/postcard-earth/" />
-    <meta
-      property="og:image"
-      content="https://alp-isik.github.io/postcard-earth/link/preview.jpg"
-    />
-    <!-- So a browser can install the page as an app, full screen, with its icon (see public/). -->
-    <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
-    <!-- The letters of the title, so the time is there from the start. -->
+    <meta property="og:url" content="https://meanwhile.isik.no/" />
+    <meta property="og:image" content="https://meanwhile.isik.no/share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/icon.png" />
     <link
       rel="preload"
-      href="fonts/jost/jost-latin.woff2"
       as="font"
       type="font/woff2"
+      href="/fonts/jost/jost-latin.woff2"
       crossorigin
     />
-    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-    <meta name="theme-color" content="#000000" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Postcard Earth" />
-    <!-- small-screens.css comes last: it changes the rules before it. -->
-    <link rel="stylesheet" href="src/styles/page.css" />
-    <link rel="stylesheet" href="src/styles/globe.css" />
-    <link rel="stylesheet" href="src/styles/title.css" />
-    <link rel="stylesheet" href="src/styles/city-search.css" />
-    <link rel="stylesheet" href="src/styles/icon-sheet.css" />
-    <link rel="stylesheet" href="src/styles/glass.css" />
-    <link rel="stylesheet" href="src/styles/corner.css" />
-    <link rel="stylesheet" href="src/styles/menu.css" />
-    <link rel="stylesheet" href="src/styles/menu-rows.css" />
-    <link rel="stylesheet" href="src/styles/small-screens.css" />
-    <!-- The app is ES modules. src/index.js loads every file. Run it with npm start. -->
-    <script type="module" src="src/index.js"></script>
+    <link rel="preload" as="fetch" href="/globe/first/earth.webp" crossorigin />
+    <link rel="preload" as="fetch" href="/globe/first/lights.webp" crossorigin />
+    <link rel="preload" as="fetch" href="/globe/first/seasons.webp" crossorigin />
+    <link rel="stylesheet" href="/src/page.css" />
+    <link rel="stylesheet" href="/src/films/films.css" />
+    <link rel="stylesheet" href="/src/saved/saved.css" />
+    <script>
+      // An address of a camera: the words of the globe do not show for a moment before it.
+      document.documentElement.classList.toggle("is-opening", location.hash.length > 1);
+    </script>
   </head>
   <body>
-    <!-- The scene. The painting lies under it, on a canvas of its own (see painted/painted-pictures.js).
-         scene-label.js keeps its text for screen readers up to date. -->
-    <canvas id="background" role="img" aria-label="A painted scene"></canvas>
-    <!-- Over the plain sky, in a browser that can draw no picture (see no-picture-note.js). -->
-    <p id="no-picture-note" class="glass" role="status" hidden>
-      This browser cannot draw the pictures, because it has no WebGL 2. The time, the place and the
-      weather are right. Try another browser, or turn on "graphics acceleration" in its settings.
-    </p>
-    <!-- Shows once, over the globe of the first visit (see first-hint.js). -->
-    <p id="first-hint" class="glass" role="status" hidden></p>
-    <!-- Shows on a screen held upright, where only the middle of the wide scene fits (see rotate-hint.js). -->
-    <div id="rotate-hint" class="glass">
-      <span>Rotate for the full view</span>
-      <button id="rotate-hint-close" type="button" aria-label="Close the hint">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="m6.5 6.5 11 11M17.5 6.5l-11 11" />
-        </svg>
-      </button>
-    </div>
+    <main>
+      <canvas
+        id="globe"
+        tabindex="0"
+        role="application"
+        aria-label="The Earth as it is now. The arrow keys turn it, plus and minus zoom, and Enter opens the camera nearest to the middle."
+      ></canvas>
+      <div id="names" class="for-globe" aria-hidden="true"></div>
+      <p id="place-label" class="for-globe" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </p>
+      <div id="camera"></div>
+      <a id="picture-link" target="_blank" rel="noopener" hidden></a>
+      <div id="film" hidden><div id="film-room"></div></div>
 
-    <!-- The title in the lower left corner: the time, and under it the place and the weather (see title.js). For some
-         seconds a new scene has its name in the line of the place (see scene-name.js). A screen reader hears the scene from
-         #scene-message, and the other parts from their hidden texts. -->
-    <main id="title">
-      <div id="title-text">
-        <!-- The mouse or the keyboard on the time shows the seconds. -->
-        <button
-          id="clock"
-          class="title-line"
-          type="button"
-          title="The seconds show while you point here"
-        >
-          <span id="clock-text" class="visually-hidden">00:00:00</span>
-          <span id="time" aria-hidden="true"
-            ><span class="digits"></span><span class="colon">:</span><span class="digits"></span
-          ></span>
-          <span id="time-small" aria-hidden="true"
-            ><span id="time-seconds"></span><span id="time-period"></span
-          ></span>
-        </button>
-        <div id="under-clock">
-          <!-- A click on the place opens the city search (see city-search.js). -->
+      <div id="top" class="for-camera">
+        <a id="back" class="button" href="#">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" /></svg>
+          <span>Back to the globe</span>
+        </a>
+      </div>
+
+      <div id="yours">
+        <p id="live-count" class="for-globe" aria-hidden="true"></p>
+        <div id="kinds" class="for-globe" role="group" aria-label="What the dots show">
+          <button id="show-all" type="button" aria-pressed="true" aria-keyshortcuts="V">
+            All <b></b>
+          </button>
+          <button id="show-pictures" type="button" aria-pressed="false" aria-keyshortcuts="V">
+            Cameras <b></b>
+          </button>
+          <button id="show-films" type="button" aria-pressed="false" aria-keyshortcuts="V">
+            Live<span class="for-wide"> videos</span> <b></b>
+          </button>
+        </div>
+        <div id="saved" class="for-globe">
           <button
-            id="place"
-            class="title-line"
+            id="saved-button"
+            class="button star"
             type="button"
-            title="Search a city"
+            aria-label="Saved cameras"
             aria-expanded="false"
-            aria-controls="city-search"
+            aria-controls="saved-panel"
           >
-            <span id="place-line" aria-hidden="true"></span>
-            <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="10.5" cy="10.5" r="6.5" />
-              <path d="m15.4 15.4 5.1 5.1" />
-            </svg>
-            <span id="place-text" class="visually-hidden"></span>
-            <span class="visually-hidden">Search a city</span>
-          </button>
-          <span id="weather-line" class="title-line" aria-hidden="true"
-            ><svg class="weather-icon" viewBox="0 0 24 24"><path /></svg
-            ><span id="weather-words"></span
-          ></span>
-          <span id="weather-text" class="visually-hidden"></span>
-          <!-- At most one extra line (see title-extra.js). -->
-          <div id="title-extra"></div>
-        </div>
-      </div>
-      <form id="city-search" class="glass" hidden>
-        <!-- A combobox (the WAI-ARIA pattern): a screen reader hears the list, and the city the arrow
-             keys mark (aria-activedescendant, set in city-search.js). -->
-        <input
-          id="city-input"
-          type="text"
-          placeholder="Type a city, like Tokyo"
-          autocomplete="off"
-          aria-label="City"
-          role="combobox"
-          aria-autocomplete="list"
-          aria-expanded="false"
-          aria-controls="city-choices"
-        />
-        <!-- The cities that match what is typed. A click shows one. -->
-        <ul id="city-choices" role="listbox" aria-label="Cities"></ul>
-        <span id="city-message" class="menu-hint" role="status"></span>
-        <!-- Goes to the visitor's own place. At home it says "You are here" (see home-button.js). -->
-        <button id="place-home" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="6.5" />
-            <circle class="dot" cx="12" cy="12" r="2.4" />
-            <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
-          </svg>
-          <span id="place-home-text">Go to my location</span>
-        </button>
-      </form>
-    </main>
-    <!-- The painted cities of the Globe view: a dot and a name on each one that faces the viewer. A click
-         zooms into the city and opens its scene (see ui/globe-city-buttons.js). -->
-    <div id="globe-cities" role="group" aria-label="Cities on the globe"></div>
-
-    <span id="scene-message" class="visually-hidden" role="status"></span>
-
-    <!-- The controls in the lower right corner, always in this order. The word of a button (its aria-label) shows on hover and
-         focus (see corner.css). They rest with the menu (see ui/menu/menu-rest.js). -->
-    <div id="corner">
-      <!-- The arrows through the scenes of the place (see ui/scene-switch.js). -->
-      <div id="scene-switch" class="glass" role="group" aria-label="Scenes" hidden>
-        <button id="scene-previous" type="button" aria-label="Previous scene">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6" /></svg>
-        </button>
-        <span id="scene-count"></span>
-        <button id="scene-next" type="button" aria-label="Next scene">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" /></svg>
-        </button>
-      </div>
-      <!-- To the visitor's own place (see ui/home-button.js). -->
-      <button
-        id="home-button"
-        class="glass round-button"
-        type="button"
-        aria-label="Go to my location"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="6.5" />
-          <circle class="dot" cx="12" cy="12" r="2.4" />
-          <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
-        </svg>
-      </button>
-      <!-- Up to the globe, and back down to the place (see ui/globe-button.js). -->
-      <button
-        id="globe-button"
-        class="glass round-button"
-        type="button"
-        aria-label="Up to the globe"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <g class="to-globe">
-            <circle cx="12" cy="12" r="8.5" />
-            <path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17" />
-          </g>
-          <g class="to-place">
-            <path d="M3 18.5 9.5 8l4 6.3L16 11l5 7.5Z" />
-            <circle cx="17.5" cy="6.5" r="1.8" />
-          </g>
-        </svg>
-      </button>
-      <!-- The sound of the place, off at every start (see ui/sound-button.js). -->
-      <button
-        id="sound-button"
-        class="glass round-button"
-        type="button"
-        aria-label="Sound"
-        aria-pressed="false"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3.5 9.5v5H7l4.5 4v-13L7 9.5Z" />
-          <path class="is-on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.6 7.6 0 0 1 0 10.8" />
-          <path class="is-off" d="m15.5 9.5 5 5M20.5 9.5l-5 5" />
-        </svg>
-      </button>
-      <!-- The one menu (see ui/menu/menu.js). It is closed until somebody opens it, with this button or with H, and goes away by
-           itself. -->
-      <button
-        id="menu-button"
-        class="glass round-button"
-        type="button"
-        aria-controls="menu"
-        aria-expanded="false"
-        aria-label="Menu"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 8h9M19 8h1M4 16h1M11 16h9" />
-          <circle cx="16" cy="8" r="2.5" />
-          <circle cx="8" cy="16" r="2.5" />
-        </svg>
-      </button>
-    </div>
-    <!-- Why something did not come, or what the page still looks for (see ui/top-message.js). -->
-    <p id="home-message" class="glass" role="status"></p>
-    <section id="menu" class="glass" aria-label="Menu" hidden>
-      <!-- One page for the scene, the time, the season and the weather, and behind "More" what few people use. Both lie on top of
-           each other, so the menu keeps its height (see menu.css). -->
-      <div class="menu-page" id="menu-main">
-        <!-- The date that shows, and the way back when anything is changed (see back-to-now.js). -->
-        <div class="menu-top">
-          <p id="menu-date"></p>
-          <button id="menu-now" class="main-button" type="button" hidden>Back to now</button>
-        </div>
-        <!-- Small pictures of the scenes of the place, the other cities and the other landscapes (see scene-row.js). -->
-        <div id="scene-row">
-          <div class="scene-groups">
-            <button type="button" data-group="own"></button>
-            <button type="button" data-group="cities">Cities</button>
-            <button type="button" data-group="lands">Landscapes</button>
-          </div>
-          <div id="scene-strip" role="toolbar" aria-label="Scene"></div>
-        </div>
-        <!-- The hour as a line of the day (see day-line.js). The minute of the day, so an arrow key on it moves 1 minute. It is a
-             loop: a drag or a key past an end goes on into the next day or the day before (see hour-slider.js). -->
-        <div id="time-row">
-          <div id="day-line">
-            <input id="menu-hour" type="range" min="0" max="1439" aria-label="Hour of the day" />
-          </div>
-          <p id="menu-sun-times" class="visually-hidden"></p>
-          <div class="menu-choices" role="group" aria-label="Time of day">
-            <button type="button" data-jump="now">Now</button>
-            <button type="button" data-jump="dawn">Dawn</button>
-            <button type="button" data-jump="day">Day</button>
-            <button type="button" data-jump="dusk">Dusk</button>
-            <button type="button" data-jump="night">Night</button>
-          </div>
-        </div>
-        <div id="season-row" class="menu-choices scene-only" role="group" aria-label="Season">
-          <button type="button" data-season="spring">Spring</button>
-          <button type="button" data-season="summer">Summer</button>
-          <button type="button" data-season="autumn">Autumn</button>
-          <button type="button" data-season="winter">Winter</button>
-        </div>
-        <!-- Now is the real weather at the place, also under another season or hour (see weather-row.js). -->
-        <div id="weather-row" class="scene-only" role="group" aria-label="Weather">
-          <button type="button" data-weather="">
-            <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M8.8 15.6a5 5 0 0 1 0-7.2M15.2 8.4a5 5 0 0 1 0 7.2M5.8 18.6a9.2 9.2 0 0 1 0-13.2M18.2 5.4a9.2 9.2 0 0 1 0 13.2M12 11.9v.2"
-              /></svg
-            >Now
-          </button>
-          <button type="button" data-weather="clear">
-            <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true"><path /></svg>Clear
-          </button>
-          <button type="button" data-weather="cloudy">
-            <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true"><path /></svg>Partly
-            cloudy
-          </button>
-          <button type="button" data-weather="overcast">
-            <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true"><path /></svg>Cloudy
-          </button>
-          <button type="button" data-weather="fog">
-            <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true"><path /></svg>Fog
-          </button>
-          <button type="button" data-weather="rain">
-            <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true"><path /></svg>Rain
-          </button>
-          <button type="button" data-weather="snow">
-            <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true"><path /></svg>Snow
-          </button>
-          <button type="button" data-weather="storm">
-            <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true"><path /></svg>Storm
-          </button>
-          <button type="button" data-weather="hail">
-            <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true"><path /></svg>Hail
-          </button>
-        </div>
-        <p class="menu-hint globe-only">
-          Drag the Earth to turn it<span class="key-tip"
-            >, or hold Shift and press an arrow key</span
-          >. Scroll or spread 2 fingers to come nearer<span class="key-tip">, or press + and -</span
-          >. Click a place to fly there.
-        </p>
-        <div class="menu-end">
-          <button id="menu-more" type="button" aria-expanded="false" aria-controls="menu-extra">
-            More
-          </button>
-          <!-- A link to the place that shows (see share-button.js). -->
-          <button id="menu-share" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 14.5v-11M8 7l4-3.7L16 7M6 11.5v8.7h12v-8.7" />
+              <path
+                d="M12.0 3.6L14.4 9.3L20.6 9.8L15.9 13.9L17.3 19.9L12.0 16.7L6.7 19.9L8.1 13.9L3.4 9.8L9.6 9.3z"
+              />
             </svg>
-            <span aria-live="polite"></span>
+            <span id="saved-count"></span>
+            <span class="tip" aria-hidden="true">Saved cameras</span>
           </button>
+          <dialog id="saved-panel" aria-labelledby="saved-title">
+            <div id="saved-head">
+              <h2 id="saved-title">Saved cameras</h2>
+              <button id="saved-play" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+                Play these
+              </button>
+            </div>
+            <ul id="saved-list"></ul>
+            <p id="saved-empty"></p>
+            <p id="saved-message" role="status"></p>
+          </dialog>
         </div>
+        <button
+          id="star"
+          class="button star for-camera"
+          type="button"
+          aria-label="Save this camera"
+          aria-pressed="false"
+          aria-keyshortcuts="S"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12.0 3.6L14.4 9.3L20.6 9.8L15.9 13.9L17.3 19.9L12.0 16.7L6.7 19.9L8.1 13.9L3.4 9.8L9.6 9.3z"
+            />
+          </svg>
+          <span id="star-word">Save</span>
+          <span class="tip" aria-hidden="true">Key <kbd>S</kbd></span>
+        </button>
+        <p id="star-message" role="status"></p>
       </div>
-      <div class="menu-page" id="menu-extra" role="group" aria-label="More" hidden>
-        <div class="settings-list" id="settings-list">
-          <!-- How fast the clock and the day and night run. The tour is separate, so it can run while the day stands still. -->
-          <div class="menu-row">
-            <span class="menu-label" aria-hidden="true">Speed</span>
-            <div class="menu-options" role="group" aria-label="Speed of the day">
-              <button type="button" data-speed="0">Pause</button>
-              <button type="button" data-speed="1">Real</button>
-              <button type="button" data-speed="60" title="1 minute per second">1 min/s</button>
-              <button type="button" data-speed="600" title="10 minutes per second">10 min/s</button>
-              <button type="button" data-speed="3600" title="1 hour per second">1 h/s</button>
-            </div>
-          </div>
-          <!-- The tour goes through the scenes of the place (see tour-row.js). -->
-          <div class="menu-row">
-            <span class="menu-label" aria-hidden="true">Tour</span>
-            <div class="menu-options" role="group" aria-label="Tour">
-              <button type="button" data-tour="">Off</button>
-              <button type="button" data-tour="slow" title="A new scene every 20 seconds">
-                Slow
-              </button>
-              <button type="button" data-tour="fast" title="A new scene every 5 seconds">
-                Fast
-              </button>
-            </div>
-          </div>
-          <!-- How fine the paintings are (see quality-row.js). -->
-          <div class="menu-row">
-            <span class="menu-label" aria-hidden="true">Quality</span>
-            <div class="menu-options" role="group" aria-label="Quality of the painted scenes">
-              <button type="button" data-quality="fine" title="1280 x 720 pixels">Fine</button>
-              <button type="button" data-quality="pixel" title="640 x 360 pixels">Pixel</button>
-            </div>
-          </div>
-          <!-- The time format of the clock and the menu (see ui/visitor-format.js and time-format-row.js). -->
-          <div class="menu-row">
-            <span class="menu-label" aria-hidden="true">Clock</span>
-            <div class="menu-options" role="group" aria-label="Time format">
-              <button
-                type="button"
-                data-time-format="auto"
-                title="The style of the country of your time zone"
-              >
-                Auto
-              </button>
-              <button type="button" data-time-format="24h">24 h</button>
-              <button type="button" data-time-format="12h">12 h</button>
-            </div>
-          </div>
-          <!-- Keys turns the single-key shortcuts off and on (WCAG 2.1.4, see menu.js). -->
-          <div class="menu-row">
-            <span class="menu-label" aria-hidden="true">Keys</span>
-            <div class="menu-options">
-              <button
-                id="menu-keys"
-                type="button"
-                aria-label="Single-key shortcuts"
-                aria-pressed="true"
-              >
-                On
-              </button>
-            </div>
-          </div>
-          <p class="menu-hint key-tip">
-            H menu, G globe, N and P next and previous scene, A sound, 0 back to now, 1 to 4 the
-            seasons, Left and Right 1 hour, Up and Down the weather, Space pause, T tour.
-          </p>
-        </div>
-        <!-- Who made the page, and the sources of the data. The data licenses ask for a credit on the page
-             (see tools/land/README.md). -->
-        <ul class="menu-credits" id="about-credits" hidden>
-          <li class="maker">
-            Made by Alp Işık:
-            <span class="credit"
-              ><a href="https://github.com/alp-isik" target="_blank" rel="noopener">GitHub</a></span
-            >
-          </li>
-          <li>
-            Weather, climate and city search:
-            <span class="credit"
-              ><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC
-              BY 4.0),</span
-            >
-            <span class="credit"
-              ><a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC
-              BY 4.0)</span
-            >
-          </li>
-          <li>
-            Climate:
-            <span class="credit"
-              >Contains modified
-              <a href="https://doi.org/10.24381/cds.f17050d7" target="_blank" rel="noopener"
-                >Copernicus Climate Change Service information</a
-              >
-              (ERA5, CC BY 4.0)</span
-            >
-          </li>
-          <li>
-            Place names:
-            <span class="credit"
-              ><a href="https://www.bigdatacloud.com/" target="_blank" rel="noopener"
-                >BigDataCloud</a
-              ></span
-            >
-          </li>
-          <li>
-            Land and city lights:
-            <span class="credit"
-              ><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener"
-                >Natural Earth</a
-              >,</span
-            >
-            <span class="credit"
-              ><a
-                href="https://www.hydrosheds.org/products/hydrolakes"
-                target="_blank"
-                rel="noopener"
-                >HydroLAKES</a
-              >
-              (CC BY 4.0),</span
-            >
-            <span class="credit"
-              ><a
-                href="https://www.ncei.noaa.gov/products/etopo-global-relief-model"
-                target="_blank"
-                rel="noopener"
-                >NOAA ETOPO 2022</a
-              ></span
-            >
-          </li>
-          <li>
-            Water near the place:
-            <span class="credit"
-              >©
-              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
-                >OpenStreetMap</a
-              >
-              contributors (ODbL)</span
-            >
-          </li>
-          <li>
-            Font:
-            <span class="credit"
-              ><a href="https://github.com/indestructible-type/Jost" target="_blank" rel="noopener"
-                >Jost</a
-              >
-              (OFL 1.1)</span
-            >
-          </li>
-        </ul>
-        <div class="menu-end">
-          <button id="menu-back" type="button">Back</button>
+
+      <div id="panel">
+        <div id="controls">
+          <search id="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M16 16l4.5 4.5M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0z" />
+            </svg>
+            <input
+              id="search-text"
+              type="text"
+              role="combobox"
+              aria-label="Search a place, a country or a camera"
+              aria-controls="search-results"
+              aria-expanded="false"
+              aria-autocomplete="list"
+              placeholder="Search a place"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              enterkeyhint="go"
+            />
+            <kbd aria-hidden="true">/</kbd>
+            <ul id="search-results" role="listbox" aria-label="What the search found" hidden></ul>
+            <p id="search-message" role="status"></p>
+          </search>
           <button
-            id="about-button"
+            id="random"
+            class="button"
             type="button"
-            aria-expanded="false"
-            aria-controls="about-credits"
+            aria-label="Random camera"
+            aria-keyshortcuts="R"
           >
-            About
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M3 7h3c5 0 7 10 12 10h3M3 17h3c1.8 0 3.2-1.3 4.4-3M13.6 10c1.2-1.7 2.6-3 4.4-3h3M18 4l3 3-3 3M18 14l3 3-3 3"
+              />
+            </svg>
+            <span class="tip" aria-hidden="true">Random camera <kbd>R</kbd></span>
+          </button>
+          <button
+            id="tour"
+            class="button"
+            type="button"
+            aria-label="Play tour"
+            aria-keyshortcuts="T"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="play" d="M8 5.5v13l10.5-6.5z" />
+              <path class="stop" d="M7 7h10v10H7z" />
+            </svg>
+            <span class="tip" aria-hidden="true"><span>Play tour</span> <kbd>T</kbd></span>
           </button>
         </div>
+
+        <section id="words">
+          <div>
+            <h1 id="title" tabindex="-1">Meanwhile</h1>
+            <p id="spot" class="for-place"></p>
+          </div>
+          <div>
+            <p id="hint" class="for-globe">The Earth right now.</p>
+            <p id="facts" class="for-place">
+              <span id="fact-time"></span>
+              <span id="fact-weather" hidden></span>
+              <span id="fact-age" hidden><span class="for-wide"></span><span></span></span>
+            </p>
+            <p id="note" role="status"></p>
+          </div>
+        </section>
       </div>
-    </section>
+
+      <div id="corner">
+        <p id="utc"></p>
+        <p id="sun-place"></p>
+        <p id="globe-credit" class="credits for-globe">
+          <span
+            >Earth<span id="cloud-day"></span>:
+            <a href="https://earthdata.nasa.gov/gibs">NASA GIBS</a>.
+            <span class="for-deep-land"
+              ><span>Land: </span><a href="https://cloudless.eox.at">EOxCloudless</a> by EOX,
+              <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</span
+            ></span
+          >
+          <span
+            ><span class="for-deep-land">Contains modified Copernicus Sentinel data 2016.</span>
+            <span id="weather-credit"
+              ><span>Weather: </span><a href="https://open-meteo.com/">Open-Meteo</a>.</span
+            ></span
+          >
+        </p>
+        <p class="credits for-camera">
+          <span
+            ><span id="picture-kind">Picture</span>: <a id="picture-source"></a>,
+            <a id="picture-license"></a><span id="picture-crop"></span>.</span
+          >
+          <span>Weather: <a href="https://open-meteo.com/">Open-Meteo</a>.</span>
+        </p>
+        <button id="about-open" type="button" aria-haspopup="dialog">About</button>
+      </div>
+    </main>
+
+    <dialog id="youtube-question" aria-labelledby="youtube-words">
+      <p id="youtube-words">
+        The live videos come from YouTube, which then gets data from your browser: see its
+        <a href="https://www.youtube.com/t/terms">terms</a> and the
+        <a href="https://policies.google.com/privacy">privacy policy of Google</a>.
+      </p>
+      <form method="dialog">
+        <button class="button" value="yes">Show live video</button>
+        <button class="button" value="no">Stay with pictures</button>
+      </form>
+    </dialog>
+    <script type="module" src="/src/main.js"></script>
   </body>
 </html>

@@ -1,58 +1,90 @@
-# Postcard Earth
+# Meanwhile
 
-A quiet window to a real place, as it is right now: painted views of real cities, with their true time, light, weather and season.
+A calm window on the entire world, like a screensaver: clean live camera views, a clock and the weather, and nothing in the way.
 
-**Live:** [alp-isik.github.io/postcard-earth](https://alp-isik.github.io/postcard-earth/)
+**Live:** [meanwhile.isik.no](https://meanwhile.isik.no/)
 
-![Oslo from Aker Brygge, Ekeberg and Bjørvika, by day, at night and in the snow](media/oslo.jpg)
+![The globe of Meanwhile: the Earth with its clouds, day and night, and light blue dots for the cameras](docs/globe.webp)
 
-## What it does
+- The globe shows the Earth as it is now: day and night, the city lights, the snow of the month and the latest clouds.
+- The sun and the moon stand where they really are, and the moon has the phase of this moment. Turn the globe to find them, or press **Show the sun** or **Show the moon** in **About**.
+- Each light blue dot is a live camera, and more dots show as you come closer. Click it, or anywhere near it. They stand at volcanoes in Hawaii, Alaska, Japan and New Zealand, by the red cliffs of Arizona, on the rivers and in the national parks of the United States, at the telescopes of Chile, above the clouds of Tenerife, in the Alps and the Pyrenees, on Svalbard, at the South Pole, and on every main road of Finland. More follow.
+- Drag the globe or throw it, and zoom with the wheel or two fingers. It stays sharp down to about 190 km over the ground.
+- The search (the `/` key works everywhere) finds every country and 65,000 places. A place without a camera shows its clock and its weather.
+- The filter at the top right (or the `V` key) shows all, only the cameras, or only the live videos: 13 places with a live film, such as the lava of Kilauea, the harbor of Sydney and a waterhole in the Namib. The films come from YouTube, and nothing loads from there before you say yes.
+- **Random camera** and **Play tour** go to the best views. No sound, no film and no jump starts by itself.
+- The star at the top right of a camera saves it, only in your browser. On the globe the same star has the number of saved ones and lists them with their picture, the time and the temperature there, and **Play these** makes a tour of them.
+- After 10 quiet seconds the buttons go away, and only the picture stays, with its place and its clock. Move the mouse, and they are back.
+- **About**, at the bottom right, says how it all works, how it came to be, and who made what.
+- Keyboard: the arrow keys turn, `+` and `-` zoom, Enter opens the camera in the middle, `R` a random one, `T` plays the tour, `S` saves the camera, `V` changes to live video, Escape goes back.
 
-- **The real world, right now.** The picture follows the time, the sun, the moon and the live weather of your place, or of any city you search.
-- **Every place looks like itself.** Oslo, London, Tokyo, Istanbul, Paris, New York and Sydney have paintings of their real places. Everywhere else, the land and the climate pick one of 14 landscapes, or the real sky over a dark horizon.
-- **One painting lives through the whole year.** Leaves turn and fall, snow lies as deep as it really does, rice ripens, and the sea freezes only where it really freezes.
-- **The whole Earth.** A painted globe with day and night, the snow of the month and the city lights. Click a painted city to fly down into it.
+## How it is built
 
-![Six painted places in the light of different hours](media/places.jpg)
+Plain JavaScript modules, [three.js](https://threejs.org/) and Vite. No framework and no server: the browser asks the open services itself. Vitest, ESLint and Prettier. [What was decided, and why](PLAN.md), and [how it came to be](devlog/README.md).
 
-More: [what it shows](docs/features.md), [the menu and the keys](docs/usage.md), [how it grew](devlog/README.md), [what comes next](PLAN.md).
+## Your data
 
-## How it's built
-
-Plain JavaScript, WebGL 2 and canvas, with Vite. No framework. Python tools for the data and the art. Vitest, Playwright, ESLint, Prettier and Ruff.
-
-- **The light is worked out for each pixel.** Masks say what each pixel of a painting is and how far away it lies. The graphics card gives it the light of the hour, the snow, the wind and the mist, for about 1 ms a frame. [How a view is made](docs/painted-views.md).
-- **The land and the climate are built once, offline,** from public maps and 10 years of ERA5 data, into small files next to the page. [Why ERA5](tools/climate/README.md).
-- **Pixel-exact screenshot tests.** The clock is frozen, and 2 runs are compared byte for byte, so a refactor proves that it keeps the look.
-- **CI** runs the linters, the unit tests, the tests in a real Chrome, the build and a package audit. A failing unit test does not go live.
+No account, no cookie of ours, no counting of visitors. What you save stays in your browser. YouTube gets data only after a yes. **About** in the app says the rest.
 
 ## Run it
 
-You need [Node.js](https://nodejs.org/) 22 (22.12 or newer), 24 or newer.
-
 ```bash
-git clone https://github.com/alp-isik/postcard-earth.git
-cd postcard-earth
 npm install
-npm start
+npm run dev
 ```
 
-`npm test` runs the unit tests, and `npm run test:ui` the tests in Google Chrome.
+`npm run dev:saved` shows the same app with saved answers and blocks every other host. Use it to work on the look, and for pictures: `?at=2026-12-25T21:30Z` shows another moment, `?line=slow` (or `fast`) the wait of a real line, `?broken=pictures` (or `weather`, `clouds`, `deep`, `old`) a service that is down, and `?dots=ff7f9f` another color of the dots.
 
-## Your location
+In both, `?view=night` or `?view=62,26,1.9` (latitude, longitude, distance) opens another side of the Earth, and `#rovaniemi-napapiiri` a camera.
 
-The page asks for it only after a click on "Go to my location". It goes, rounded, to 3 services: for the weather, the name of the place and the water near you. [The details](docs/features.md#your-location-and-your-data).
+## Where it all comes from
 
-## Credits
+| What                                                                                   | From                                                                                                                          | License                                                                                            |
+| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| The Earth by day, the city lights, the clouds of yesterday                             | [NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/), part of NASA's Earth Science Data and Information System (ESDIS)     | free to use, with credit                                                                           |
+| The finest land, from very near                                                        | [EOxCloudless](https://cloudless.eox.at) 2016 by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016 & 2017 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                                          |
+| The face of the moon, its colors and its hills                                         | [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720), NASA's Scientific Visualization Studio                                        | [free to use, with credit](https://www.nasa.gov/nasa-brand-center/images-and-media/)               |
+| The snow of each month                                                                 | monthly weather of ERA5 (Copernicus Climate Change Service), coasts of [Natural Earth](https://www.naturalearthdata.com/)     | CC BY 4.0, public domain                                                                           |
+| The pictures of the road cameras of Finland                                            | [Fintraffic / digitraffic.fi](https://www.digitraffic.fi/en/)                                                                 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                                          |
+| Kilauea, Mauna Loa and Yellowstone                                                     | [U.S. Geological Survey](https://www.usgs.gov/)                                                                               | [public domain](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits) |
+| The volcanoes of the Cascade Range, and rivers, lakes and beaches of the United States | [U.S. Geological Survey](https://www.usgs.gov/), volcano cameras and [HIVIS](https://apps.usgs.gov/hivis/)                    | [public domain](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits) |
+| National parks of the United States                                                    | [National Park Service](https://www.nps.gov/). No protection is claimed in original U.S. Government works.                    | [public domain](https://home.nps.gov/aboutus/disclaimer.htm)                                       |
+| Volcanoes of Alaska                                                                    | [Alaska Volcano Observatory](https://avo.alaska.edu/) / U.S. Geological Survey                                                | [public domain](https://avo.alaska.edu/image/)                                                     |
+| Ny-Ålesund                                                                             | [Norwegian Polar Institute](https://doi.org/10.21334/npolar.2013.9fd6dae0)                                                    | [CC0](https://creativecommons.org/publicdomain/zero/1.0/)                                          |
+| 9 views of the Pyrenees in Catalonia                                                   | [Ferrocarrils de la Generalitat de Catalunya](https://dadesobertes.fgc.cat/explore/dataset/webcams-actives-tim/)              | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                                          |
+| Paranal                                                                                | [ESO](https://www.eso.org/public/outreach/webcams/)                                                                           | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                                          |
+| Raoul Island, Whakaari, Tongariro and Taranaki                                         | [GeoNet](https://www.geonet.org.nz/), © Institute of Geological and Nuclear Sciences                                          | [CC BY 3.0 NZ](https://creativecommons.org/licenses/by/3.0/nz/)                                    |
+| 15 volcanoes of Japan                                                                  | [Japan Meteorological Agency](https://www.data.jma.go.jp/vois/data/obs/volcam/volcam.php)                                     | [PDL 1.0](https://www.digital.go.jp/en/resources/open_data/public_data_license_v1.0)               |
+| Kanmon Strait and three capes of Japan                                                 | [Japan Coast Guard](https://www6.kaiho.mlit.go.jp/livecamera.html)                                                            | [PDL 1.0](https://www.kaiho.mlit.go.jp/questions/post-1.html)                                      |
+| Warnemünde, Hamburg, Frankfurt and Hohenpeißenberg                                     | [Deutscher Wetterdienst](https://www.dwd.de/)                                                                                 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                                          |
+| 5 views of Iceland                                                                     | [Icelandic Road and Coastal Administration (IRCA)](https://www.vegagerdin.is/), road cameras                                  | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                                          |
+| 19 views of the coast and the rivers of Galicia                                        | [MeteoGalicia, Xunta de Galicia](https://abertos.xunta.gal/catalogo/medio-abiente/-/dataset/0385/json-camaras-meteogalicia)   | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)                                    |
+| 21 views of Slovenia                                                                   | Slovene Public Information, EARS - [meteo.si](https://meteo.arso.gov.si/)                                                     | [free reuse with credit](https://meteo.arso.gov.si/uploads/meteo/help/en/notice.html)              |
+| Views of the Alps, and a few in the rest of Germany and Austria                        | [www.foto-webcam.eu](https://www.foto-webcam.eu/) and the owners of the cameras                                               | [free to show with a link](https://www.foto-webcam.eu/page/webcam-infos.html)                      |
+| Views of nature in North America, Gscheidegg, Sierra de las Nieves and Doñana          | [PhenoCam Network](https://phenocam.nau.edu/) and its stations                                                                | [CC BY 4.0](https://phenocam.nau.edu/webcam/fairuse_statement)                                     |
+| Cerro Tololo and Cerro Pachón                                                          | [CTIO/NOIRLab/NSF/AURA](https://noirlab.edu/science/observing-noirlab/weather-webcams)                                        | [CC BY 4.0](https://noirlab.edu/public/copyright/)                                                 |
+| South Pole                                                                             | [NOAA Global Monitoring Laboratory](https://gml.noaa.gov/obop/spo/livecamera.html)                                            | [public domain](https://gml.noaa.gov/about/disclaimer.html)                                        |
+| Teide and Izaña                                                                        | [© AEMET](https://izana.aemet.es/webcams/), the weather service of Spain                                                      | [free reuse with credit](https://www.aemet.es/es/nota_legal)                                       |
+| The live videos, in the player of YouTube                                              | the channel that stands under each film, on [YouTube](https://www.youtube.com/)                                               | [terms of YouTube](https://www.youtube.com/t/terms)                                                |
+| The names of the places, their time zones and sizes                                    | [GeoNames](https://www.geonames.org/)                                                                                         | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                                          |
+| The weather                                                                            | [Open-Meteo](https://open-meteo.com/)                                                                                         | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                                          |
+| The letters: [Jost](https://github.com/indestructible-type/Jost)                       | The Jost Project Authors                                                                                                      | SIL Open Font License 1.1                                                                          |
+| The drawing on the graphics card: [three.js](https://threejs.org/)                     | three.js authors                                                                                                              | MIT                                                                                                |
 
-- Weather and city search: [Open-Meteo](https://open-meteo.com/), with the cities of [GeoNames](https://www.geonames.org/) (both [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
-- Climate: contains modified Copernicus Climate Change Service information, [ERA5 monthly means](https://doi.org/10.24381/cds.f17050d7) (Hersbach et al. 2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
-- Place names: [BigDataCloud](https://www.bigdatacloud.com/) free reverse geocoding.
-- Water: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), through the Overpass API.
-- Land: [Natural Earth](https://www.naturalearthdata.com/) (public domain), [HydroLAKES](https://www.hydrosheds.org/products/hydrolakes) (Messager et al. 2016, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and [NOAA ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model) (public domain).
-- Sounds: 13 recordings from [Freesound](https://freesound.org/) (CC0) by guyburns, TRP, BlueDelta, sengjinn, robbertbecker, pulswelle, vhio, Audeption, Sandermotions, alppdcjr12, keithpeter and nsmusic ([the list](tools/sound/README.md#the-recordings)).
-- Font: [Jost](https://github.com/indestructible-type/Jost) by the Jost Project Authors ([SIL Open Font License 1.1](public/fonts/jost/OFL.txt)).
+The channels of the live videos: USGS, Monterey Bay Aquarium, Explore Live Nature Cams, afarTV, Homes in Rio, Vervet Tromsø, Starlapland, I Love You Venice, NamibiaCam and WebcamSydney.
+
+## The files that a script made
+
+`tools/` holds the scripts. Each one runs once, and the app never needs them. The head of each file says how.
+
+- `build-places.js` makes `src/places/big-places.json` and `small-places.json` from a list of GeoNames.
+- `build-america.js` makes `src/cameras/america/cameras.json` from `america-views.txt`: the cameras of the Americas, picked by eye from the lists of the U.S. Geological Survey, the National Park Service and PhenoCam.
+- `build-stations.js` makes `src/cameras/finland/stations.json`: the road camera stations of Finland, one for each place (678 of 811). It asks slowly, for 15 minutes.
+- `build-earth.py` makes `public/globe/earth.webp` and `lights.webp` from 150 tiles of NASA. `make-first-maps.py` makes the small copies that show first.
+- `build-land.py` makes `public/globe/land`: 2,402 small parts of the Earth with its city lights, in three levels, from NASA.
+- `build-moon.py` makes `public/globe/moon.webp` from two maps of NASA: the side of the moon that looks at the Earth.
+- `public/globe/seasons.webp` has 12 grey maps of 720 x 360, January on top: how much snow and sea ice lies in each month. It was counted from the snowfall and the warmth of each month in ERA5. Its script needs 700 MB of raw weather data, so it is not here.
 
 ## License
 
-© 2026 Alp Işık. All rights reserved. No license, on purpose: you can read the code and learn from it, but not reuse it.
+© 2026 Alp Işık. All rights reserved. No license, on purpose: you can read the code and learn from it, but not reuse it. The pictures and the data belong to the sources above.
