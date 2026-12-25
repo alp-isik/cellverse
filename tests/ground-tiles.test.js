@@ -52,3 +52,19 @@ test("a picture that does not come is an error, and it is asked again", async ()
   vi.stubGlobal("fetch", async () => new Response("a picture"));
   expect((await loadTile(DEEP, signal)).pictures).toHaveLength(4);
 });
+
+test("a picture that came cut off is asked again at once, past the memory of the browser", async () => {
+  const kinds = [];
+  vi.stubGlobal("fetch", async (address, { cache }) => {
+    kinds.push(cache);
+    return new Response(kinds.length === 1 ? "half a pic" : "a picture");
+  });
+  vi.stubGlobal("createImageBitmap", async (file) => {
+    if ((await file.text()) !== "a picture") {
+      throw new Error("The source image could not be decoded.");
+    }
+    return file;
+  });
+  expect((await loadTile(DEEP, signal)).pictures).toHaveLength(4);
+  expect(kinds).toEqual(["default", "default", "default", "default", "reload"]);
+});

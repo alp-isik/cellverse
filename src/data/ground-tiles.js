@@ -20,10 +20,10 @@ const MOST_FILES = 600;
 const files = new Map();
 let landList = null;
 
-async function getFile(address, signal) {
+async function getFile(address, signal, cache = "default") {
   let file = files.get(address);
   if (file === undefined) {
-    const answer = await fetch(address, { signal });
+    const answer = await fetch(address, { signal, cache });
     if (!answer.ok) {
       const error = new Error(`${address} answered ${answer.status}`);
       throw Object.assign(error, { status: answer.status });
@@ -90,11 +90,22 @@ async function loadLand(tile, signal) {
   return { pictures: [{ picture, x: 0, y: 0 }], lights };
 }
 
+async function getPicture(address, signal) {
+  const file = await getFile(address, signal);
+  try {
+    return await createImageBitmap(file);
+  } catch {
+    // When many pictures come at once, the service sometimes cuts one off after 15 KB, with no error. It must not stay in memory.
+    files.delete(address);
+    return createImageBitmap(await getFile(address, signal, "reload"));
+  }
+}
+
 async function loadDeep({ level, row, column }, signal) {
   const pictures = await Promise.all(
     QUARTERS.map(async ([right, down]) => {
       const place = `${level.zoom + 1}/${2 * row + down}/${2 * column + right}`;
-      const picture = await createImageBitmap(await getFile(`${DEEP}${place}.jpg`, signal));
+      const picture = await getPicture(`${DEEP}${place}.jpg`, signal);
       return { picture, x: right * HALF, y: down * HALF };
     }),
   );
