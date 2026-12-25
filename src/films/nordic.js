@@ -35,15 +35,4 @@ export const NORDIC = [
     by: "Live Norway",
     isGoodAtNight: false,
   },
-  {
-    id: "live-sodankyla",
-    name: "Sodankylä",
-    spot: "The northern sky over the snow, Finland",
-    latitude: 67.42,
-    longitude: 26.58,
-    zone: "Europe/Helsinki",
-    youtube: "dnlQtDad6Dk",
-    by: "Starlapland",
-    isGoodAtNight: true,
-  },
 ];
