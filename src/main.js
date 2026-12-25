@@ -12,11 +12,9 @@ import { createEarth } from "./globe/earth/earth.js";
 import { getFirstView } from "./globe/first-view.js";
 import { createGlobe } from "./globe/globe.js";
 import { addHands } from "./globe/hands.js";
-import { getMoonPoint } from "./globe/sky/moon.js";
+import { getLook } from "./globe/looks.js";
 import { createPlus } from "./globe/plus.js";
-import { getSkyView } from "./globe/sky/sky-view.js";
 import { createSpace } from "./globe/sky/space.js";
-import { getSunPoint } from "./globe/sky/sun.js";
 import { createTurn } from "./globe/turn.js";
 import { createNames } from "./places/names.js";
 import { loadPlaces } from "./places/places.js";
@@ -52,6 +50,8 @@ const MINUTE_MS = 60 * SECOND_MS;
 const FROM_CLICK = { headMs: 120, flightMs: 900 };
 const FROM_FAR = { headMs: 1100, flightMs: 1700 };
 const AT_ONCE = { headMs: 0, flightMs: 0 };
+// How long the Earth takes to move aside for a window.
+const ASIDE_MS = 700;
 // A place that someone searched has a camera of its own when one is so near.
 const SAME_PLACE_KM = 25;
 const PLACE_DISTANCE = 1.9;
@@ -110,12 +110,12 @@ const savedList = createSavedList({
 const star = createStar(savedList, cameraView.getCamera);
 const tour = createTour(document.getElementById("tour"), goToNextOfTour, getStayMs);
 const turn = createTurn(globe, mayTurn);
-// Someone asked for the sun or the moon: the Earth waits, or it would turn them out of the window.
-let isAtSky = false;
+// Someone asked for the sun or another thing in "About": the Earth waits, or it would turn it out of the window.
+let isAtLook = false;
 addHands(canvas, globe, pointing, isCalm, turn.isTurning);
 for (const type of ["pointerdown", "wheel", "keydown", "input"]) {
   addEventListener(type, turn.wait, { passive: true });
-  addEventListener(type, () => (isAtSky = false), { passive: true });
+  addEventListener(type, () => (isAtLook = false), { passive: true });
 }
 canvas.addEventListener("pointermove", ({ clientX, clientY }) => {
   if (globe.pick(clientX, clientY) !== null) {
@@ -123,12 +123,14 @@ canvas.addEventListener("pointermove", ({ clientX, clientY }) => {
   }
 });
 
-// The Earth turns by itself only while its own words show, and nobody types or looks at a dot.
+// The Earth turns by itself only while its own words show, and nobody reads "About", types or looks at a dot.
 function mayTurn() {
   const { classList } = document.body;
   const hasOwnWords = classList.contains("is-in-camera") || classList.contains("is-at-place");
   const isTyping = document.activeElement?.id === "search-text";
-  return !isCalm() && !isAtSky && !hasOwnWords && !isTyping && !pointing.isOnDot();
+  return (
+    !isCalm() && !isAtLook && !hasOwnWords && !about.isOpen() && !isTyping && !pointing.isOnDot()
+  );
 }
 
 const quietScreen = createQuietScreen({
@@ -268,32 +270,30 @@ const search = createSearch({
   goToPlace,
 });
 
-// ---------- The window About, and the way to the sun and the moon ----------
+// ---------- The window About, and the way to what it tells about ----------
 
-function flyToSky(point) {
-  mark.putOn(null);
-  showGlobeWords();
-  const view = getSkyView(point, globe.size, globe.camera.fov, globe.getHomeDistance());
-  globe.flyTo(view, isCalm() ? 0 : FROM_FAR.flightMs);
-  isAtSky = true;
-}
-
-// getPoint: gives the place on the Earth that has it straight overhead.
-function showInSky(getPoint) {
-  const fly = () => flyToSky(getPoint(new Date()));
+// Gives true when it closes a camera for it.
+function lookAt(what) {
+  const fly = () => {
+    mark.putOn(null);
+    showGlobeWords();
+    globe.flyTo(getLook(what, new Date(), globe), isCalm() ? 0 : FROM_FAR.flightMs);
+    isAtLook = true;
+  };
   if (cameraView.getCamera() === null) {
     fly();
-  } else {
-    // followAddress hears it first, and closes the camera.
-    addEventListener("hashchange", fly, { once: true });
-    location.hash = "";
+    return false;
   }
+  // followAddress hears it first, and closes the camera.
+  addEventListener("hashchange", fly, { once: true });
+  location.hash = "";
+  return true;
 }
 
 const about = createAbout({
   getCameras: () => kinds.pictures?.cameras.all ?? [],
-  showSun: () => showInSky(getSunPoint),
-  showMoon: () => showInSky(getMoonPoint),
+  lookAt,
+  setCover: (cover) => globe.setCover(cover, isCalm() ? 0 : ASIDE_MS),
 });
 
 // ---------- The next camera, loaded before it is needed ----------
@@ -461,7 +461,7 @@ async function startPlaces() {
   savedPanel.listsHaveCome();
   await document.fonts.ready;
   const getFixedBoxes = followFixedBoxes(
-    document.querySelectorAll("#words, #controls, #corner, #yours"),
+    document.querySelectorAll("#words, #controls, #corner, #yours, #about"),
   );
   createNames(document.getElementById("names"), globe, lists.places, () =>
     [...getFixedBoxes(), getLabelBox()].filter((box) => box !== null),

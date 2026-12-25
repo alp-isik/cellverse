@@ -1,114 +1,132 @@
 <dialog id="about" aria-label="About Meanwhile">
-  <div class="about-window" tabindex="-1">
-    <div class="about-top">
-      <div role="tablist" aria-label="About Meanwhile">
-        <button id="how-tab" type="button" role="tab" aria-controls="how-panel" autofocus>
-          How it works
-        </button>
-        <button id="story-tab" type="button" role="tab" aria-controls="story-panel">
-          The story
-        </button>
-      </div>
-      <button id="about-close" type="button" aria-label="Close" title="Close">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+  <div class="about-top">
+    <div role="tablist" aria-label="About Meanwhile">
+      <button id="look-tab" type="button" role="tab" aria-controls="look-panel" autofocus>
+        What you see
       </button>
+      <button id="story-tab" type="button" role="tab" aria-controls="story-panel">The story</button>
     </div>
+    <button id="about-close" type="button" aria-label="Close" title="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+    </button>
+  </div>
 
-    <div id="how-panel" role="tabpanel" aria-labelledby="how-tab" tabindex="0">
-      <p class="about-first">
-        The Earth as it is right now, made from open pictures and open data.
-      </p>
-
-      <section>
-        <h2>The Earth</h2>
-        <p>
-          The land and the sea are satellite pictures of NASA, put together from many clear days.
-          The snow comes from the photo of the clouds. Where it is too dark for that photo, you see
-          the usual snow and sea ice of this month.
-        </p>
-      </section>
-      <section>
-        <h2>The clouds</h2>
-        <div>
-          <p id="about-clouds">
-            They are real, from a photo that the satellite
-            <span class="about-whole">NOAA-20</span> took on
+  <div id="look-panel" role="tabpanel" aria-labelledby="look-tab" tabindex="0">
+    <p class="about-first">
+      The real Earth, as it is right now. Press a line, and the Earth turns to it.
+    </p>
+    <ul id="about-looks">
+      <li>
+        <button type="button" data-look="dots">
+          <strong>The blue dots</strong>
+          <span id="about-count"></span>
+        </button>
+      </li>
+      <li>
+        <button type="button" data-look="day">
+          <strong>Day and night</strong>
+          <span
+            >Where the sun stands this second: overhead at
+            <span id="about-sun" class="about-whole"></span>.</span
+          >
+        </button>
+      </li>
+      <li>
+        <button type="button" data-look="clouds">
+          <strong>The clouds</strong>
+          <span id="about-clouds"
+            >Real, from the satellite photo of
             <span id="about-cloud-day" class="about-whole"></span>. It needs a day to see the whole
-            Earth, so the clouds are never quite live.
-          </p>
-          <p id="about-no-clouds"></p>
-        </div>
-      </section>
-      <section>
-        <h2>Day and night</h2>
-        <p>
-          The app works out where the sun stands at this moment. Right now it is straight overhead
-          at
-          <span id="about-sun" class="about-whole"></span>.
-        </p>
-      </section>
-      <section>
-        <h2>The city lights</h2>
-        <p>
-          They come from a map that NASA made of the Earth at night in 2016. They show where cities
-          shine, not which lamps are on now.
-        </p>
-      </section>
-      <section>
-        <h2>From near</h2>
-        <p>
-          Zoom in, and sharper land comes. The finest is from the
-          <span class="about-whole">Sentinel-2</span> satellites, in pictures of 2016. The clouds
-          go, so you can see the ground. At night it lies in moonlight, also when the real moon is
-          down.
-        </p>
-      </section>
-      <section>
-        <h2>The dots</h2>
-        <p>
-          Each <i></i> is a live camera<span id="about-count"></span>. Their owners share the
-          pictures with everybody: road offices, weather services, volcano watchers and
-          observatories. You see the newest picture, and its age when the camera tells it. Some of
-          them are live videos, which come from YouTube. The filter at the top right shows all, only
-          the cameras, or only the live videos.
-        </p>
-      </section>
-      <section>
-        <h2>The weather</h2>
-        <p>
-          The temperature and the sky at a place come from Open-Meteo. Weather models work them out
-          for now, so they can differ a little from what the camera sees.
-        </p>
-      </section>
-      <section>
-        <h2>Sun and moon</h2>
-        <div>
+            Earth.</span
+          ><span id="about-no-clouds"></span>
+        </button>
+      </li>
+      <li>
+        <button type="button" data-look="lights">
+          <strong>The city lights</strong>
+          <span>A map that NASA made in 2016: where cities shine, not which lamps are on now.</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" data-look="sun">
+          <strong>The sun</strong>
+          <span>In its true place, 3 times wider than in the real sky.</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" data-look="moon">
+          <strong>The moon</strong>
+          <span>In its true place too, with the phase it has now.</span>
+        </button>
+      </li>
+    </ul>
+    <div id="about-folds">
+      <details>
+        <summary>
+          Whose cameras are these?
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
+        </summary>
+        <div class="about-fold">
           <p>
-            Both stand where they really are, and the moon has its real phase. They look 3 times
-            wider than in the real sky, so you can see the face of the moon. The Milky Way is in its
-            true place too, but the single stars are invented.
-          </p>
-          <p class="about-buttons">
-            <button id="show-sun" class="button" type="button">Show the sun</button>
-            <button id="show-moon" class="button" type="button">Show the moon</button>
+            Road offices, weather services, volcano watchers and observatories. They share their
+            pictures with everybody. You see the newest picture, and its age when the camera tells
+            it. The live videos come from YouTube.
           </p>
         </div>
-      </section>
-
-      <section>
-        <h2>Your data</h2>
-        <p>
-          There is no account, no cookie of ours and no counting of visitors. Your saved cameras and
-          your choices stay in this browser. The page itself comes from GitHub Pages. Your browser
-          asks NASA, EOX, Open-Meteo and the owner of the camera you look at for their pictures and
-          data, so they see your internet address, as with every web page. YouTube gets data only
-          after you say yes to the live videos. The app never asks where you are.
-        </p>
-      </section>
-
-      <section>
-        <h2>Who made what</h2>
-        <div>
+      </details>
+      <details>
+        <summary>
+          Your data
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
+        </summary>
+        <div class="about-fold">
+          <p>
+            There is no account, no cookie of ours and no counting of visitors. Your saved cameras
+            and your choices stay in this browser. The app never asks where you are.
+          </p>
+          <p>
+            The page itself comes from GitHub Pages. Your browser asks NASA, EOX, Open-Meteo and the
+            owner of the camera you look at for their pictures and data, so they see your internet
+            address, as with every web page. YouTube gets data only after you say yes to the live
+            videos.
+          </p>
+        </div>
+      </details>
+      <details>
+        <summary>
+          More about the Earth
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
+        </summary>
+        <div class="about-fold">
+          <h3>Land and sea</h3>
+          <p>Satellite pictures of NASA, put together from many clear days.</p>
+          <h3>Snow</h3>
+          <p>
+            It comes from the photo of the clouds. Where it is too dark for that photo, you see the
+            usual snow and sea ice of this month.
+          </p>
+          <h3>From near</h3>
+          <p>
+            Zoom in, and sharper land comes. The finest is from the
+            <span class="about-whole">Sentinel-2</span> satellites, in pictures of 2016. The clouds
+            go, so you can see the ground. At night it lies in moonlight, also when the real moon is
+            down.
+          </p>
+          <h3>The stars</h3>
+          <p>The Milky Way is in its true place, but the single stars are invented.</p>
+          <h3>The weather</h3>
+          <p>
+            The temperature and the sky at a place come from Open-Meteo. Weather models work them
+            out for now, so they can differ a little from what the camera sees.
+          </p>
+        </div>
+      </details>
+      <details>
+        <summary>
+          All sources and licenses
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
+        </summary>
+        <div class="about-fold">
           <ul>
             <li>
               Earth, city lights and clouds:
@@ -149,49 +167,68 @@
           <h3>The live videos</h3>
           <ul id="about-films"></ul>
         </div>
-      </section>
+      </details>
     </div>
+  </div>
 
-    <div id="story-panel" role="tabpanel" aria-labelledby="story-tab" tabindex="0" hidden>
-      <p class="about-first">Somewhere it is morning now, and somewhere it is night.</p>
-
-      <section>
-        <h2>Painted cities</h2>
+  <div id="story-panel" role="tabpanel" aria-labelledby="story-tab" tabindex="0" hidden>
+    <p class="about-first">It began as a clock.</p>
+    <ol id="about-story">
+      <li>
+        <p class="about-when">February 2026</p>
+        <h2>A clock over the sea</h2>
         <p>
-          Before Meanwhile there was Postcard Earth: painted cities with the real time and the real
-          weather. Each new city needed a new painting, so the world grew slowly.
+          At first there was only a clock, over a video of a beach. The same waves, again and again.
         </p>
-      </section>
-      <section>
-        <h2>Real places</h2>
+      </li>
+      <li>
+        <p class="about-when">November</p>
+        <h2>The weather came in</h2>
         <p>
-          Open cameras show the place itself, and their pictures renew themselves. So Meanwhile
-          began in December 2026, with the real Earth and real cameras.
+          The beach became a drawing that knew the real weather. When it rained in your city, it
+          rained on the screen.
         </p>
-      </section>
-      <section>
-        <h2>The first globe</h2>
+        <img
+          src="./story/drawn-beach.webp"
+          alt="A beach drawn in large blocks of color: a palm, the sea, and a low sun in a red sky"
+          width="720"
+          height="405"
+          loading="lazy"
+        />
+      </li>
+      <li>
+        <p class="about-when">December</p>
+        <h2>Seven painted cities</h2>
         <p>
-          First came the Earth: the ground, the snow of the month, the lights of the cities and the
-          clouds. Then came the road cameras of Finland, hundreds of small dots. A click flies down
-          to one, and its picture fills the screen.
+          Then came paintings of cities such as Tokyo, Istanbul and Paris, each with its real light
+          and weather. But every new city needed a new painting, so the world grew slowly.
         </p>
-      </section>
-      <section>
-        <h2>The wide world</h2>
+        <img
+          src="./story/painted-cities.webp"
+          alt="Four paintings: a temple and a red tower in Tokyo, Istanbul at dusk, the Eiffel Tower in autumn, and the Harbour Bridge in Sydney at sunset"
+          width="720"
+          height="405"
+          loading="lazy"
+        />
+      </li>
+      <li>
+        <p class="about-when">Now</p>
+        <h2>The real thing</h2>
         <p>
-          Then came volcanoes, mountains, coasts, telescopes and the South Pole. The sun and the
-          moon took their true places, and the land got sharp from near.
+          Cameras all over the world already show the real places, live. So the paintings went, and
+          the real Earth came, with a blue dot for each camera.
         </p>
-      </section>
-      <section>
-        <h2>Fast and quiet</h2>
-        <p>
-          Two things took the most care. Something true shows at once: a small Earth before the fine
-          one, a soft picture before the sharp one. And it stays calm: no sound, no film, and no
-          camera opens until you ask for it.
-        </p>
-      </section>
-    </div>
+        <img
+          src="./story/real-earth.webp"
+          alt="The real Earth from space, half in day and half in night, with clouds and small blue dots"
+          width="720"
+          height="405"
+          loading="lazy"
+        />
+      </li>
+    </ol>
+    <p id="about-maker">
+      Made by <a href="https://alp.isik.no/" target="_blank" rel="noopener">Alp Işık</a>
+    </p>
   </div>
 </dialog>
