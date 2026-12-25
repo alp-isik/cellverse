@@ -7,7 +7,7 @@
 **First, the second round on the globe page:**
 
 - Live video: the space station (`1NnJYU17ulc`). It has no fixed place, so it needs a dot that moves.
-- Saved cameras: a star in a camera (also the S key), "Saved" with its number in the row, a panel with picture, place and local time, Undo, a dot with a thin light ring, and "Play these" for a tour of 2 or more. Only in the browser of the visitor. Why: people come back to the places they like.
+- More for the saved cameras: their picture and local time in the list, taking one out there with Undo, their number on the button, and a dot with a thin light ring.
 - A quiet way to turn the globe to the sun and to the moon. Why: the moon is in view in only 4% of the first looks.
 - "How this works", as on Watched: a short panel that says what the globe shows and where it all comes from.
 
@@ -19,7 +19,6 @@
 - Famous places and city views, where an open camera has them.
 - Good right now: sunrise, fresh snow, northern lights.
 - Rain on the globe.
-- Your own saved places.
 - The last 24 hours of a camera as a short film.
 
 ## Decisions
@@ -83,6 +82,7 @@
 - **Before the first film one sentence says that YouTube gets data,** and nothing loads from there before the yes. The player comes from youtube-nocookie.com and speaks with the app by messages (`player.js`), so no script of YouTube runs in the page.
 - **A film with an error, or that does not start in 20 seconds, gets a short line,** and the tour goes on. A film that plays an older hour jumps to now.
 - **Nova Scotia Webcams stays out:** its license needs a yes first.
-- **Few things on the screen:** quiet dots that belong to the Earth, no cards, no small windows, and never more than the search and a few round buttons.
+- **Saved cameras live only in the browser of the visitor** (`src/saved/`): the addresses, the newest first, no account. The star stands next to the way back, because it belongs to this one camera, and the row stays the same everywhere. The list opens over the row, as what the search finds. "Play these" shows with 2 or more, and that tour takes them in their order, also in the dark. A camera that is gone is left out, and its address stays in case it comes back. Why: people come back to the places they like.
+- **Few things on the screen:** quiet dots that belong to the Earth, no cards, no small windows, and in the row never more than the search and four buttons.
 - **Google Earth is out:** its satellite tiles are blocked for new accounts in the EEA, and nothing may be stored.
 - **Tests and tools never ask a live service.** They use saved answers.

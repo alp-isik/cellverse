@@ -16,6 +16,9 @@ import { createSpace } from "./globe/space.js";
 import { createTurn } from "./globe/turn.js";
 import { createNames } from "./places/names.js";
 import { loadPlaces } from "./places/places.js";
+import { createSavedList } from "./saved/saved-list.js";
+import { createSavedPanel } from "./saved/saved-panel.js";
+import { createStar } from "./saved/star.js";
 import { showGlobeCredit } from "./screen/credits.js";
 import { getLabelBox, updateLabel } from "./screen/place-label.js";
 import { onKey } from "./screen/keys.js";
@@ -25,6 +28,7 @@ import { createSearch } from "./screen/search.js";
 import { startSunLine } from "./screen/sun-line.js";
 import { followFixedBoxes } from "./screen/fixed-boxes.js";
 import { createTour } from "./screen/tour.js";
+import { getCountryName } from "./search/countries.js";
 import {
   showGlobeWords,
   showNoGlobe,
@@ -72,6 +76,10 @@ const lists = { cameras: null, places: null, dots: null };
 const kinds = { pictures: null, films: null };
 let kind = "pictures";
 
+// The camera or the film with this address, or null.
+const findCamera = (id) =>
+  kinds.films.cameras.findByAddress(id) ?? kinds.pictures.cameras.findByAddress(id);
+
 const globe = startGlobe();
 const earth = createEarth(globe);
 const space = createSpace(globe, earth);
@@ -90,6 +98,11 @@ const pointing = createPointing(globe, {
   openCamera: (camera) => goTo(camera, FROM_CLICK),
   isCalm,
 });
+const savedList = createSavedList({
+  getStorage: () => localStorage,
+  findCamera,
+});
+const star = createStar(savedList, cameraView.getCamera);
 const tour = createTour(document.getElementById("tour"), goToNextOfTour, () => STAY_MS[kind]);
 const turn = createTurn(globe, mayTurn);
 addHands(canvas, globe, pointing, isCalm, turn.isTurning);
@@ -129,9 +142,8 @@ function followAddress() {
   }
   isTourStep = false;
   const id = location.hash.slice(1);
-  const film = kinds.films.cameras.findByAddress(id);
-  const camera = film ?? kinds.pictures.cameras.findByAddress(id);
-  if (film !== null && !hasYoutubeYes()) {
+  const camera = findCamera(id);
+  if (camera !== null && isFilm(camera) && !hasYoutubeYes()) {
     askForYoutube().then((isYes) => (isYes ? followAddress() : (location.hash = "")));
     document.documentElement.classList.remove("is-opening");
     return;
@@ -148,6 +160,7 @@ function followAddress() {
       showPlace(placeAfter);
     }
   }
+  star.show();
   placeAfter = null;
   howToGo = FROM_CLICK;
   document.documentElement.classList.remove("is-opening");
@@ -215,7 +228,7 @@ function hearFilm(news) {
   const film = cameraView.getCamera();
   setTimeout(() => {
     if (tour.isOn() && cameraView.getCamera() === film) {
-      tour.goOn();
+      tour.skip();
     }
   }, DEAD_FILM_MS);
 }
@@ -287,20 +300,23 @@ function goToRandom() {
 }
 
 // The whole tour is one step in the history, so Back leaves it with one press.
-function goToNextOfTour() {
-  if (!hasNext()) {
-    return;
-  }
+function showInTour(camera) {
   isTourStep = true;
   howToGo = FROM_FAR;
   if (cameraView.getCamera() === null) {
-    location.hash = next.id;
+    location.hash = camera.id;
   } else {
-    history.replaceState(null, "", `#${next.id}`);
+    history.replaceState(null, "", `#${camera.id}`);
     followAddress();
   }
-  chooseNext();
-  loadNextFully();
+}
+
+function goToNextOfTour() {
+  if (hasNext()) {
+    showInTour(next);
+    chooseNext();
+    loadNextFully();
+  }
 }
 
 randomButton.addEventListener("click", goToRandom);
@@ -308,6 +324,39 @@ randomButton.addEventListener("pointerenter", loadNextFully);
 randomButton.addEventListener("focus", loadNextFully);
 onKey("r", () => randomButton.click());
 onKey("t", () => document.getElementById("tour").click());
+
+// ---------- The saved cameras ----------
+
+function goToNextSaved() {
+  const camera = savedList.getNext(cameraView.getCamera());
+  // The visitor may have taken the others out by now.
+  if (camera !== null) {
+    showInTour(camera);
+    getFullPicture(savedList.getNext(camera) ?? camera).catch(() => {});
+  }
+}
+
+// The country of its time zone: near a border the nearest town may lie on the other side. A far island has a zone without a town.
+function describeCountry(camera) {
+  if (camera.zone.startsWith("Antarctica/")) {
+    return "Antarctica";
+  }
+  const { places } = lists;
+  if (places === null) {
+    return "";
+  }
+  const place = places.all.find(({ zone }) => zone === camera.zone);
+  return getCountryName((place ?? places.findNearest(camera).place).country);
+}
+
+const savedPanel = createSavedPanel({
+  savedList,
+  hasCameras: () => lists.cameras !== null,
+  describeCountry,
+  goToCamera: (camera) => goTo(camera, FROM_FAR),
+  play: () => tour.play(goToNextSaved),
+});
+addEventListener("storage", savedList.readAgain);
 
 addEventListener("pointerdown", cameraView.skip);
 addEventListener("keydown", (event) => {
@@ -364,6 +413,7 @@ async function startCameras() {
   kinds.films = addDots(createCameras(FILMS));
   showKind(readKind());
   search.listsHaveCome();
+  savedPanel.listsHaveCome();
   followAddress();
   addEventListener("hashchange", followAddress);
 }
@@ -371,6 +421,7 @@ async function startCameras() {
 async function startPlaces() {
   lists.places = await loadPlaces();
   search.listsHaveCome();
+  savedPanel.listsHaveCome();
   await document.fonts.ready;
   const getFixedBoxes = followFixedBoxes(
     document.querySelectorAll("#words, #controls, #corner, #camera-count"),

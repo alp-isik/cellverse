@@ -2,7 +2,7 @@
   {
     "name": "Globe",
     "path": "",
-    "note": "The Earth as it is now. After a few quiet seconds it turns by itself. Drag it, throw it, zoom, rest on a blue dot, click. The / key searches."
+    "note": "The Earth as it is now. After a few quiet seconds it turns by itself. Drag it, throw it, zoom, rest on a blue dot, click. The / key searches. The last round button lists the saved cameras."
   },
   {
     "name": "The night side",
@@ -17,7 +17,7 @@
   {
     "name": "Kilauea",
     "path": "#kilauea",
-    "note": "A volcano in Hawaii. In the dark its lava glows."
+    "note": "A volcano in Hawaii. In the dark its lava glows. The star or the S key saves it."
   },
   {
     "name": "Paranal",
