@@ -1,11 +1,12 @@
-// The round button "Saved" and the list that it opens: a click on a camera goes there, its star takes it out, and "Play these" starts a
+// The star with the number of saved cameras at the top right of the globe, and the list that it opens: a click on a camera goes there, its star takes it out, and "Play these" starts a
 // tour of them.
 import { createSavedRow } from "./saved-row.js";
 
 const get = (id) => document.getElementById(id);
-const [box, button, panel, list, empty, message, playButton, tourButton] = [
+const [box, button, count, panel, list, empty, message, playButton, tourButton] = [
   "saved",
   "saved-button",
+  "saved-count",
   "saved-panel",
   "saved-list",
   "saved-empty",
@@ -98,6 +99,9 @@ export function createSavedPanel({ savedList, hasCameras, describeCountry, goToC
 
   // The browser gives the focus back to the button.
   function close() {
+    if (!panel.open) {
+      return;
+    }
     panel.close();
     button.setAttribute("aria-expanded", false);
   }
@@ -127,6 +131,10 @@ export function createSavedPanel({ savedList, hasCameras, describeCountry, goToC
   });
 
   function showAgain() {
+    const number = hasCameras() ? savedList.getCameras().length : 0;
+    count.textContent = number || "";
+    button.classList.toggle("is-filled", number > 0);
+    button.setAttribute("aria-label", `Saved cameras: ${number}`);
     if (panel.open) {
       show();
     }
@@ -134,6 +142,7 @@ export function createSavedPanel({ savedList, hasCameras, describeCountry, goToC
 
   savedList.onChange(showAgain);
   return {
+    close,
     // For who opened it before the lists were here.
     listsHaveCome: showAgain,
     // Runs each second.

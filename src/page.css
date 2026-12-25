@@ -38,6 +38,8 @@
   /* So high over the lower edge begins the row of the controls. */
   --row-bottom: calc(var(--bottom) + var(--under) + var(--words) + 0.75rem);
   --search: 10.5rem;
+  /* The width of the star with its word. */
+  --star: 5rem;
   --open-search: min(24rem, 100vw - 2 * var(--side));
   /* So many lines lie under UTC. */
   --under-utc: 2;
@@ -579,13 +581,11 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   }
 }
 
-/* The way back, and the star that saves the camera. */
+/* The way back. */
 #top {
   position: fixed;
   top: max(1.25rem, env(safe-area-inset-top));
   left: var(--side);
-  display: flex;
-  gap: 0.5rem;
 }
 
 /* A round button with only its icon. Its name and its key come over it, for a mouse and for the keyboard. */
@@ -619,12 +619,12 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   font: inherit;
 }
 
-.button:focus-visible .tip {
+button:focus-visible .tip {
   opacity: 1;
 }
 
 @media (hover: hover) {
-  .button:hover .tip {
+  button:hover .tip {
     opacity: 1;
   }
 }
@@ -651,37 +651,37 @@ body:not(.is-in-camera, .is-at-place) .for-place,
 /* On a phone the search takes all the room that the buttons leave. */
 @media (width <= 40rem) {
   :root {
-    --search: calc(100vw - 2 * var(--side) - 4 * (var(--row) + 0.5rem));
+    --search: calc(100vw - 2 * var(--side) - 2 * (var(--row) + 0.5rem));
   }
 }
 
-/* ---------- The top right: how many cameras there are ---------- */
+/* ---------- The top right: what you see (kind-switch.js), and what is yours (src/saved/) ---------- */
 
-#camera-count {
+#yours {
   position: fixed;
   top: max(1.25rem, env(safe-area-inset-top));
-  right: var(--side);
+  /* The last button has its padding outside of the edge, so its word ends there. */
+  right: calc(var(--side) - 0.5rem);
+  display: flex;
+  visibility: hidden;
   color: var(--quiet);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   line-height: 1.25rem;
   opacity: 0;
   pointer-events: none;
-  text-shadow:
-    0 0 2px var(--space),
-    0 0 6px var(--space),
-    0 0 12px var(--space);
   transition: opacity 400ms;
 }
 
-#camera-count.is-ready {
+#yours.is-ready {
+  visibility: visible;
   opacity: 1;
 }
 
-/* From near the Earth lies under it. */
-#camera-count::before {
+/* The Earth or a bright picture lies under it. */
+#yours::before {
   position: absolute;
-  inset: -1.25rem calc(-1 * var(--side)) -2.5rem -5rem;
+  inset: -1.25rem calc(0.5rem - var(--side)) -2.5rem -5rem;
   z-index: -1;
   background: radial-gradient(
     farthest-side at 100% 0,
@@ -692,13 +692,90 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   content: "";
 }
 
-#camera-count i {
-  display: inline-block;
+.is-in-film #yours::before {
+  display: none;
+}
+
+#kinds {
+  display: flex;
+}
+
+/* A button that is only a line of text. */
+.quiet-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--row);
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-shadow:
+    0 0 2px var(--space),
+    0 0 6px var(--space),
+    0 0 12px var(--space);
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.quiet-button:focus-visible {
+  outline-offset: -2px;
+}
+
+.quiet-button b {
+  font-weight: inherit;
+}
+
+/* It stands at the top of the window, so its name comes under it. */
+.quiet-button .tip {
+  top: calc(100% + 0.25rem);
+  bottom: auto;
+  text-shadow: none;
+}
+
+/* This one would be cut off at the edge. */
+#saved-button .tip {
+  right: 0.5rem;
+  left: auto;
+  translate: none;
+}
+
+/* Both have the room of the blue dot, so nothing moves when the other one gets it. */
+#kinds i {
   width: 0.5rem;
   height: 0.5rem;
   margin-right: 0.5rem;
   border-radius: 50%;
   background: var(--camera-dot);
+  opacity: 0;
+}
+
+#kinds [aria-pressed="true"] {
+  color: var(--text);
+  cursor: default;
+}
+
+#kinds [aria-pressed="true"] i {
+  opacity: 1;
+}
+
+#kinds [aria-pressed="true"] .tip {
+  display: none;
+}
+
+@media (hover: hover) {
+  .quiet-button:hover {
+    color: var(--text);
+  }
+}
+
+@media (width <= 40rem) {
+  .for-wide {
+    display: none;
+  }
 }
 
 /* ---------- The quiet corner at the bottom right: the time, the sun, and who made what is on the screen ---------- */
@@ -860,11 +937,14 @@ html:not(.shows-deep-land) .for-deep-land,
 #top,
 #words,
 #corner > p,
-#camera-count.is-ready {
+#saved,
+#yours.is-ready,
+#kinds button {
   transition: opacity 150ms;
 }
 
 #words,
+#kinds button,
 #corner > #utc {
   transition-property: opacity, translate;
 }
@@ -874,13 +954,16 @@ html:not(.shows-deep-land) .for-deep-land,
 }
 
 /* The credit of a picture and of the finest land stays with it: their licenses ask for that. */
-.is-resting :is(#words, #corner > #utc, #corner > .credits.for-camera, #camera-count.is-ready),
+.is-resting
+  :is(#words, #corner > #utc, #corner > .credits.for-camera, #kinds [aria-pressed="true"]),
 .shows-deep-land .is-resting #corner #globe-credit.is-ready {
   opacity: 0.85;
   transition-duration: 1200ms;
 }
 
-.is-resting :is(#controls, #top, #corner #sun-place, #corner #globe-credit),
+.is-resting :is(#controls, #top, #saved, #corner #sun-place, #corner #globe-credit),
+.is-resting #kinds [aria-pressed="false"],
+.is-resting.is-in-camera #yours,
 .is-resting #globe.is-ready ~ #names {
   opacity: 0;
   pointer-events: none;
@@ -895,6 +978,11 @@ html:not(.shows-deep-land) .for-deep-land,
 .is-resting.is-in-camera #utc,
 .shows-deep-land .is-resting #utc {
   translate: 0 1.125rem;
+}
+
+/* The count that stays glides to the edge for the same reason (kind-switch.js). */
+.is-resting #kinds [aria-pressed="true"] {
+  translate: var(--way-to-edge) 0;
 }
 
 /* On a small window the words lie over the corner, so they glide down too. The globe has no third line. */
@@ -933,11 +1021,14 @@ html:not(.shows-deep-land) .for-deep-land,
   #controls,
   #top,
   #words,
+  #saved,
+  #yours,
+  #kinds button,
   #corner > p {
     transition: none !important;
   }
 
-  .is-resting:not(.is-in-camera) :is(#words, #utc) {
+  .is-resting:not(.is-in-camera) :is(#words, #utc, #kinds [aria-pressed="true"]) {
     animation: come 400ms;
   }
 }
