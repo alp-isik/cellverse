@@ -23,9 +23,10 @@ const RETURN_MS = 900;
 // Without the time of the camera, the time of loading is all that is known.
 const getTime = ({ takenAtMs, loadedAtMs }) => takenAtMs ?? loadedAtMs;
 
-// So a screen reader says where we are. Who presses random or tour stays on that button, to press it again.
+// So a screen reader says where we are. Who presses random or tour stays on that button, to press it again, and who types in the
+// search while the tour goes on keeps typing.
 function moveFocus(element) {
-  if (document.activeElement.closest("#controls") === null) {
+  if (document.activeElement.closest("#controls, #search-line:not([hidden])") === null) {
     element.focus();
   }
 }
@@ -37,8 +38,9 @@ export function createCameraView(globe, isCalm) {
   // The full picture on the screen.
   let shown = null;
   let askedAtMs = 0;
-  // From how far the visitor looked at the globe before.
-  let globeDistance = globe.view.distance;
+  // From how far the visitor looked at the globe before. Infinity: the whole Earth, also when the window turns meanwhile.
+  let globeDistance = Infinity;
+  let isReturning = false;
   let endHead = () => {};
 
   // The first moments belong to the globe, so it is clear where we go. A click or a key ends them.
@@ -90,14 +92,18 @@ export function createCameraView(globe, isCalm) {
   async function open(nextCamera, { headMs, flightMs }) {
     const mine = ++way;
     const isWanted = () => mine === way;
-    if (camera === null) {
-      globeDistance = globe.view.distance;
+    // On the way back from a camera the globe is not yet as far as the visitor had it.
+    if (camera === null && !isReturning) {
+      const { distance } = globe.view;
+      globeDistance = distance < globe.getHomeDistance() ? distance : Infinity;
     }
     camera = nextCamera;
     shown = null;
     askedAtMs = Date.now();
     clear();
     document.body.classList.add("is-in-camera");
+    // The globe lies behind the picture: a click on the picture is not for it.
+    globeCanvas.inert = true;
     showCameraWords(camera);
     moveFocus(title);
     globe.flyTo({ ...camera, distance: DISTANCE }, isCalm() ? 0 : flightMs);
@@ -147,8 +153,13 @@ export function createCameraView(globe, isCalm) {
     camera = null;
     clear();
     document.body.classList.remove("is-in-camera");
+    globeCanvas.inert = false;
     showGlobeWords();
-    globe.flyTo({ ...globe.view, distance: globeDistance }, isCalm() ? 0 : RETURN_MS);
+    isReturning = true;
+    const distance = Math.min(globeDistance, globe.getHomeDistance());
+    globe.flyTo({ ...globe.view, distance }, isCalm() ? 0 : RETURN_MS).then(() => {
+      isReturning = false;
+    });
     moveFocus(globeCanvas);
   }
 
