@@ -9,7 +9,7 @@ const CLICK_PIXELS = 6;
 const WHEEL_ZOOM = 0.0016;
 // How fast the zoom goes after its goal. A notch of a wheel or a key is a jump, so it gets a long glide. A trackpad moves in small
 // steps and glides by itself, so the zoom stays close to the fingers.
-const SOFT = 0.013;
+const SOFT = 0.012;
 const CLOSE = 0.034;
 const NOTCH_PIXELS = 40;
 // Two fingers on a trackpad that go apart come as a wheel with the Ctrl key, with very small steps.

@@ -42,7 +42,10 @@ beforeEach(async () => {
       append: vi.fn(),
     };
   }
-  elements["camera-room"].parentElement = { classList: { toggle() {} }, style: {} };
+  elements["camera-room"].parentElement = {
+    classList: { toggle() {}, add() {}, remove() {} },
+    style: {},
+  };
   elements["camera-room"].style = {};
   vi.stubGlobal("addEventListener", (type, run) => {
     comeOnline = type === "online" ? run : comeOnline;

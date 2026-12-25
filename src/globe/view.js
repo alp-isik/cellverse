@@ -79,11 +79,14 @@ export function createView({ latitude, longitude, distance }) {
     flight.startMs ??= nowMs;
     const { from, change, ms, startMs, finish } = flight;
     const time = Math.min(1, (nowMs - startMs) / ms);
-    // A long way turns late, so the place that is left stays in sight while the globe goes up.
-    const turned = mix(dive(time), easeInOut(time), change.length);
     // Each moment the height changes by the same part of it: so it looks like one even zoom, from far and from near.
-    const height =
-      (from.distance - 1) * ((change.distance - 1) / (from.distance - 1)) ** dive(time);
+    const [start, end] = [from.distance - 1, change.distance - 1];
+    const height = start * (end / start) ** dive(time);
+    // A long way turns late, so the place that is left stays in sight while the globe goes up.
+    const share = mix(dive(time), easeInOut(time), change.length);
+    // From near, the same turn moves the picture farther. So most of the turn comes while the globe is far, and the goal goes
+    // straight to the middle of the window, and never out of it.
+    const turned = end < start ? 1 - ((1 - share) * height) / start : (share * height) / end;
     setView({
       latitude: from.latitude + change.north * turned,
       longitude: from.longitude + change.east * turned,

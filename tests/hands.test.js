@@ -24,10 +24,18 @@ beforeEach(() => {
   const flights = createView({ latitude: 0, longitude: 0, distance: 3 });
   flights.setFarthest(4);
   view = flights.view;
-  events = { point: vi.fn(), follow: vi.fn(), leave: vi.fn(), press: vi.fn() };
+  events = {
+    point: vi.fn(),
+    follow: vi.fn(),
+    leave: vi.fn(),
+    press: vi.fn(),
+    pointWithKey: vi.fn(),
+  };
   const globe = {
     view,
     getStand: () => ({ ...view, ...offset }),
+    getMiddle: () => ({ x: 720, y: 450 }),
+    getHomeDistance: () => 4,
     getDegreesPerPixel: () => 0.1,
     pick: () => null,
     placeCamera() {},
@@ -175,4 +183,97 @@ test("the hand holds the globe until the button is up, and then the mouse is on 
   expect(events.point).not.toHaveBeenCalled();
   rest();
   expect(events.point).toHaveBeenLastCalledWith(100, 0);
+});
+
+function wheel(deltaY, more = {}) {
+  const event = Object.assign(new Event("wheel"), { deltaY, deltaMode: 0, clientX: 0, clientY: 0 });
+  canvas.dispatchEvent(Object.assign(event, more));
+}
+
+function pressKey(key) {
+  canvas.dispatchEvent(Object.assign(new Event("keydown"), { key }));
+}
+
+test("a notch of the wheel starts in the first frame, and glides softly to its goal", () => {
+  wheel(-100);
+  frame(1000);
+  expect(view.distance).toBeLessThan(3);
+  const ms = rest(1016);
+  expect(ms).toBeGreaterThan(300);
+  expect(ms).toBeLessThan(800);
+  // 100 pixels of 0.0016 each, in parts of the height of 2.
+  expect(view.distance).toBeCloseTo(1 + 2 * Math.exp(-0.16));
+});
+
+test("a few notches are one movement: the zoom never slows down between them", () => {
+  const heights = [];
+  for (let i = 0; i < 24; i++) {
+    if (i % 6 === 0) {
+      wheel(-100);
+    }
+    frame(1000 + i * 16);
+    heights.push(Math.log(view.distance - 1));
+  }
+  const steps = heights.slice(1).map((height, i) => heights[i] - height);
+  steps.forEach((step, i) => {
+    expect(step).toBeGreaterThan(0.85 * Math.max(...steps.slice(0, i + 1)));
+  });
+});
+
+test("the zoom stays close to the fingers on a trackpad", () => {
+  for (let i = 0; i < 20; i++) {
+    wheel(-10);
+    frame(1000 + i * 16);
+  }
+  const goal = 1 + 2 * Math.exp(-0.32);
+  expect(view.distance - goal).toBeLessThan(0.15);
+  expect(rest(1320)).toBeLessThan(300);
+  expect(view.distance).toBeCloseTo(goal);
+});
+
+test("the zoom comes to rest at its limits, and goes back from there at once", () => {
+  for (let i = 0; i < 30; i++) {
+    wheel(400);
+  }
+  rest();
+  expect(view.distance).toBeCloseTo(4);
+  wheel(-100);
+  rest();
+  expect(view.distance).toBeCloseTo(1 + 3 * Math.exp(-0.16));
+});
+
+test("a key zooms the same way, and then says what lies in the middle", () => {
+  pressKey("+");
+  pressKey("+");
+  frame(1000);
+  expect(events.pointWithKey).not.toHaveBeenCalled();
+  rest(1016);
+  expect(view.distance).toBeCloseTo(1 + 2 / 1.35 ** 2);
+  expect(events.pointWithKey).toHaveBeenCalledExactlyOnceWith(720, 450);
+});
+
+test("with less motion the zoom is at its goal in one frame", () => {
+  isCalm = true;
+  wheel(-100);
+  expect(frame(1000)).toBe(false);
+  expect(view.distance).toBeCloseTo(1 + 2 * Math.exp(-0.16));
+});
+
+test("a pinch that lets go while it moves glides on a little, and one that rests stays", () => {
+  const pinch = (letGoMs) => {
+    send("pointerdown", 1, 0, 0, 1000);
+    send("pointerdown", 2, 200, 0, 1000);
+    for (let i = 1; i <= 5; i++) {
+      send("pointermove", 2, 200 + i * 10, 0, 1000 + i * 16);
+    }
+    const atLetGo = view.distance;
+    send("pointerup", 2, 250, 0, letGoMs);
+    send("pointerup", 1, 0, 0, letGoMs);
+    rest();
+    return (atLetGo - 1) / (view.distance - 1);
+  };
+  expect(pinch(1400)).toBeCloseTo(1);
+  const glide = pinch(1085);
+  expect(glide).toBeGreaterThan(1.1);
+  expect(glide).toBeLessThan(1.4);
 });

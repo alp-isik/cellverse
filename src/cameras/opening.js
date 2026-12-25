@@ -16,6 +16,7 @@ const FIRST_ZOOM = 0.5;
 // While it is so little open, the picture comes out of nothing.
 const FADE_SHARE = 0.22;
 const FRAME_MS = 1000 / 60;
+const WARM_UP_MS = { wait: 1500, stay: 200 };
 
 const clamp = (value, least, most) => Math.min(most, Math.max(least, value));
 
@@ -70,6 +71,15 @@ export function createOpening(globe, room, isCalm) {
     room.style.transform = `translate(${HOLE_PIXELS - x * inside}px, ${HOLE_PIXELS - y * inside}px) scale(${inside})`;
   }
 
+  // The first soft edge on a page holds the graphics card for a moment, and that would be in the middle of the first flight. So a hole
+  // that nobody can see comes and goes before. page.css makes it a dark point in the dark corner of space.
+  setTimeout(() => {
+    if (open === goal && open === 0) {
+      hole.classList.add("is-warming-up");
+      setTimeout(() => hole.classList.remove("is-warming-up"), WARM_UP_MS.stay);
+    }
+  }, WARM_UP_MS.wait);
+
   globe.onFrame((nowMs) => {
     if (open === goal) {
       return false;
@@ -92,7 +102,7 @@ export function createOpening(globe, room, isCalm) {
         return;
       }
       goal = 1;
-      pace = 1;
+      hole.classList.remove("is-warming-up");
       lastMs = null;
       const before = open > 0 ? getMiddle() : null;
       place = camera;
@@ -106,12 +116,13 @@ export function createOpening(globe, room, isCalm) {
       draw();
       globe.requestDraw();
     },
+    // It also starts a new way: a hurry from before does not count for it.
     close() {
+      pace = 1;
       if (goal === 0) {
         return;
       }
       goal = 0;
-      pace = 1;
       lastMs = null;
       shift = null;
       if (!isCalm()) {
@@ -125,6 +136,7 @@ export function createOpening(globe, room, isCalm) {
         setTimeout(() => picture.remove(), FADE_MS);
       }
     },
+    // Also before the picture is here: then it opens faster.
     hurry() {
       pace = HURRY;
     },

@@ -238,7 +238,7 @@ body:not(.is-in-camera) #camera::before {
   transform-origin: 0 0;
 }
 
-#camera-hole.is-moving {
+#camera-hole:is(.is-moving, .is-warming-up) {
   width: 512px;
   height: 512px;
   mask-image: radial-gradient(closest-side, #000 72%, rgb(0 0 0 / 0.5) 86%, transparent);
@@ -246,6 +246,14 @@ body:not(.is-in-camera) #camera::before {
   &,
   & #camera-room {
     will-change: transform;
+  }
+}
+
+#camera-hole.is-warming-up {
+  transform: scale(0.01);
+
+  & #camera-room {
+    background: var(--space);
   }
 }
 
