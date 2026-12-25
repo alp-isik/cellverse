@@ -1,16 +1,27 @@
 // The camera on the whole screen. The small picture shows first, soft and blurred, and the full one takes its place. The globe flies
 // to the camera behind it, so the way there hides the loading. Nobody waits for the flight: a picture that is here shows.
 import { getFullPicture, getNewPicture, getSmallPicture } from "../data/camera-pictures.js";
-import { showGlobeWords, showNote, showPictureTime, showCameraWords } from "../screen/words.js";
+import {
+  nameHere,
+  showCameraWords,
+  showGlobeWords,
+  showNote,
+  showPictureTime,
+} from "../screen/words.js";
 
 const layer = document.getElementById("camera");
 const title = document.getElementById("title");
 const globeCanvas = document.getElementById("globe");
 const DISTANCE = 1.6;
 const RENEW_AGE_MS = 11 * 60 * 1000;
-const RENEW_WAIT_MS = 2 * 60 * 1000;
+const RENEW_WAIT_MS = 5 * 60 * 1000;
+// Who sees no picture for so long gets a word about it.
+const LATE_MS = 1500;
 const FADE_MS = 400;
 const RETURN_MS = 900;
+
+// Without the time of the camera, the time of loading is all that is known.
+const getTime = ({ takenAtMs, loadedAtMs }) => takenAtMs ?? loadedAtMs;
 
 // So a screen reader says where we are. Who presses random or tour stays on that button, to press it again.
 function moveFocus(element) {
@@ -23,7 +34,8 @@ export function createCameraView(globe, isCalm) {
   let camera = null;
   // Counts the ways to a camera, so an answer that comes late changes nothing.
   let way = 0;
-  let takenAtMs = null;
+  // The full picture on the screen.
+  let shown = null;
   let askedAtMs = 0;
   // From how far the visitor looked at the globe before.
   let globeDistance = globe.view.distance;
@@ -49,23 +61,20 @@ export function createCameraView(globe, isCalm) {
     }
   }
 
-  async function put(file, isStillWanted, isBlurred) {
+  async function put({ address }, isStillWanted, isBlurred) {
     const picture = new Image();
-    picture.src = URL.createObjectURL(file);
-    try {
-      await picture.decode();
-    } finally {
-      URL.revokeObjectURL(picture.src);
-    }
+    picture.src = address;
+    await picture.decode();
     if (!isStillWanted()) {
       return;
     }
     const old = [...layer.children];
-    picture.alt = isBlurred ? "" : `The view of the camera: ${camera.name}, ${camera.spot}`;
+    picture.alt = isBlurred ? "" : `The view of the camera ${nameHere(camera)}: ${camera.spot}`;
     setFrame(picture);
     picture.classList.toggle("is-blurred", isBlurred);
     layer.append(picture);
     layer.dataset.shows = isBlurred ? "small" : "full";
+    showNote("");
     setTimeout(() => old.forEach((one) => one.remove()), FADE_MS);
   }
 
@@ -85,7 +94,7 @@ export function createCameraView(globe, isCalm) {
       globeDistance = globe.view.distance;
     }
     camera = nextCamera;
-    takenAtMs = null;
+    shown = null;
     askedAtMs = Date.now();
     clear();
     document.body.classList.add("is-in-camera");
@@ -96,11 +105,16 @@ export function createCameraView(globe, isCalm) {
     const [small, full] = [getSmallPicture(camera), getFullPicture(camera)];
     const head = waitForHead(headMs);
     let isFullAnswered = false;
+    setTimeout(() => {
+      if (isWanted() && !isFullAnswered && layer.dataset.shows === undefined) {
+        showNote("The picture is on its way.");
+      }
+    }, LATE_MS);
     small
-      .then(async ({ file }) => {
+      .then(async (picture) => {
         await head;
         if (isWanted() && !isFullAnswered) {
-          await put(file, () => isWanted() && !isFullAnswered, true);
+          await put(picture, () => isWanted() && !isFullAnswered, true);
         }
       })
       // Without the small picture the full one still comes.
@@ -110,11 +124,11 @@ export function createCameraView(globe, isCalm) {
       await head;
       isFullAnswered = true;
       if (isWanted()) {
-        await put(picture.file, isWanted, false);
+        await put(picture, isWanted, false);
       }
       if (isWanted()) {
-        takenAtMs = picture.takenAtMs;
-        showPictureTime(takenAtMs);
+        shown = picture;
+        showPictureTime(shown);
       }
     } catch {
       if (isWanted()) {
@@ -138,10 +152,10 @@ export function createCameraView(globe, isCalm) {
     moveFocus(globeCanvas);
   }
 
-  // A camera takes a new picture about every 10 minutes. Who stays sees it come. Runs each second.
+  // Most cameras take a new picture about every 10 minutes. Who stays sees it come. Runs each second.
   async function renew() {
     const now = Date.now();
-    const isYoung = takenAtMs === null || now - takenAtMs < RENEW_AGE_MS;
+    const isYoung = shown === null || now - getTime(shown) < RENEW_AGE_MS;
     if (camera === null || document.hidden || isYoung || now - askedAtMs < RENEW_WAIT_MS) {
       return;
     }
@@ -149,10 +163,10 @@ export function createCameraView(globe, isCalm) {
     const mine = way;
     try {
       const picture = await getNewPicture(camera);
-      if (mine === way && picture.takenAtMs > takenAtMs) {
-        await put(picture.file, () => mine === way, false);
-        takenAtMs = picture.takenAtMs;
-        showPictureTime(takenAtMs);
+      if (mine === way && getTime(picture) > getTime(shown)) {
+        await put(picture, () => mine === way, false);
+        shown = picture;
+        showPictureTime(shown);
       }
     } catch {
       // The old picture stays, and its age stands next to it.

@@ -17,6 +17,14 @@
   const SMALL_CAMERA = "C0162801";
   // This camera is down, so the service answers a grey card, without a time: #espoo-lommila-2.
   const CAMERA_WITHOUT_PICTURE = "C0162302";
+  // The other hosts with a camera, and its saved file.
+  const FILE_BY_HOST = {
+    "next.api.npolar.no": "ny-alesund",
+    "media.turismefgc.cat": "vall-de-nuria",
+    "www.eso.org": "paranal",
+    "images.geonet.org.nz": "raoul-island",
+    "www.vegagerdin.is": "reynisfjall",
+  };
   const LATENCY_MS = { fast: 60, slow: 560 };
   const BYTES_PER_MS = { fast: 2500, slow: 200 };
   const PICTURE_AGE_MS = 4 * 60 * 1000;
@@ -51,6 +59,18 @@
       const size = searchParams.has("thumbnail") ? "-small" : "";
       return { file: `cameras/${name}${size}.jpg`, part: "pictures" };
     }
+    if (hostname === "volcview.wr.usgs.gov") {
+      const [camera, picture] = pathname.split("/").slice(-2);
+      const size = picture === "current-medium.jpg" ? "-small" : "";
+      return { file: `cameras/${camera}${size}.jpg`, part: "pictures" };
+    }
+    if (hostname === "opendata.dwd.de") {
+      const size = pathname.endsWith("_400.jpg") ? "-small" : "";
+      return { file: `cameras/warnemunde${size}.jpg`, part: "pictures" };
+    }
+    if (hostname in FILE_BY_HOST) {
+      return { file: `cameras/${FILE_BY_HOST[hostname]}.jpg`, part: "pictures" };
+    }
     if (hostname === "api.open-meteo.com") {
       const degrees = Math.round(30 - Math.abs(Number(searchParams.get("latitude"))) * 0.55);
       return { file: "weather.json", part: "weather", degrees };
@@ -58,11 +78,38 @@
     return null;
   }
 
+  // An image that asks another host gets the saved file too. The first time it takes as long as the line, after that the browser has it.
+  const loaded = new Set();
+  const realSource = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+  Object.defineProperty(HTMLImageElement.prototype, "src", {
+    ...realSource,
+    async set(address) {
+      const url = new URL(address, location.href);
+      if (url.origin === location.origin || ["blob:", "data:"].includes(url.protocol)) {
+        realSource.set.call(this, address);
+        return;
+      }
+      const answer = findAnswer(url);
+      if (answer === null || wanted.get("broken") === answer.part) {
+        realSource.set.call(this, "data:,");
+        return;
+      }
+      const file = `/tests/saved/${answer.file}`;
+      const line = wanted.get("line");
+      if (line !== null && !loaded.has(url.href)) {
+        const { size } = await (await realFetch(file)).blob();
+        await wait(LATENCY_MS[line] + size / BYTES_PER_MS[line]);
+      }
+      loaded.add(url.href);
+      realSource.set.call(this, file);
+    },
+  });
+
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const realFetch = window.fetch;
   window.fetch = async (address, options) => {
     const url = new URL(address.url ?? address, location.href);
     const line = wanted.get("line");
-    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     if (url.origin === location.origin) {
       return realFetch(address, options);
     }

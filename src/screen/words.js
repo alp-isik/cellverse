@@ -16,11 +16,16 @@ const [title, clock, weather, spot, age, note] = [
 ].map(get);
 
 const HOUR_MS = 60 * 60 * 1000;
-const OLD_MS = HOUR_MS;
+// Some cameras take a picture each hour.
+const OLD_MS = 2 * HOUR_MS;
 
 // The camera or the place that the words tell about, or null for the whole globe.
 let here = null;
-let takenAtMs = null;
+// { takenAtMs, loadedAtMs } of the picture on the screen.
+let picture = null;
+
+// "in Rovaniemi", or "at Kilauea" for a camera that has its own word.
+export const nameHere = ({ before = "in", name }) => `${before} ${name}`;
 
 function setText(element, text) {
   if (element.textContent !== text) {
@@ -29,8 +34,12 @@ function setText(element, text) {
 }
 
 function getAgeText(now) {
-  if (takenAtMs === null) {
+  if (picture === null) {
     return "";
+  }
+  const { takenAtMs, loadedAtMs } = picture;
+  if (takenAtMs === null) {
+    return `Loaded ${formatAge(now - loadedAtMs)}. Time taken: unknown.`;
   }
   const old = now - takenAtMs > OLD_MS ? "This picture is old. It was taken" : "Taken";
   return `${old} ${formatAge(now - takenAtMs)}`;
@@ -59,9 +68,9 @@ export function showGlobeWords() {
 
 async function showHere(place, spotText) {
   here = place;
-  takenAtMs = null;
-  setText(title, `Meanwhile in ${place.name}`);
-  document.title = `Meanwhile in ${place.name}`;
+  picture = null;
+  setText(title, `Meanwhile ${nameHere(place)}`);
+  document.title = title.textContent;
   setText(spot, spotText);
   setText(weather, "");
   showNote("");
@@ -85,10 +94,14 @@ export function showPlaceWords(place, spotText, { camera, km }) {
   const link = document.createElement("a");
   link.href = `#${camera.id}`;
   link.textContent = camera.name;
-  note.replaceChildren("The nearest camera is in ", link, `, ${formatKm(km)} away.`);
+  note.replaceChildren(
+    `The nearest camera is ${camera.before ?? "in"} `,
+    link,
+    `, ${formatKm(km)} away.`,
+  );
 }
 
-export function showPictureTime(ms) {
-  takenAtMs = ms;
+export function showPictureTime(nextPicture) {
+  picture = nextPicture;
   updateWords();
 }

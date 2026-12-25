@@ -2,14 +2,16 @@
 import { expect, test } from "vitest";
 import { CAMERAS_OF_FINLAND } from "../src/cameras/finland/finland.js";
 import { createCameras } from "../src/cameras/cameras.js";
+import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 
-const cameras = createCameras(CAMERAS_OF_FINLAND);
+const ALL = [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_FINLAND];
+const cameras = createCameras(ALL);
 const NOON = new Date("2026-06-21T10:00:00Z");
 const NIGHT = new Date("2026-12-25T22:00:00Z");
 
 test("every camera of Finland is there, each with its own address", () => {
   expect(CAMERAS_OF_FINLAND.length).toBeGreaterThan(780);
-  expect(new Set(CAMERAS_OF_FINLAND.map(({ id }) => id)).size).toBe(CAMERAS_OF_FINLAND.length);
+  expect(new Set(ALL.map(({ id }) => id)).size).toBe(ALL.length);
   for (const { id, name, latitude, longitude } of CAMERAS_OF_FINLAND) {
     expect(id).toMatch(/^[a-z0-9-]+$/);
     expect(name).not.toBe("");
@@ -45,10 +47,44 @@ test("a town shows its good camera, and a town without a camera shows none", () 
   expect(cameras.findInTown(bergen, 25)).toBeNull();
 });
 
-test("by day the row goes through all 12 good cameras before one comes back", () => {
-  const { getNextGood } = createCameras(CAMERAS_OF_FINLAND);
-  const row = Array.from({ length: 12 }, () => getNextGood(NOON).id);
-  expect(new Set(row).size).toBe(12);
+test("every camera of the world has a place, a real time zone and a secure picture", () => {
+  for (const camera of CAMERAS_OF_THE_WORLD) {
+    expect(camera.id).toMatch(/^[a-z0-9-]+$/);
+    expect(Math.abs(camera.latitude)).toBeLessThan(90);
+    expect(Math.abs(camera.longitude)).toBeLessThanOrEqual(180);
+    expect(() => new Intl.DateTimeFormat("en", { timeZone: camera.zone })).not.toThrow();
+    expect(camera.fullPicture).toMatch(/^https:\/\//);
+    expect(camera.smallPicture === null || camera.smallPicture.startsWith("https://")).toBe(true);
+  }
+});
+
+test("every camera of the world has a full credit, and a crop of a tenth at most", () => {
+  for (const { source, crop = {} } of CAMERAS_OF_THE_WORLD) {
+    expect(source.name).not.toBe("");
+    expect(source.license).not.toBe("");
+    expect(source.link).toMatch(/^https:\/\//);
+    expect(source.licenseLink).toMatch(/^https:\/\//);
+    expect((crop.top ?? 0) + (crop.bottom ?? 0)).toBeLessThanOrEqual(12);
+    expect(Math.max(0, ...Object.values(crop))).toBeLessThanOrEqual(10);
+  }
+});
+
+const isFinnish = ({ fullPicture }) => fullPicture.includes("digitraffic.fi");
+
+test("a camera comes back only after the whole row, and most of the row is outside of Finland", () => {
+  // As if every camera had light, because somewhere it is always night.
+  const { getNextGood } = createCameras(ALL.map((camera) => ({ ...camera, isGoodAtNight: true })));
+  const row = Array.from({ length: 14 }, () => getNextGood(NOON));
+  expect(new Set(row.map(({ id }) => id)).size).toBe(14);
+  expect(row.filter(isFinnish).length).toBeLessThanOrEqual(3);
+});
+
+test("two cameras of Finland never follow each other, by day and by night", () => {
+  for (const date of [NOON, NIGHT]) {
+    const { getNextGood } = createCameras(ALL);
+    const row = Array.from({ length: 60 }, () => isFinnish(getNextGood(date)));
+    expect(row.some((is, i) => is && row[i + 1])).toBe(false);
+  }
 });
 
 test("in the dark the row has only cameras that see something", () => {
