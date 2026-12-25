@@ -229,5 +229,6 @@ export const CAMERAS_OF_GALICIA = VIEWS.map(({ folder, ...camera }) => ({
   smallPicture: `${PICTURES}/${folder}/miniUltima.jpg`,
   fullPicture: `${PICTURES}/${folder}/ultima.jpg`,
   isImageOnly: true,
+  isNeverCropped: true,
   source: GALICIAN_WEATHER,
 }));

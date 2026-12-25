@@ -308,6 +308,7 @@ setInterval(setTime, MINUTE_MS);
 setInterval(() => {
   updateWords();
   updateLabel();
+  savedPanel.updateTimes();
   cameraView.renew();
 }, SECOND_MS);
 

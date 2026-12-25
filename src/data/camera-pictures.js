@@ -95,12 +95,27 @@ export async function getSmallPicture({ smallPicture, isImageOnly }) {
 }
 
 // When a camera is down, its source may answer a grey card in place of an error. A card has no time, and a real picture has one.
-export async function getFullPicture(camera) {
-  const { fullPicture, isImageOnly } = camera;
-  const picture = await loadOnce(fullPicture, chooseLoader(camera));
-  if (picture.takenAtMs === null && !isImageOnly) {
-    throw new Error(`${fullPicture} does not say when it was taken`);
+function refuseCard({ takenAtMs }, { isImageOnly }, address) {
+  if (takenAtMs === null && !isImageOnly) {
+    throw new Error(`${address} does not say when it was taken`);
   }
+}
+
+// For a small tile: the small picture, and the full one of a source without a small one.
+export async function getTilePicture(camera) {
+  const { smallPicture } = camera;
+  if (smallPicture === null) {
+    return getFullPicture(camera);
+  }
+  const picture = await getSmallPicture(camera);
+  refuseCard(picture, camera, smallPicture);
+  return picture;
+}
+
+export async function getFullPicture(camera) {
+  const { fullPicture } = camera;
+  const picture = await loadOnce(fullPicture, chooseLoader(camera));
+  refuseCard(picture, camera, fullPicture);
   return picture;
 }
 

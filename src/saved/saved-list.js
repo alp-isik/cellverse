@@ -45,6 +45,16 @@ export function createSavedList({ getStorage, findCamera }) {
       write();
       tell();
     },
+    // Undo: it goes back to its place in the order that the visitor still sees.
+    putBack({ id }, order) {
+      read();
+      const behind = order.slice(order.findIndex((camera) => camera.id === id) + 1);
+      const others = ids.filter((one) => one !== id);
+      const at = others.findIndex((one) => behind.some((camera) => camera.id === one));
+      ids = others.toSpliced(at === -1 ? others.length : at, 0, id);
+      write();
+      tell();
+    },
     // The one that the tour shows after this camera, round and round. null: there is no other one.
     getNext(camera) {
       const cameras = getCameras();
