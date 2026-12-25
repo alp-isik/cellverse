@@ -1,36 +1,26 @@
 // All cameras that the globe knows, and the questions about them: which one has this address, which one is near, which is next.
+//
+// A camera is plain data, the same for every source:
+//   id: its address in the app. name: the town or the place. spot: where it stands there, as one line of text.
+//   latitude, longitude, zone: where it is, and its time zone.
+//   smallPicture, fullPicture: the web addresses of the latest picture.
+//   source: { name, link, license, licenseLink }, for the credit line.
+//   crop: most cameras have none. { top, right, bottom, left }, each one optional, in percent of the picture: this edge lies outside
+//     of the screen. Only for a loud bar or badge, and at most 10, so little of the picture is lost.
+//   focus: where the best part of the picture is, from 0 (left) to 1 (right), for a phone held upright.
+//   isGood, isGoodAtNight: random and the tour go there, and also in the dark.
 import { findNearest, toPoints } from "../globe/sphere.js";
 import { getSunHeight } from "../globe/sun.js";
-import { GOOD_CAMERAS } from "./good-cameras.js";
 
 // With the sun this far under the horizon, a camera still sees something without lamps.
 const DUSK_DEGREES = -6;
-const MIDDLE = 0.5;
-
-// The number of a view is the number of its station with 2 more digits.
-const getStationNumber = (view) => view.slice(0, -2);
-
-const GOOD_BY_STATION = new Map(GOOD_CAMERAS.map((good) => [getStationNumber(good.view), good]));
-
-function toCamera(station) {
-  const good = GOOD_BY_STATION.get(getStationNumber(station.view));
-  return {
-    zone: "Europe/Helsinki",
-    ...station,
-    focus: good?.focus ?? MIDDLE,
-    view: good?.view ?? station.view,
-    isGood: good !== undefined,
-    isGoodAtNight: good?.isGoodAtNight ?? false,
-  };
-}
 
 function shuffle(list) {
   const left = [...list];
   return list.map(() => left.splice(Math.floor(Math.random() * left.length), 1)[0]);
 }
 
-export function createCameras(stations) {
-  const all = stations.map(toCamera);
+export function createCameras(all) {
   const points = toPoints(all);
   const byAddress = new Map(all.map((camera) => [camera.id, camera]));
   let row = [];
@@ -48,7 +38,6 @@ export function createCameras(stations) {
   }
 
   return {
-    all,
     points,
     getNextGood,
     findByAddress: (id) => byAddress.get(id) ?? null,
@@ -60,6 +49,6 @@ export function createCameras(stations) {
 }
 
 export async function loadCameras() {
-  const { default: stations } = await import("./stations.json");
-  return createCameras(stations);
+  const { CAMERAS_OF_FINLAND } = await import("./finland/finland.js");
+  return createCameras(CAMERAS_OF_FINLAND);
 }

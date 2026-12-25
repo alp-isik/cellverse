@@ -1,4 +1,4 @@
-// Makes src/cameras/stations.json, once: every road camera station of Finland, from Fintraffic / digitraffic.fi (CC BY 4.0).
+// Makes src/cameras/finland/stations.json, once: every road camera station of Finland, from Fintraffic / digitraffic.fi (CC BY 4.0).
 // The names of the towns stand only in the page of each station. So it asks 811 times, one each 1.1 seconds, because the
 // service allows 60 requests a minute. That takes 15 minutes. It keeps the answers in tools/data/, so a second run asks for
 // nothing: delete that folder for a new list.
@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 const SERVICE = "https://tie.digitraffic.fi/api/weathercam/v1/stations";
 const ANSWERS = new URL("data/stations/", import.meta.url);
-const OUT = new URL("../src/cameras/stations.json", import.meta.url);
+const OUT = new URL("../src/cameras/finland/stations.json", import.meta.url);
 const WAIT_MS = 1100;
 // This view looks straight down on the road.
 const ROAD_SURFACE = "Tienpinta";
