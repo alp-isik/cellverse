@@ -5,7 +5,6 @@
 ## Now
 
 **First, the second round on the globe page:**
-- The dots: another color, and each one exactly on its place on the Earth.
 - The Earth turns as the real one does, with its tilt, and the page says where the sun stands. Watched is the example.
 - The plus only over the globe. Beside it, the normal mouse.
 - Nothing jumps between the globe, a place and a camera: the name, the facts, the search and the buttons keep one spot, on the left. The globe stands on the right.
@@ -49,7 +48,7 @@
 - **A click opens a camera within 100 km, else it says that none is near.** Why: a jump to another country would feel broken.
 - **Random and the tour go only to the good cameras,** picked by eye (`good-views.js`), and in the dark only to those with light. A round takes at most 3 cameras of one source, and the next one comes from another source than the last. Why: most road cameras show only a road, and the tour should feel like the world, not like one country.
 - **The dots are small, round and sharp, and keep their size on the screen.** Where many cameras stand close, only those with room around them have a dot, the good ones first, and more come from nearer (`dot-gaps.js`). Why: 811 half see-through dots in Finland looked like a blurry spot from far.
-- **The dots are green** (`#3ddc84`), with a thin dark ring. Why: nothing else on the Earth has this color, by day, by night and on clouds. Mint and rose are out, violet and blue get lost, white and yellow look like city lights.
+- **Each dot is a small sharp core in a soft glow, orchid pink** (`#f07ad8`, `dot-style.js`), and it lies flat on the ground: thinner toward the edge of the globe, lit by the day, a small lamp at night. Why: it belongs to the place, and nothing else on the Earth has this color. White and amber look like city lights, green like land, blue like sea.
 - **The mouse is a flat plus,** a cursor of the browser. Why: it is never late, it does not bend with the Earth, and it is there beside the globe too. The plus that the app draws only marks a place that someone searched, or where the keyboard looks.
 - **The globe can be thrown.** It turns on and comes to rest in about two seconds, and a touch stops it.
 - **The places of the whole world are in two files of our own,** from GeoNames: 4,107 big ones at the start, 61,065 small ones when someone comes close or searches. Why: a fast start, and no outside search service.

@@ -241,7 +241,7 @@ async function startCameras() {
   lists.cameras = await loadCameras();
   search.listsHaveCome();
   const color = getComputedStyle(canvas).getPropertyValue("--camera-dot");
-  lists.dots = createCameraDots(globe, lists.cameras, color);
+  lists.dots = createCameraDots(globe, lists.cameras, color, earth.uniforms.uSun.value);
   followAddress();
   addEventListener("hashchange", followAddress);
 }

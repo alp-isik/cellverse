@@ -1,6 +1,6 @@
 // Answers for the open services, saved once, so pictures and tests ask nobody. It runs in the page before the app.
 // The address can hold: ?at=2026-12-25T12:00Z for another moment, ?line=fast or ?line=slow for a normal line and a slow phone line, ?broken=pictures (or
-// weather, or clouds) for a service that is down, and ?dots=ff7f9f for another color of the camera dots.
+// weather, or clouds) for a service that is down, and ?dots=ff7f9f for another color of the camera dots, and ?style=1 to 4 for another style of them.
 {
   const wanted = new URLSearchParams(location.search);
   const CAMERAS = [

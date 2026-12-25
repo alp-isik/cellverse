@@ -6,6 +6,11 @@ export function savedAnswers() {
   return {
     name: "saved-answers",
     config: () => ({ server: { headers: { "Content-Security-Policy": RULE } } }),
+    // ?style= in the address tries other dots.
+    load: (id) =>
+      id.endsWith("/src/globe/dot-style.js")
+        ? 'export * from "/tests/saved/dot-styles.js";'
+        : undefined,
     transformIndexHtml: () => [
       { tag: "script", attrs: { src: "/tests/saved/saved-answers.js" }, injectTo: "head-prepend" },
     ],
