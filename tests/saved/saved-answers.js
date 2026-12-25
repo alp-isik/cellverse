@@ -26,9 +26,13 @@
     "www.vegagerdin.is": "reynisfjall",
     "phenocam.nau.edu": "vermilion-cliffs",
     "izana.aemet.es": "teide",
+    "camera.mics.kaiho.mlit.go.jp": "raoul-island",
     "gml.noaa.gov": "south-pole",
     "app.projecte4estacions.com": "vall-de-nuria",
     "www.ctio.noirlab.edu": "paranal",
+    "www.meteogalicia.gal": "teide",
+    "meteo.arso.gov.si": "vall-de-nuria",
+    "dadesobertes.fgc.cat": "vall-de-nuria",
   };
   // A volcano without a saved picture shows Redoubt.
   const VOLCANOES = ["kilauea-v1-cam", "kilauea-kw-cam", "shishaldin_brpk", "redoubt", "ys-lake"];
