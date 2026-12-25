@@ -27,6 +27,7 @@
     "phenocam.nau.edu": "vermilion-cliffs",
     "izana.aemet.es": "teide",
     "gml.noaa.gov": "south-pole",
+    "www.nps.gov": "vermilion-cliffs",
     "app.projecte4estacions.com": "vall-de-nuria",
     "www.ctio.noirlab.edu": "paranal",
   };
@@ -71,6 +72,10 @@
       const size = picture === "current-medium.jpg" ? "-small" : "";
       const name = VOLCANOES.includes(camera) ? camera : "redoubt";
       return { file: `cameras/${name}${size}.jpg`, part: "pictures" };
+    }
+    if (hostname === "usgs-nims-images.s3.amazonaws.com") {
+      const size = pathname.startsWith("/thumbnail/") ? "-small" : "";
+      return { file: `cameras/lees-ferry${size}.jpg`, part: "pictures" };
     }
     if (hostname === "opendata.dwd.de") {
       const size = pathname.endsWith("_400.jpg") ? "-small" : "";

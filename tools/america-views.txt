@@ -1,0 +1,108 @@
+# The cameras of the Americas that are worth a long look, each one picked by eye from the lists of its source.
+# build-america.js reads this file. One line is one camera:
+#   view | name | spot | options
+# view: what the source calls the camera. The options, each one only where it is needed:
+#   good: random and the tour go there. on, in: the word before the name, in place of "at".
+#   top 9, bottom 4: the crop, in percent. focus 0.3: where the best part is, for a phone held upright.
+#   at 48.5,-114.0: the place, where the source gives none or a wrong one. zone America/Adak: the time zone, where the nearest town
+#   has another one. parks: the National Park Service owns this one.
+
+[rivers]
+AZ_Bright_Angel_Creek_below_Ribbon_Falls_in_Gcnp_US | Bright Angel Creek | Deep in the Grand Canyon, Arizona, United States | good, focus 0.45, zone America/Phoenix
+AZ_Colorado_River_at_Lees_Ferry_Upstream | Lees Ferry | The Colorado River under red cliffs, Arizona, United States | good
+CA_Merced_River_at_Happy_Isles_Bridge_Yosemite | Happy Isles | The Merced River in Yosemite, California, United States | good, focus 0.6
+CA_San_Andreas_Lake_A_Dam_nr_Millbrae | San Andreas Lake | On the fault line by San Francisco, California, United States | good
+CA_Santa_Cruz_Dream_Inn_C1 | Santa Cruz | The pier on Monterey Bay, California, United States | good, in
+CA_Sunset_State_Beach_C1 | Sunset State Beach | The waves of Monterey Bay, California, United States | good
+CO_Big_Thompson_bl_Moraine_Park_nr_Estes_Park | Moraine Park | The Big Thompson River in the Rocky Mountains, Colorado, United States | good
+CO_Colorado_River_below_Baker_Gulch_nr_Grand_Lake | Baker Gulch | The young Colorado River in the Rocky Mountains, United States | good, focus 0.6
+CO_Colorado_River_near_Coloradoutah_State_Line | Ruby Canyon | The Colorado River at the border of Colorado and Utah, United States |
+CO_Colorado_River_near_Kremmling_Control_View | Kremmling | The Colorado River above Gore Canyon, Colorado, United States | good
+CO_Moffat_Tunnel_CAM | Fraser River | A mountain stream by Winter Park, Colorado, United States | good, focus 0.6
+CO_South_Platte_River_Blw_Brush_Crk_near_Trumbull_Upstream | South Platte River | In its canyon by Trumbull, Colorado, United States | focus 0.6
+CO_Uncompahgre_River_near_Ridgway | Uncompahgre River | Red hills by Ridgway, Colorado, United States | good, focus 0.6
+GA_Savannah_River_at_USACE_Dock_at_Savannah | Savannah | The river and the harbor of Savannah, Georgia, United States | good, in
+MN_Little_Fork_River_at_Littlefork | Little Fork River | The north woods of Minnesota, United States | good
+MN_Mississippi_River_below_Lock_and_Dam_2_at_Hastings | Hastings | The Mississippi River and its red bridge, Minnesota, United States | top 4, focus 0.4
+MN_Tributary_To_Lk_Superior_By_CO_7_near_Grand_Marais | Grand Marais | The shore of Lake Superior, Minnesota, United States | good, focus 0.6, zone America/Chicago
+MO_Missouri_River_at_Hermann | Hermann | The Missouri River, Missouri, United States | good
+MT_Yellowstone_River_Fish_Bypass_Channel_near_Intake | Intake | The Yellowstone River, Montana, United States | good, top 4, bottom 5
+ND_Little_Missouri_River_at_Medora | Medora | The Little Missouri River in the badlands, North Dakota, United States | good
+ND_Missouri_River_at_Bismarck | Bismarck | The Missouri River, North Dakota, United States |
+NE_Platte_River_near_Schuyler | Platte River | The wide river of the plains by Schuyler, Nebraska, United States | good, bottom 4
+NJ_Passaic_River_abv_Beatties_Dam_at_Little_Falls | Little Falls | The Passaic River, New Jersey, United States | good, focus 0.4
+NV_S_Fk_Humboldt_Rv_Abv_Tenmile_Ck_nr_Elko | South Fork Humboldt River | The high desert by Elko, Nevada, United States
+NV_Truckee_Rv_at_Vista | Truckee River | The desert hills by Reno, Nevada, United States | good
+NY_Hudson_River_below_Poughkeepsie | Poughkeepsie | The Hudson River, New York, United States | good, focus 0.6
+OH_Muskingum_River_at_McConnelsville | Muskingum River | The hills of McConnelsville, Ohio, United States | good, focus 0.7
+OK_Illinois_River_near_Moodys | Illinois River | The Ozark hills by Moodys, Oklahoma, United States | good
+OR_North_Santiam_River_at_Piety_Island_in_Detroit_Lake | Detroit Lake | A lake in the Cascade Range, Oregon, United States | good, bottom 6
+OR_Sprague_River_near_Chiloquin | Sprague River | The forest by Chiloquin, Oregon, United States | good
+SD_Cheyenne_River_at_Red_Shirt | Red Shirt | The Cheyenne River by the badlands, South Dakota, United States | good
+TX_Medina_Lake_near_San_Antonio | Medina Lake | The hill country by San Antonio, Texas, United States | good
+TX_Trinity_Rv_at_Dallas | Dallas | The skyline from the park on the Trinity River, Texas, United States | in, focus 0.4
+UT_Colorado_River_near_Cisco | Cisco | The Colorado River in the red desert, Utah, United States | good
+UT_San_Juan_River_near_Bluff | Mexican Hat | The bridge over the San Juan River, Utah, United States | good
+WI_Chippewa_River_at_Durand | Chippewa River | The hills by Durand, Wisconsin, United States | good, focus 0.4
+WI_Devils_Lake_near_Baraboo | Devil's Lake | The cliffs by Baraboo, Wisconsin, United States | good
+
+[nature]
+NEON.D01.BART.DP1.00033 | White Mountains | The forest of Bartlett, New Hampshire, United States | good, in, top 6.5
+NEON.D08.BLWA.DP1.20002 | Black Warrior River | Alabama, United States | good, top 9
+castlevalley | Castle Valley | The red cliffs by Moab, Utah, United States | good, in, top 4
+bnzrichfen | Bonanza Creek | A fen by the Tanana River, Alaska | good, top 9, focus 0.6
+dangermondjalama | Jalama | The hills by Point Conception, California, United States | good, top 9
+jacksonforestparlin | Jackson Forest | The redwoods of Mendocino, California, United States | good, in, top 9, focus 0.6
+lacclair | Lac Clair | The hills of Quebec, Canada | good, top 9, focus 0.6
+laclaflamme | Lac Laflamme | A lake in the northern forest of Quebec, Canada | good, top 9
+norriepoint | Norrie Point | The Hudson River, New York, United States | good, top 9
+sagehen | Sagehen Creek | The forest by Lake Tahoe, California, United States | good, top 9
+sendadarwinforest | Senda Darwin | The rainforest on the island of Chiloé, Chile | top 9
+snodgrass1 | Snodgrass Mountain | The aspens by Crested Butte, Colorado, United States | good, on, top 9
+vallesponderosapine | Valles Caldera | The pines in an old volcano, New Mexico, United States | good, in, top 4
+windriverunderstory | Wind River | Under the old trees of the Cascade Range, Washington, United States | good, top 9
+
+[volcanoes]
+cleveland_clcl | Mount Cleveland | A volcano in the Aleutian Islands, Alaska | good, top 5, zone America/Adak
+cleveland_clco | Mount Cleveland | The volcano over the sea, seen from the east, Alaska | good, top 3, zone America/Adak
+gsitkin_gsig | Great Sitkin | A volcano on its own island, Alaska | good, top 4, zone America/Adak
+iliamna_ilcb | Iliamna | A volcano by Cook Inlet, Alaska | good, top 5
+iliamna_ive | Iliamna | The glaciers from near, Alaska | top 5
+kanaga_kimd | Kanaga | A volcano at the end of its island, Alaska | good, top 3, zone America/Adak
+katmai_kabu | Katmai Pass | Volcanoes and ash, Alaska | in, top 3
+pavlof_ps1a | Pavlof | Two volcanoes side by side, Alaska | good, top 5, zone America/Anchorage
+shishaldin_wtug2 | Shishaldin | The perfect cone, seen from the west, Alaska | good, top 3
+rainier-puyallup-drainage | Mount Rainier | The volcano and its valleys, Washington, United States | good
+msh-edifice | Mount St. Helens | The crater from Johnston Ridge, Washington, United States | good
+msh-westwall | Mount St. Helens | The wall of the crater, Washington, United States | at 46.2155,-122.1763
+threesis-blackbutte | Black Butte | A lake and the Three Sisters, Oregon, United States | good
+kilauea-v2-cam | Kilauea | Hawaii, camera V2 | good, at 19.4163,-155.2709
+mauna-loa-mdl-cam | Mauna Loa | Hawaii, the southwest rift | at 19.3617,-155.6337
+rainier-mountain | Paradise | Mount Rainier over its meadows, Washington, United States | good, parks, bottom 3
+crater-sinnott | Crater Lake | The deepest lake of the United States, Oregon | good, parks
+
+[parks]
+gumo/gumo2.jpg | El Capitan | Guadalupe Mountains, Texas, United States | good, at 31.8590,-104.8440, focus 0.4
+romo/longs_peak.jpg | Longs Peak | Rocky Mountains, Colorado, United States | good, at 40.2716,-105.5565
+romo/glacier_basin.jpeg | Glacier Basin | Rocky Mountains, Colorado, United States | good, at 40.3287,-105.5950, bottom 9
+romo/alpine_visitor_center.jpg | Fall River Pass | On top of the Rocky Mountains, Colorado, United States | good, at 40.4409,-105.7540
+glac/LakeMcDonald1.jpg | Lake McDonald | Glacier National Park, Montana, United States | good, at 48.5285,-113.9955
+glac/ApgarLookout-01.jpg | Apgar Mountain | Glacier National Park, Montana, United States | good, on, at 48.5186,-114.0203, focus 0.7
+glac/MiddleForkBridge.jpg | West Glacier | The Flathead River, Montana, United States | at 48.4959,-113.9780, focus 0.4
+glac/StMaryPTZ.jpg | St. Mary | Glacier National Park, Montana, United States | good, at 48.7474,-113.4385, focus 0.7
+bost/se-ts.jpeg | Boston | The skyline from the Bunker Hill Monument, United States | good, in, at 42.3763,-71.0608
+boha/west-001.jpeg | Boston Light | The oldest light station of the United States | good, at 42.3279,-70.8901, focus 0.4
+whis/VC-Cam.jpg | Whiskeytown Lake | The Klamath Mountains, California, United States | good, at 40.6150,-122.5202
+redw/Jed_Smith.jpg | Jedediah Smith Redwoods | Between the giant trees, California, United States | good, in, at 41.7985,-124.0840
+redw/Bald_Hills.jpg | Bald Hills | Over Redwood Creek, California, United States | good, in, at 41.1513,-123.8830
+isro/mottsw.jpg | Isle Royale | An island in Lake Superior, Michigan, United States | good, on, at 48.1114,-88.5384, top 5
+zion/camera2.jpg | Zion | The Towers of the Virgin, Utah, United States | good, in, at 37.2085,-112.9820
+joda/PaintedHills.jpg | Painted Hills | John Day Fossil Beds, Oregon, United States | good, at 44.6540,-120.2520
+glba/BartlettLagoon.jpg | Bartlett Lagoon | Glacier Bay, Alaska | good, at 58.4560,-135.8680, focus 0.6
+glba/BartlettDock.jpg | Bartlett Cove | Glacier Bay, Alaska | good, at 58.4550,-135.8880
+hale/HaleSummitCamCrater.jpg | Haleakalā | The crater over the clouds, Maui, Hawaii | good, at 20.7100,-156.2530, bottom 5
+blca/srvc.jpg | Black Canyon | The canyon of the Gunnison River, Colorado, United States | good, at 38.5549,-107.6860, focus 0.6
+neri/image.jpg | New River Gorge | The view from Canyon Rim, West Virginia, United States | at 38.0672,-81.0780, bottom 5
+glca/ww2.jpg | Lake Powell | Wahweap, Arizona, United States | good, at 36.9953,-111.4860
+glca/po1.jpg | Paria Canyon | The plateau over Lees Ferry, Arizona, United States | good, at 36.8825,-111.5870
+deto/deto3.jpg | Devils Tower | Wyoming, United States | at 44.5905,-104.7150, focus 0.35
