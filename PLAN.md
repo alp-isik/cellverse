@@ -5,7 +5,12 @@
 ## Now
 
 1. **More cameras of the world.** Eleven stand outside of Finland. Africa and Asia have none, and South America has one. One camera is one entry in `src/cameras/world.js`. A source with many cameras gets its own folder, as Finland has.
-2. **Going online:** the address, and a check of every license.
+2. **Going online:** the address, and a check of every license. Before that:
+   - The built files need the MIT notice of three.js, its license asks for it.
+   - The app itself names ERA5 (Copernicus) and Natural Earth, for the snow. Now only the README does.
+   - Without WebGL the page shows a title and dead buttons: one line that says why.
+   - A camera that fails once is asked again while you stay on it.
+   - Try it on a real phone, in Safari and in Firefox.
 
 ## Next
 
