@@ -122,3 +122,12 @@ export function getGermanWeatherPictures(camera) {
   const start = `https://opendata.dwd.de/weather/webcam/${camera}/${camera}_latest`;
   return { smallPicture: `${start}_400.jpg`, fullPicture: `${start}_1920.jpg`, isImageOnly: true };
 }
+
+// view: the name of the camera and its direction, such as "reynisfjall_1".
+export const getIcelandicPictures = (view) => ({
+  smallPicture: null,
+  fullPicture: `https://www.vegagerdin.is/vgdata/vefmyndavelar/${view}.jpg`,
+  isImageOnly: true,
+  // Two black bars with text.
+  crop: { top: 6, bottom: 6 },
+});

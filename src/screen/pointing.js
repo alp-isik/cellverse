@@ -27,7 +27,6 @@ export function createPointing(globe, { getLists, plus, mark, openCamera, isCalm
   function findDot(place) {
     const { cameras, dots, roads } = getLists();
     const nearest = cameras.findNearest(place, dots?.isShown);
-    // Without a dot on the screen there is no number of km, and the other one stays.
     const road = roads?.cameras.findNearest(place, roads.dots.isShown);
     const { camera, km } = road?.km < nearest.km ? road : nearest;
     const pixels = km / (globe.getDegreesPerPixel() * DEGREES * EARTH_KM);

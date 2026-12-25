@@ -31,6 +31,23 @@ test("the address of a road camera is made from the number of its source, so it 
   expect(camera.fullPicture).toBe("https://kamera.atlas.vegvesen.no/api/images/0329002_1");
 });
 
+test("the pictures of Finland and Iceland stand at the address of their source", () => {
+  const finnish = roads.find(({ id }) => id === "road-finland-c0150301");
+  expect(finnish).toMatchObject({
+    name: "Inkoo",
+    zone: "Europe/Helsinki",
+    fullPicture: "https://weathercam.digitraffic.fi/C0150301.jpg",
+    smallPicture: "https://weathercam.digitraffic.fi/C0150301.jpg?thumbnail=true",
+  });
+  const icelandic = roads.find(({ id }) => id === "road-iceland-almannaskard-1");
+  expect(icelandic).toMatchObject({
+    name: "Höfn",
+    zone: "Atlantic/Reykjavik",
+    fullPicture: "https://www.vegagerdin.is/vgdata/vefmyndavelar/almannaskard_1.jpg",
+    isImageOnly: true,
+  });
+});
+
 test("a road camera is near Oslo, and never one of the good ones", () => {
   expect(createCameras(roads).findInTown(OSLO, 25).id).toBe("road-norway-0329002-1");
   expect(roads.some(({ isGood }) => isGood)).toBe(false);
@@ -39,6 +56,8 @@ test("a road camera is near Oslo, and never one of the good ones", () => {
 test("the source of the road cameras stands in the list of the sources, once", () => {
   const names = listSources([...roads, ...ROAD_COUNTRIES]).map(({ name }) => name);
   expect(names).toContain("The Norwegian Public Roads Administration");
+  expect(names).toContain("Fintraffic / digitraffic.fi");
+  expect(names).toContain("Icelandic Road and Coastal Administration (IRCA), road cameras");
   expect(new Set(names).size).toBe(names.length);
 });
 

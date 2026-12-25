@@ -1,9 +1,12 @@
 // The road cameras: for who looks at one place from near, or looks for a town that has no other camera. They are never in random or the
-// tour, and never on the globe from far. The list of each country loads only when someone comes so near.
+// tour, and never on the globe from far. The lists load only when someone needs them.
 //
 // A list is a file <country>.json with a row for each camera: [id, name, spot, latitude, longitude]. id: the number of the picture at
 // its source. name: the nearest town or place. spot: the road and its direction. The scripts tools/build-roads-*.js make them.
 // What each part of a camera means stands in ../cameras.js.
+import { FINNISH_ROADS, getFinnishPictures } from "../finland/pictures.js";
+import { ICELANDIC_ROADS, getIcelandicPictures } from "../world/sources.js";
+
 const NORWAY = "https://ogckart-sn1.atlas.vegvesen.no/datex_3_1/ows";
 const ONE_OF_NORWAY = new URLSearchParams({
   service: "WFS",
@@ -13,8 +16,8 @@ const ONE_OF_NORWAY = new URLSearchParams({
   outputFormat: "application/json",
 });
 
-// By country, and its name stands in the address of its cameras: do not change it. loadRows: its list. zone, source, crop: the same for
-// all of its cameras. getPictures(id): the parts of a camera that say where its picture is.
+// By country, and its name stands in the address of its cameras: do not change it. loadRows: its list. zone, source: the same for
+// all of its cameras. getPictures(id): the parts of a camera that say where its picture is, and what of it shows.
 const COUNTRIES = {
   norway: {
     loadRows: () => import("./norway.json"),
@@ -25,9 +28,9 @@ const COUNTRIES = {
       license: "NLOD 2.0",
       licenseLink: "https://data.norge.no/nlod/en/2.0",
     },
-    // A black strip with the road, the place and the time.
-    crop: { top: 5 },
     getPictures: (id) => ({
+      // A black strip with the road, the place and the time.
+      crop: { top: 5 },
       smallPicture: null,
       fullPicture: `https://kamera.atlas.vegvesen.no/api/images/${id}`,
       isImageOnly: true,
@@ -37,6 +40,18 @@ const COUNTRIES = {
         words: "videoOrImagesUnavailable",
       },
     }),
+  },
+  finland: {
+    loadRows: () => import("./finland.json"),
+    zone: "Europe/Helsinki",
+    source: FINNISH_ROADS,
+    getPictures: getFinnishPictures,
+  },
+  iceland: {
+    loadRows: () => import("./iceland.json"),
+    zone: "Atlantic/Reykjavik",
+    source: ICELANDIC_ROADS,
+    getPictures: getIcelandicPictures,
   },
 };
 
@@ -50,7 +65,7 @@ export const ROAD_COUNTRIES = Object.values(COUNTRIES);
 // "0329002_1" of Norway gives "road-norway-0329002-1".
 const toAddress = (country, id) => `${START}${country}-${id.toLowerCase().replaceAll("_", "-")}`;
 
-async function loadCountry([country, { loadRows, zone, source, crop, getPictures }]) {
+async function loadCountry([country, { loadRows, zone, source, getPictures }]) {
   const { default: rows } = await loadRows();
   return rows.map(([id, name, spot, latitude, longitude]) => ({
     id: toAddress(country, id),
@@ -60,7 +75,6 @@ async function loadCountry([country, { loadRows, zone, source, crop, getPictures
     longitude,
     zone,
     source,
-    crop,
     ...getPictures(id),
   }));
 }

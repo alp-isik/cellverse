@@ -5,7 +5,7 @@ import { CAMERAS_OF_JAPAN } from "../src/cameras/japan/japan.js";
 import { loadRoads } from "../src/cameras/roads/roads.js";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { GAP, LARGEST_RADIUS } from "../src/globe/dots/camera-dots.js";
-import { getGaps, getGapsBehind } from "../src/globe/dots/dot-gaps.js";
+import { getGaps } from "../src/globe/dots/dot-gaps.js";
 import { LIGHT, RING } from "../src/globe/dots/dot-style.js";
 import { toPoints } from "../src/globe/sphere.js";
 
@@ -79,7 +79,7 @@ test("the dot of a road camera never touches another dot, and gives way to every
   const count = roads.length / 3;
   // As if every tenth one was saved.
   const ranks = Array.from({ length: count }, (_, i) => (i % 10 === 0 ? 2 : 0));
-  const gaps = getGapsBehind(others, roads, ranks);
+  const gaps = getGaps(roads, ranks, others);
   expect(gaps.length).toBe(count);
   for (const distance of [4.6, 1.5, 1.2, 1.03]) {
     const least = (GAP * (distance - 1) * 0.536) / 900;

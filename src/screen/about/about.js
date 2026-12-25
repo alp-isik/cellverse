@@ -56,7 +56,7 @@ export function createAbout({ getCameras, lookAt, setCover, windowStep }) {
     get("about-count").textContent =
       cameras.length === 0
         ? "Each one is a live camera. Press a dot, and it fills the screen."
-        : `${cameras.length} live cameras and ${FILMS.length} live videos. Press a dot, and it fills the screen. From near, small dots show road cameras too.`;
+        : `${cameras.length} live cameras and ${FILMS.length} live videos. Press a dot, and it fills the screen. From near, small dots show the road cameras of Norway, Finland and Iceland too.`;
     get("about-sources").replaceChildren(
       ...listSources([...cameras, ...ROAD_COUNTRIES]).map(makeSource),
     );

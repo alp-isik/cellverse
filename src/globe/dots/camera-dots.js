@@ -16,7 +16,7 @@ import {
   ShaderMaterial,
   Vector3,
 } from "three";
-import { getGaps, getGapsBehind } from "./dot-gaps.js";
+import { getGaps } from "./dot-gaps.js";
 import { DOT_STYLE, LIGHT, SPREAD } from "./dot-style.js";
 import { DEGREES, toSpherePoint } from "../sphere.js";
 
@@ -72,8 +72,6 @@ void main() {
 // sun: the direction of the sun, from earth.js. inFront: the points of the other dots, for the quiet dots of the road cameras.
 export function createCameraDots(globe, { all, points }, dotColor, sun, inFront = null) {
   const isQuiet = inFront !== null;
-  const measure = (ranks) =>
-    isQuiet ? getGapsBehind(inFront, points, ranks) : getGaps(points, ranks);
   const corners = new PlaneGeometry(2, 2);
   const geometry = new InstancedBufferGeometry();
   geometry.index = corners.index;
@@ -83,7 +81,7 @@ export function createCameraDots(globe, { all, points }, dotColor, sun, inFront 
   geometry.setAttribute("good", new InstancedBufferAttribute(good, 1));
   const saved = new InstancedBufferAttribute(new Float32Array(all.length), 1);
   geometry.setAttribute("saved", saved);
-  let gaps = measure(good);
+  let gaps = getGaps(points, good, inFront ?? []);
   let isNear = !isQuiet;
   // How much of each dot shows, while it comes or goes.
   const shares = new InstancedBufferAttribute(new Float32Array(all.length), 1);
@@ -155,7 +153,8 @@ export function createCameraDots(globe, { all, points }, dotColor, sun, inFront 
         return;
       }
       saved.copyArray(next).needsUpdate = true;
-      gaps = measure(good.map((one, i) => one + 2 * next[i]));
+      const ranks = good.map((one, i) => one + 2 * next[i]);
+      gaps = getGaps(points, ranks, inFront ?? []);
       // No soft change here: a dot that comes would lie on the one that goes.
       shares.copyArray(gaps.map((_, i) => (hasRoom(i) ? 1 : 0))).needsUpdate = true;
       globe.requestDraw();
