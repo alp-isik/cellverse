@@ -551,8 +551,10 @@ function startWindy() {
 
 // As long as one of their dots shows, Windy asks for its words.
 function showWindyCredit() {
-  const hasDots = more.windy?.hasDots() && lists.more.includes(more.windy);
-  document.body.classList.toggle("has-windy", hasDots === true);
+  if (more.windy !== null) {
+    const hasDots = more.windy.hasDots() && lists.more.includes(more.windy);
+    document.body.classList.toggle("has-windy", hasDots);
+  }
 }
 
 const keepSavedWindy = () => windy.keep(savedList.getAddresses());

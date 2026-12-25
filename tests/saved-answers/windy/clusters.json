@@ -1,0 +1,78 @@
+[
+  {
+    "title": "Zagreb: Gyps Webcam - Zoo Live",
+    "viewCount": 665,
+    "webcamId": 1793909348,
+    "status": "active",
+    "lastUpdatedOn": "2026-12-25T23:33:38.000Z",
+    "clusterSize": 23,
+    "location": {
+      "city": "Zagreb",
+      "region": "City of Zagreb",
+      "region_code": "HR.21",
+      "country": "Croatia",
+      "country_code": "HR",
+      "continent": "Europe",
+      "continent_code": "EU",
+      "latitude": 45.8263,
+      "longitude": 16.01994
+    }
+  },
+  {
+    "title": "Villefranche-sur-Mer › West",
+    "viewCount": 6202,
+    "webcamId": 1793910194,
+    "status": "active",
+    "lastUpdatedOn": "2026-12-25T23:34:07.000Z",
+    "clusterSize": 85,
+    "location": {
+      "city": "Villefranche-sur-Mer",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "region_code": "FR.93",
+      "country": "France",
+      "country_code": "FR",
+      "continent": "Europe",
+      "continent_code": "EU",
+      "latitude": 43.70341,
+      "longitude": 7.31982
+    }
+  },
+  {
+    "title": "Citta di Castello › South-west: Azienda Agrituristica Frigino Città di Castello Agriturismo - Apennine Mountains",
+    "viewCount": 527,
+    "webcamId": 1793912431,
+    "status": "active",
+    "lastUpdatedOn": "2026-12-25T23:28:08.000Z",
+    "clusterSize": 101,
+    "location": {
+      "city": "Citta di Castello",
+      "region": "Umbria",
+      "region_code": "IT.18",
+      "country": "Italy",
+      "country_code": "IT",
+      "continent": "Europe",
+      "continent_code": "EU",
+      "latitude": 43.6097,
+      "longitude": 12.35657
+    }
+  },
+  {
+    "title": "Khumbupasanglahmu-04 › North-east: Mount Everest",
+    "viewCount": 186940,
+    "webcamId": 1652187391,
+    "status": "active",
+    "lastUpdatedOn": "2026-12-25T23:30:39.000Z",
+    "clusterSize": 1,
+    "location": {
+      "city": "unknown",
+      "region": "Koshi Province",
+      "region_code": "R10489132",
+      "country": "Nepal",
+      "country_code": "NP",
+      "continent": "Asia",
+      "continent_code": "AS",
+      "latitude": 27.81655,
+      "longitude": 86.72358
+    }
+  }
+]

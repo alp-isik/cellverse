@@ -8,6 +8,7 @@ import page from "./about.html?raw";
 import { ROAD_COUNTRIES } from "../../cameras/roads/roads.js";
 import { listSources } from "./sources.js";
 import { addTabs } from "./tabs.js";
+import { WINDY_SERVICE } from "../../windy/windy.js";
 
 const SECOND_MS = 1000;
 const HAS_OWN_ESCAPE = "#search, #youtube-question";
@@ -36,6 +37,7 @@ function makeSource({ name, link, license, licenseLink }) {
 export function createAbout({ getCameras, lookAt, setCover, windowStep }) {
   document.body.insertAdjacentHTML("beforeend", page);
   const dialog = get("about");
+  dialog.querySelectorAll(".for-windy").forEach((part) => (part.hidden = WINDY_SERVICE === ""));
   const looks = get("about-looks");
   const showTab = addTabs(dialog.querySelector("[role=tablist]"));
   get("about-films").append(...listSources(FILMS).map(makeSource));

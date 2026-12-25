@@ -95,7 +95,7 @@ export function createWindy({ service, getZone, getStorage }) {
   function readSaved() {
     try {
       const saved = JSON.parse(getStorage().getItem(SAVED_KEY));
-      return Array.isArray(saved) ? saved : [];
+      return Array.isArray(saved) ? saved.filter(Array.isArray) : [];
     } catch {
       return [];
     }
