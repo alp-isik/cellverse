@@ -2,16 +2,80 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#030410" />
     <meta name="darkreader-lock" />
-    <meta name="description" content="The real Earth as it is right now." />
+    <meta name="description" content="The real Earth as it is right now, with live open cameras." />
     <title>Meanwhile</title>
+    <link rel="icon" href="/icon.png" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/jost/jost-latin.woff2"
+      crossorigin
+    />
+    <link rel="preload" as="fetch" href="/globe/first/earth.webp" crossorigin />
+    <link rel="preload" as="fetch" href="/globe/first/lights.webp" crossorigin />
+    <link rel="preload" as="fetch" href="/globe/first/seasons.webp" crossorigin />
     <link rel="stylesheet" href="/src/page.css" />
   </head>
   <body>
-    <canvas id="globe" aria-label="The Earth, lit by the sun of this moment"></canvas>
-    <h1>Meanwhile</h1>
+    <main>
+      <canvas
+        id="globe"
+        tabindex="0"
+        role="application"
+        aria-label="The Earth as it is now. The arrow keys turn it, plus and minus zoom, and Enter opens the camera nearest to the middle."
+      ></canvas>
+      <div id="names" class="for-globe" aria-hidden="true"></div>
+      <p id="place-label" class="for-globe" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </p>
+      <div id="camera"></div>
+
+      <a id="back" class="button for-camera" href="#">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" /></svg>
+        <span>Back to the globe</span>
+      </a>
+
+      <section id="words">
+        <h1 id="title" tabindex="-1">Meanwhile</h1>
+        <p id="hint" class="for-globe">The Earth right now. Each <i></i> is a live camera.</p>
+        <p id="facts" class="for-camera"><span id="clock"></span><span id="weather"></span></p>
+        <p id="picture-facts" class="for-camera"><span id="spot"></span><span id="age"></span></p>
+        <p id="note" role="status"></p>
+      </section>
+
+      <div id="controls">
+        <button id="random" class="button" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M3 7h3c5 0 7 10 12 10h3M3 17h3c1.8 0 3.2-1.3 4.4-3M13.6 10c1.2-1.7 2.6-3 4.4-3h3M18 4l3 3-3 3M18 14l3 3-3 3"
+            />
+          </svg>
+          <span>Random camera</span>
+        </button>
+        <button id="tour" class="button" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="play" d="M8 5.5v13l10.5-6.5z" />
+            <path class="stop" d="M7 7h10v10H7z" />
+          </svg>
+          <span>Play tour</span>
+        </button>
+      </div>
+
+      <p class="credits for-globe">
+        Earth<span id="cloud-day"></span>: <a href="https://earthdata.nasa.gov/gibs">NASA GIBS</a>.
+        Places: <a href="https://www.geonames.org/">GeoNames</a>. Weather:
+        <a href="https://open-meteo.com/">Open-Meteo</a>.
+      </p>
+      <p class="credits for-camera">
+        Picture: <a id="picture-source"></a>, <a id="picture-license"></a
+        ><span id="picture-crop"></span>. Weather: <a href="https://open-meteo.com/">Open-Meteo</a>.
+      </p>
+    </main>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

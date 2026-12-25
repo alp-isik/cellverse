@@ -1,21 +1,423 @@
+@font-face {
+  font-family: Jost;
+  font-weight: 200 500;
+  font-display: block;
+  src: url("/fonts/jost/jost-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: Jost;
+  font-weight: 200 500;
+  font-display: block;
+  src: url("/fonts/jost/jost-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+/* The whole app is space at night, so there is one set of colors. */
+:root {
+  --space: #030410;
+  --text: #f2f5f8;
+  --quiet: #b4bfcc;
+  --line: rgb(255 255 255 / 0.22);
+  --button: rgb(8 14 28 / 0.55);
+  --button-hover: rgb(30 42 66 / 0.75);
+  --camera-dot: #70ebcd;
+  --side: max(1.25rem, env(safe-area-inset-left));
+  --bottom: max(1.25rem, env(safe-area-inset-bottom));
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
   overflow: hidden;
-  background: #05070a;
-  color: #eef2f4;
-  font-family: system-ui, sans-serif;
+  background: var(--space);
+  color: var(--text);
+  font:
+    400 1rem/1.5 Jost,
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-canvas {
-  display: block;
-  width: 100vw;
-  height: 100dvh;
-}
-
+p,
 h1 {
-  position: fixed;
-  bottom: 24px;
-  left: 32px;
   margin: 0;
-  font-weight: 400;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+/* ---------- The globe ---------- */
+
+#globe {
+  display: block;
+  width: 100%;
+  height: 100dvh;
+  cursor: none;
+  touch-action: none;
+}
+
+#globe:focus-visible {
+  outline-offset: -4px;
+}
+
+/* A script gives it the focus, nobody can press it. */
+#title:focus {
+  outline: none;
+}
+
+#globe.is-held {
+  cursor: grabbing;
+}
+
+#names,
+#camera {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#names {
+  color: var(--text);
+  font-size: 0.875rem;
+}
+
+/* A name moves with its place, by transform only. Its point lies in the corner that moves. */
+#names span {
+  position: absolute;
+  top: -0.75em;
+  left: var(--gap);
+  opacity: 0;
+  line-height: 1.5;
+  text-shadow:
+    0 0 2px rgb(0 8 20 / 0.9),
+    0 0 8px rgb(0 8 20 / 0.7);
+  white-space: nowrap;
+  transition: opacity 200ms;
+  will-change: transform;
+}
+
+#names span::before {
+  position: absolute;
+  top: calc(50% - 1.5px);
+  left: calc(-1 * var(--gap) - 1.5px);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--text);
+  content: "";
+}
+
+#place-label {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.6em;
+  opacity: 0;
+  pointer-events: none;
+  text-shadow:
+    0 0 3px rgb(0 8 20 / 1),
+    0 0 12px rgb(0 8 20 / 0.9);
+  white-space: nowrap;
+  transition: opacity 120ms;
+  will-change: transform;
+}
+
+#place-label.is-on {
+  opacity: 1;
+}
+
+#place-label span {
+  position: relative;
+  top: 14px;
+  left: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+#place-label span:first-child {
+  grid-column: 1 / -1;
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+#place-label.is-left {
+  translate: -100% 0;
+}
+
+#place-label.is-left span {
+  left: -18px;
+}
+
+/* ---------- The camera ---------- */
+
+#camera {
+  container-type: size;
+}
+
+/* The picture fills the window. camera-view.js gives the parts to cut off (0 to 1), the ratio of the rest, and its focus. */
+#camera img {
+  --shown-width: max(100cqw, 100cqh * var(--ratio));
+  --shown-height: calc(var(--shown-width) / var(--ratio));
+  --width: calc(var(--shown-width) / (1 - var(--left) - var(--right)));
+  --height: calc(var(--shown-height) / (1 - var(--top) - var(--bottom)));
+
+  position: absolute;
+  top: calc((100cqh - var(--shown-height)) / 2 - var(--top) * var(--height));
+  left: calc((100cqw - var(--shown-width)) * var(--focus) - var(--left) * var(--width));
+  width: var(--width);
+  height: var(--height);
+  clip-path: inset(
+    calc(var(--top) * 100%) calc(var(--right) * 100%) calc(var(--bottom) * 100%)
+      calc(var(--left) * 100%)
+  );
+  animation: come 400ms ease-out;
+}
+
+#camera .is-blurred {
+  filter: blur(10px);
+  /* The soft edge of the blur lies outside too. */
+  transform: scale(1.04);
+}
+
+#camera .is-leaving {
+  opacity: 0;
+  transition: opacity 400ms ease-out;
+}
+
+@keyframes come {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A shade under the words, so they read well on a white road too. */
+#camera::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(to top, rgb(3 4 16 / 0.82), rgb(3 4 16 / 0.45) 22%, transparent 46%),
+    linear-gradient(to bottom, rgb(3 4 16 / 0.4), transparent 16%);
+  content: "";
+  opacity: 0;
+  transition: opacity 400ms;
+}
+
+.is-in-camera #camera::after {
+  opacity: 1;
+}
+
+/* ---------- The words ---------- */
+
+#words {
+  position: fixed;
+  bottom: var(--bottom);
+  left: var(--side);
+  max-width: min(60rem, calc(100% - 2 * var(--side)));
+  pointer-events: none;
+  text-shadow: 0 0 12px rgb(3 4 16 / 0.6);
+}
+
+/* From near the Earth fills the window: a soft shade keeps the words easy to read. In space nobody sees it. */
+#words::before,
+#controls::before {
+  position: absolute;
+  inset: -3.5rem -7rem -5rem;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(3 4 16 / 0.72), rgb(3 4 16 / 0.4) 60%, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+/* The camera has a shade of its own. */
+.is-in-camera :is(#words, #controls)::before {
+  display: none;
+}
+
+/* This one also lies under the credits. */
+#controls::before {
+  bottom: -8rem;
+}
+
+#title {
+  font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4.5rem);
+  font-weight: 300;
+  letter-spacing: -0.015em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+#hint i {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-inline: 0.1em;
+  border-radius: 50%;
+  background: var(--camera-dot);
+}
+
+#facts {
+  display: flex;
+  gap: 0.75em;
+  min-height: 1.5em;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.75rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 300;
+}
+
+#picture-facts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1em;
+}
+
+#age,
+#note {
+  color: var(--quiet);
+}
+
+#note {
+  min-height: 1.5em;
+}
+
+/* What belongs only to the globe, or only to a camera. */
+body:not(.is-in-camera) .for-camera,
+.is-in-camera .for-globe {
+  display: none;
+}
+
+/* ---------- Buttons and credits ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.4rem 0 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--button);
+  color: var(--text);
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms;
+}
+
+.button svg {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.button:active {
+  background: var(--button-hover);
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background: var(--button-hover);
+  }
+}
+
+#back {
+  position: fixed;
+  top: max(1.25rem, env(safe-area-inset-top));
+  left: var(--side);
+}
+
+#controls {
+  position: fixed;
+  right: var(--side);
+  bottom: calc(var(--bottom) + 2.25rem);
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* Both words lie in one place, so the button keeps its width. */
+#tour span {
+  min-width: 4.4em;
+  text-align: left;
+}
+
+#tour .stop,
+#tour.is-on .play {
+  display: none;
+}
+
+#tour.is-on .stop {
+  display: inline;
+}
+
+.credits {
+  position: fixed;
+  right: var(--side);
+  bottom: var(--bottom);
+  color: var(--quiet);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  text-shadow: 0 0 6px var(--space);
+}
+
+/* The words, the buttons and the credits lie under each other when they do not fit side by side. A phone on its side has no room
+   for that. */
+@media (max-width: 60rem) and (min-height: 30rem) {
+  #words {
+    bottom: calc(var(--bottom) + 6.25rem);
+  }
+
+  #controls,
+  .credits {
+    right: auto;
+    left: var(--side);
+  }
+
+  #controls {
+    bottom: calc(var(--bottom) + 2.75rem);
+  }
+
+  .credits {
+    max-width: calc(100% - 2 * var(--side));
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-height: 30rem) {
+  #words {
+    bottom: calc(var(--bottom) + 1.5rem);
+  }
+}
+
+@media (max-width: 23rem) {
+  .button {
+    gap: 0.4rem;
+    padding-inline: 0.7rem 0.9rem;
+    font-size: 0.875rem;
+  }
+
+  #controls {
+    gap: 0.5rem;
+  }
 }
