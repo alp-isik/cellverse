@@ -40,17 +40,6 @@ export const FILMS = [
     isGoodAtNight: false,
   },
   {
-    id: "live-long-beach",
-    name: "Long Beach",
-    spot: "A coral reef in the aquarium, California",
-    latitude: 33.76,
-    longitude: -118.2,
-    zone: "America/Los_Angeles",
-    youtube: "DHUnz4dyb54",
-    by: "Explore Live Nature Cams",
-    isGoodAtNight: true,
-  },
-  {
     id: "live-santiaguito",
     before: "at",
     name: "Santiaguito",
