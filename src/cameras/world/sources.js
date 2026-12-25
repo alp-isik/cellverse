@@ -43,6 +43,11 @@ export const GERMAN_WEATHER = {
   link: "https://www.dwd.de/",
   ...CC_BY,
 };
+export const ICELANDIC_ROADS = {
+  name: "Icelandic Road and Coastal Administration (IRCA), road cameras",
+  link: "https://www.vegagerdin.is/",
+  ...CC_BY,
+};
 
 // The plants and seasons of the world: science stations send their pictures to this network.
 export const PHENOCAM = { name: "PhenoCam Network", link: "https://phenocam.nau.edu/", ...CC_BY };
