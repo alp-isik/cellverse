@@ -8,6 +8,7 @@ import { SOUTH_AMERICA } from "./south-america.js";
 import { AFRICA } from "./africa.js";
 import { MIDDLE_EAST } from "./middle-east.js";
 import { EUROPE } from "./europe.js";
+import { NORDIC } from "./nordic.js";
 
 const WATCH = "https://www.youtube.com/watch?v=";
 export const YOUTUBE_TERMS = "https://www.youtube.com/t/terms";
@@ -168,6 +169,7 @@ export const FILMS = [
   ...AFRICA,
   ...MIDDLE_EAST,
   ...EUROPE,
+  ...NORDIC,
 ].map(toFilm);
 
 export const isFilm = (camera) => camera.youtube !== undefined;
