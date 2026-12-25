@@ -34,4 +34,16 @@ export const MIDDLE_EAST = [
     by: "Istanbul Airport",
     isGoodAtNight: true,
   },
+  {
+    // The dot is at its district, İkizdere. The camera turns.
+    id: "live-golyayla",
+    name: "Gölyayla",
+    spot: "Wooden houses high above the Black Sea coast, Turkey",
+    latitude: 40.71,
+    longitude: 40.62,
+    zone: "Europe/Istanbul",
+    youtube: "ymqixbFxGpg",
+    by: "Gölyayla Canlı Yayın",
+    isGoodAtNight: false,
+  },
 ];
