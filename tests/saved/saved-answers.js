@@ -24,7 +24,14 @@
     "www.eso.org": "paranal",
     "images.geonet.org.nz": "raoul-island",
     "www.vegagerdin.is": "reynisfjall",
+    "phenocam.nau.edu": "vermilion-cliffs",
+    "izana.aemet.es": "teide",
+    "gml.noaa.gov": "south-pole",
+    "app.projecte4estacions.com": "vall-de-nuria",
+    "www.ctio.noirlab.edu": "paranal",
   };
+  // A volcano without a saved picture shows Redoubt.
+  const VOLCANOES = ["kilauea-v1-cam", "kilauea-kw-cam", "shishaldin_brpk", "redoubt", "ys-lake"];
   const LATENCY_MS = { fast: 60, slow: 560 };
   const BYTES_PER_MS = { fast: 2500, slow: 200 };
   const PICTURE_AGE_MS = 4 * 60 * 1000;
@@ -68,7 +75,8 @@
     if (hostname === "volcview.wr.usgs.gov") {
       const [camera, picture] = pathname.split("/").slice(-2);
       const size = picture === "current-medium.jpg" ? "-small" : "";
-      return { file: `cameras/${camera}${size}.jpg`, part: "pictures" };
+      const name = VOLCANOES.includes(camera) ? camera : "redoubt";
+      return { file: `cameras/${name}${size}.jpg`, part: "pictures" };
     }
     if (hostname === "opendata.dwd.de") {
       const size = pathname.endsWith("_400.jpg") ? "-small" : "";

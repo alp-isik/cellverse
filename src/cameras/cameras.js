@@ -50,10 +50,12 @@ export function createCameras(all) {
   // A new row of the good cameras that see something now, in a mixed order without two of the same source side by side.
   function mixRow(date) {
     const open = good.filter((camera) => isWorthALook(camera, date));
-    let mixed = takeAFew(shuffle(open));
+    // Mixed again after the choice, or a source with many cameras would fill the start of the row.
+    const mix = () => shuffle(takeAFew(shuffle(open)));
+    let mixed = mix();
     // With only one or two sources there may be no such order.
     for (let i = 0; i < MIX_TRIES && hasNeighbors([last ?? {}, ...mixed]); i++) {
-      mixed = takeAFew(shuffle(open));
+      mixed = mix();
     }
     return mixed;
   }
