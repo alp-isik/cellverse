@@ -111,21 +111,48 @@ vec4 readPart(highp sampler2DArray pile, float size, vec3 at, float pixel) {
   return mix(plain, low.y * upper + high.y * lower, soft);
 }
 
+// The city lights at a place, as readPart gives them. Near the edge of a part its neighbor lies in another picture, and bright lights
+// would end there in a line. So there each of the 16 pixels around the place is looked up by itself.
+float readLamps(int level, vec4 at, vec2 inMap, float pixel) {
+  vec2 fromEdge = min(at.xy, 1.0 - at.xy) * LAMP_PIXELS;
+  if (min(fromEdge.x, fromEdge.y) > 2.0 || pixel * LAMP_PIXELS > 0.7) {
+    return readPart(uLamps, LAMP_PIXELS, at.xyz, pixel).r;
+  }
+  vec2 spot = inMap * LAMP_PIXELS - 0.5;
+  ivec2 corner = ivec2(floor(spot));
+  vec2 f = fract(spot);
+  mat4 curve = mat4(1.0, 4.0, 1.0, 0.0, -3.0, 0.0, 3.0, 0.0, 3.0, -6.0, 3.0, 0.0, -1.0, 3.0, -3.0, 1.0) / 6.0;
+  vec4 across = curve * vec4(1.0, f.x, f.x * f.x, f.x * f.x * f.x);
+  vec4 down = curve * vec4(1.0, f.y, f.y * f.y, f.y * f.y * f.y);
+  float light = 0.0;
+  float all = 0.0;
+  for (int i = 0; i < 16; i++) {
+    ivec2 dot = corner + ivec2(i % 4, i / 4) - 1;
+    ivec2 cell = ivec2(floor(vec2(dot) / LAMP_PIXELS));
+    vec2 part = lookUp(level, cell);
+    float weight = part.y > 0.0 ? across[i % 4] * down[i / 4] : 0.0;
+    light += weight * texelFetch(uLamps, ivec3(dot - cell * int(LAMP_PIXELS), int(part.x)), 0).r;
+    all += weight;
+  }
+  return light / max(0.001, all);
+}
+
 // Lays the sharp parts over the maps of the whole world, the finest on top. a: the lights of the cities. pixel: how much of the map
-// from north to south lies under one pixel of the screen.
-vec4 sharpen(vec4 map, vec2 uv, float mercator, float up, vec2 pixel, float share) {
+// from north to south lies under one pixel of the screen. coarse: gets the land without the parts of Sentinel-2.
+vec4 sharpen(vec4 map, vec2 uv, float mercator, float up, vec2 pixel, float share, out vec3 coarse) {
   vec4 land = vec4(0.0);
   float left = 1.0;
   for (int level = LAND_LEVELS - 1; level >= 0 && left > 0.01; level--) {
     vec4 at = findTile(level, uv, mercator);
     if (at.w > 0.0) {
       float inPart = pixel.x * LEVELS[level].y;
-      vec4 part = vec4(readPart(uGround, TILE_PIXELS, at.xyz, inPart).rgb, readPart(uLamps, LAMP_PIXELS, at.xyz, inPart).r);
+      vec4 part = vec4(readPart(uGround, TILE_PIXELS, at.xyz, inPart).rgb, readLamps(level, at, uv * LEVELS[level].xy, inPart));
       land += part * at.w * share * left;
       left *= 1.0 - at.w * share;
     }
   }
   map = land + map * left;
+  coarse = map.rgb;
   vec3 deep = vec3(0.0);
   left = 1.0;
   for (int level = ALL_LEVELS - 1; level >= LAND_LEVELS && left > 0.01; level--) {
@@ -161,7 +188,8 @@ void main() {
   float flatness = smoothstep(0.08, 0.25, facing);
   vec4 map = vec4(textureGrad(uEarth, uv, stepX, stepY).rgb, textureGrad(uLights, uv, stepX, stepY).r);
   vec2 pixel = vec2(length(vec2(dFdx(uv.y), dFdy(uv.y))), length(vec2(dFdx(mercator), dFdy(mercator))));
-  map = sharpen(map, uv, mercator, up, pixel, flatness);
+  vec3 coarse;
+  map = sharpen(map, uv, mercator, up, pixel, flatness, coarse);
   vec3 clean = map.rgb;
   float sea = seaIn(clean);
   vec3 ground = groundAt(clean, n.y, near);
@@ -171,7 +199,8 @@ void main() {
   float snow = snowAt(uv, n) * (1.0 - photoHere);
   // Dark forests look out of the snow.
   float forest = (1.0 - smoothstep(0.1, 0.3, lightness(ground))) * (1.0 - sea);
-  ground = mix(ground, vec3(0.8, 0.84, 0.88), min(1.0, snow) * (0.9 - 0.35 * forest));
+  // From near the soft map of the snow would hide the sharp land.
+  ground = mix(ground, vec3(0.8, 0.84, 0.88), min(1.0, snow) * (0.9 - mix(0.35, 0.8, near) * forest) * (1.0 - 0.5 * near));
 
   // The day fades softly into the night. A low sun gives a warm light.
   float day = smoothstep(-0.1, 0.16, height);
@@ -202,7 +231,18 @@ void main() {
   // The cities, each with a soft glow. At the edge of the ball they would run together to a bright line.
   float lamps = 1.3 * map.a + 0.7 * textureGrad(uLights, uv, stepX * 6.0, stepY * 6.0).r;
   lamps *= smoothstep(0.03, -0.13, height) * (1.0 - 0.5 * cover) * smoothstep(0.02, 0.45, facing);
-  night += vec3(1.0, 0.7, 0.4) * lamps + vec3(0.35, 0.4, 0.4) * lamps * lamps;
+  // From near the land carries the night, in the light of a full moon.
+  float moon = smoothstep(0.6, 0.12, up);
+  vec3 pale = pow(max(vec3(0.0), mix(vec3(lightness(ground)), ground, 0.45)), vec3(0.8));
+  vec3 moonlit = pale * vec3(0.2, 0.28, 0.43) * mix(1.0, 0.45, sea) * (0.7 + 0.5 * near) + vec3(0.006, 0.012, 0.03);
+  night = mix(night, moonlit, moon);
+  // The map of the lights has only 1 pixel for 2 km. So from near only the core of a town glows, and the ground breaks it up: roofs and
+  // streets are light, forests and water stay dark.
+  float detail = lightness(clean) / max(0.04, lightness(coarse));
+  float built = clamp(pow(detail, 2.5), 0.1, 2.2) * mix(0.35, 1.0, smoothstep(0.1, 0.4, lightness(clean))) * (1.0 - 0.8 * sea);
+  float core = smoothstep(mix(0.3, 0.44, moon), 0.62, map.a) * mix(0.55, 0.42, moon) * built * smoothstep(0.03, -0.13, height);
+  lamps = mix(lamps, core, moon);
+  night += mix(vec3(1.0, 0.7, 0.4), vec3(1.0, 0.8, 0.5), moon) * lamps + vec3(0.35, 0.4, 0.4) * lamps * lamps * (1.0 - 0.7 * moon);
 
   vec3 c = mix(night, lit, day);
   c += twilightAt(height) * (0.3 + 0.3 * cover + 0.5 * pow(1.0 - facing, 2.0));
