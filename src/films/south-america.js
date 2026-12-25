@@ -68,4 +68,16 @@ export const SOUTH_AMERICA = [
     by: "AmzLive",
     isGoodAtNight: false,
   },
+  {
+    id: "live-guiones",
+    before: "at",
+    name: "Playa Guiones",
+    spot: "Surfers and palms at Nosara, Costa Rica",
+    latitude: 9.95,
+    longitude: -85.66,
+    zone: "America/Costa_Rica",
+    youtube: "L7I4xvSNeLw",
+    by: "Vacation Nosara",
+    isGoodAtNight: false,
+  },
 ];
