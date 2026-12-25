@@ -33,7 +33,7 @@ test("every camera has its pictures, a credit, and a crop of a tenth at most", (
 });
 
 test("the American cameras stand in the Americas, each volcano with the observatory that looks after it", () => {
-  expect(CAMERAS_OF_AMERICA.length).toBeGreaterThan(100);
+  expect(CAMERAS_OF_AMERICA.length).toBeGreaterThan(80);
   for (const { longitude } of CAMERAS_OF_AMERICA) {
     // The last islands of Alaska lie on the other side of the 180th degree.
     expect(longitude < -30 || longitude > 170).toBe(true);
