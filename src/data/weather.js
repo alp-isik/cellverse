@@ -38,10 +38,10 @@ async function ask(address) {
     throw new Error(`${address} answered ${response.status}`);
   }
   const { temperature_2m: degrees, weather_code: code } = (await response.json()).current;
-  return { temperature: formatTemperature(degrees), words: nameWeather(code) };
+  return { degrees, words: nameWeather(code) };
 }
 
-// Gives { temperature, words }, or null when the service does not answer.
+// Gives { degrees, words }, or null when the service does not answer.
 export function getWeather({ latitude, longitude }) {
   const params = new URLSearchParams({
     latitude: latitude.toFixed(2),
