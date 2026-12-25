@@ -41,14 +41,18 @@ export function createPlaces(big, loadSmall) {
       const { index, km } = findNearest(places.points, at);
       return { place: places.all[index], km };
     },
-    // Adds the small places behind the big ones, one time, however often it is asked.
+    // Adds the small places behind the big ones, one time, however often it is asked. Gives true when they are here.
     addSmall() {
       loading ??= loadSmall().then(
         (small) => {
           places.all = [...places.all, ...small];
           places.points = joinPoints(places.points, toPoints(small));
+          return true;
         },
-        () => (loading = null),
+        () => {
+          loading = null;
+          return false;
+        },
       );
       return loading;
     },

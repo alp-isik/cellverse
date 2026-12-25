@@ -26,7 +26,8 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
   let results = [];
   let searched = "";
   let chosen = 0;
-  let hasStarted = false;
+  let isFilling = false;
+  let hasAll = false;
   let frame = 0;
 
   const isOpen = () => !line.hidden;
@@ -40,6 +41,8 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
       text.removeAttribute("aria-activedescendant");
     } else {
       text.setAttribute("aria-activedescendant", item.id);
+      // On a phone on its side the list scrolls.
+      item.scrollIntoView({ block: "nearest" });
     }
   }
 
@@ -64,31 +67,41 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
     list.hidden = results.length === 0;
     text.setAttribute("aria-expanded", results.length > 0);
     const isNothing = text.value.trim() !== "" && results.length === 0;
-    message.textContent = isNothing ? "No place with this name." : "";
+    const answer = hasAll
+      ? "No place with this name."
+      : "Not found yet: not all names have loaded.";
+    message.textContent = isNothing ? answer : "";
     showChosen();
   }
 
-  // The big places can be found at once, the small ones as soon as they are here.
+  function searchAgain() {
+    if (isOpen()) {
+      search();
+    }
+  }
+
+  // The big places can be found at once, the small ones as soon as they are here. When they do not come, the next key tries again.
   async function fill() {
     const { cameras, places } = getLists();
-    if (hasStarted || cameras === null || places === null) {
+    if (isFilling || hasAll || cameras === null || places === null) {
       return;
     }
-    hasStarted = true;
+    isFilling = true;
     const big = places.all;
     entries = [
       ...toCountryEntries(big),
       ...big.map(toPlaceEntry),
       ...cameras.all.map(toCameraEntry),
     ];
-    await places.addSmall();
+    searchAgain();
+    const hasSmall = await places.addSmall();
     for (let start = big.length; start < places.all.length; start += PORTION) {
       entries.push(...places.all.slice(start, start + PORTION).map(toPlaceEntry));
       await takeBreath();
     }
-    if (isOpen()) {
-      search();
-    }
+    isFilling = false;
+    hasAll = hasSmall;
+    searchAgain();
   }
 
   function open() {
@@ -175,4 +188,9 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
       open();
     }
   });
+
+  return {
+    // For who opened the search before the lists were here.
+    listsHaveCome: () => isOpen() && fill(),
+  };
 }

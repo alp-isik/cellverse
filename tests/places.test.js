@@ -40,9 +40,9 @@ test("the small places come behind the big ones, and make the nearest place near
 test("when the small places do not come, the big ones stay and a later try can work", async () => {
   const answers = [Promise.reject(new Error("no line")), Promise.resolve(small)];
   const places = createPlaces(big, () => answers.shift());
-  await places.addSmall();
+  expect(await places.addSmall()).toBe(false);
   expect(places.all).toHaveLength(big.length);
-  await places.addSmall();
+  expect(await places.addSmall()).toBe(true);
   expect(places.all).toHaveLength(big.length + small.length);
 });
 
