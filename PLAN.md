@@ -6,7 +6,7 @@
 
 **First, the second round on the globe page:**
 
-- A switch between pictures and live video, later, in the row with the round buttons.
+- Live video: the space station (`1NnJYU17ulc`). It has no fixed place, so it needs a dot that moves.
 - More for the saved cameras: their picture and local time in the list, taking one out there with Undo, their number on the button, and a dot with a thin light ring.
 - A quiet way to turn the globe to the sun and to the moon. Why: the moon is in view in only 4% of the first looks.
 - "How this works", as on Watched: a short panel that says what the globe shows and where it all comes from.
@@ -84,7 +84,12 @@
 - **Random and the tour are round buttons with only an icon,** as high as the search. Their name and key (R and T) come over them for a mouse and for the keyboard. While the tour plays, its button is lit in blue with a stop sign. Later buttons take the same form. Why: with words they were too big.
 - **When nobody does anything, only the picture stays, like the screen of a game** (`rest-clock.js`, `quiet-screen.js`). After 10 seconds the buttons, the names, the sources and the mouse fade away. The place with its clock, UTC and the number of cameras stay, and in a camera the credit of the picture, because its license asks for that. UTC glides down to the last line, so it never hangs over an empty room. After a button it takes 15 seconds, in the tour 5. Any input brings all of it back at once on the same spot, and the first tap only does that. It never goes while someone searches, reads a panel, uses the keyboard, rests the mouse on a button, or waits for a picture. Only the button of the tour does not hold it: who starts the tour leaves the mouse there and leans back. Why: it is a screensaver, but it must never take a button away from someone who wants it.
 - **Nothing else starts by itself:** no sound, no film, no jump to another place. The visitor starts everything, and stops it with the same button. Why: a page that starts something takes the control away.
+- **Live video is a switch, and pictures are the default** (`src/films/`). With live video on, the dots, the search, random, the tour (2 minutes at each place) and the number at the top right know only the films. A film has the parts of a camera (`films.js`), so all of them take it as it is. An address of a film or of a camera sets the switch.
+- **Nothing ever lies over the player of YouTube, also not the names of the buttons or what the search finds.** The film moves beside the search while someone searches. Why: the terms of YouTube, and a film with words on it is not calm. What YouTube shows itself stays: its title and buttons for the first seconds, and its logo.
+- **Before the first film one sentence says that YouTube gets data,** and nothing loads from there before the yes. The player comes from youtube-nocookie.com and speaks with the app by messages (`player.js`), so no script of YouTube runs in the page.
+- **A film with an error, or that does not start in 20 seconds, gets a short line,** and the tour goes on. A film that plays an older hour jumps to now.
+- **Nova Scotia Webcams stays out:** its license needs a yes first.
 - **Saved cameras live only in the browser of the visitor** (`src/saved/`): the addresses, the newest first, no account. The star stands next to the way back, because it belongs to this one camera, and the row stays the same everywhere. The list opens over the row, as what the search finds. "Play these" shows with 2 or more, and that tour takes them in their order, also in the dark. A camera that is gone is left out, and its address stays in case it comes back. Why: people come back to the places they like.
-- **Few things on the screen:** quiet dots that belong to the Earth, no cards, no small windows, and in the row never more than the search and three buttons.
+- **Few things on the screen:** quiet dots that belong to the Earth, no cards, no small windows, and in the row never more than the search and four buttons.
 - **Google Earth is out:** its satellite tiles are blocked for new accounts in the EEA, and nothing may be stored.
 - **Tests and tools never ask a live service.** They use saved answers.
