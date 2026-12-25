@@ -128,16 +128,4 @@ export const LATIN_AMERICA = [
     by: "Vision-Environnement",
     isGoodAtNight: false,
   },
-  {
-    // The camera turns.
-    id: "live-providenciales",
-    name: "Providenciales",
-    spot: "The turquoise channel at Leeward, Turks and Caicos Islands",
-    latitude: 21.82,
-    longitude: -72.13,
-    zone: "America/Grand_Turk",
-    youtube: "qbAC7ob7t-8",
-    by: "Marius Vultur",
-    isGoodAtNight: false,
-  },
 ];
