@@ -2,6 +2,7 @@
 // (about 150 KB). A picture is { address, takenAtMs, loadedAtMs }: address shows it without a second load, and takenAtMs is null
 // when nobody can say when it was taken.
 import { getMinutesNow } from "../cameras/rhythm.js";
+import { isBlackPicture } from "./empty-picture.js";
 
 const ANSWER_MS = 20000;
 // The word if a camera is down is not worth a longer wait.
@@ -15,7 +16,7 @@ const KEEP_MS = 3 * MINUTE_MS;
 // { atMs, picture } by web address.
 const kept = new Map();
 
-async function load(address) {
+async function load(address, { timeHeader = "last-modified" }) {
   const response = await fetch(address, {
     signal: AbortSignal.timeout(ANSWER_MS),
     priority: "high",
@@ -23,7 +24,7 @@ async function load(address) {
   if (!response.ok) {
     throw new Error(`${address} answered ${response.status}`);
   }
-  const takenAtMs = Date.parse(response.headers.get("last-modified"));
+  const takenAtMs = Date.parse(response.headers.get(timeHeader));
   return {
     address: URL.createObjectURL(await response.blob()),
     takenAtMs: Number.isNaN(takenAtMs) ? null : takenAtMs,
@@ -32,13 +33,13 @@ async function load(address) {
 }
 
 // For a source with a new address for each picture: its page names the newest picture first.
-async function loadFromPage(page) {
+async function loadFromPage(page, camera) {
   const response = await fetch(page, { signal: AbortSignal.timeout(ANSWER_MS) });
   const [newest] = (await response.text()).match(/[\w./-]+\.jpg/) ?? [];
   if (!response.ok || newest === undefined) {
     throw new Error(`${page} names no picture`);
   }
-  return load(new URL(newest, page).href);
+  return load(new URL(newest, page).href, camera);
 }
 
 // The browser keeps a picture by its address. Without a new one the page would get the old picture again. When it is known how often a
@@ -79,6 +80,9 @@ async function loadAsImage(address, camera) {
     setTimeout(() => reject(new Error(`${address} did not answer`)), ANSWER_MS);
   });
   await Promise.all([loading, refuseDown(camera)]);
+  if (camera.cardWidth !== undefined && image.naturalWidth === camera.cardWidth) {
+    throw new Error(`${address} is the notice of a camera that is down`);
+  }
   // The image goes along, so the browser keeps it for who shows the address.
   return { address: newest.href, takenAtMs: null, loadedAtMs: Date.now(), image };
 }
@@ -102,10 +106,10 @@ function forgetOld() {
 }
 
 // Loads one time, however many ask. After an error the next one may try again.
-function loadOnce(address, loadIt) {
+function loadOnce(address, loadIt, camera) {
   forgetOld();
   if (!kept.has(address)) {
-    const picture = loadIt(address);
+    const picture = loadIt(address, camera);
     kept.set(address, { atMs: Date.now(), picture });
     picture.catch(() => {
       // A newer question may stand there by now.
@@ -117,14 +121,13 @@ function loadOnce(address, loadIt) {
   return kept.get(address).picture;
 }
 
-const chooseLoader = (camera) =>
-  camera.isImageOnly ? (address) => loadAsImage(address, camera) : load;
+const chooseLoader = ({ isImageOnly }) => (isImageOnly ? loadAsImage : load);
 
 export async function getSmallPicture(camera) {
   if (camera.smallPicture === null) {
     throw new Error("This camera has no small picture");
   }
-  return loadOnce(camera.smallPicture, chooseLoader(camera));
+  return loadOnce(camera.smallPicture, chooseLoader(camera), camera);
 }
 
 // When a camera is down, its source may answer a grey card in place of an error. A card has no time, and a real picture has one.
@@ -153,8 +156,12 @@ export async function getFullPicture(camera) {
   const picture = await loadOnce(
     fullPicture,
     camera.isNamedInPage ? loadFromPage : chooseLoader(camera),
+    camera,
   );
   refuseCard(picture, camera, fullPicture);
+  if (camera.isBlackWhenDown && (await isBlackPicture(picture))) {
+    throw new Error(`${fullPicture} is black`);
+  }
   return picture;
 }
 

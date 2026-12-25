@@ -17,6 +17,8 @@ const LEAST_CONTRAST = 0.07;
 const DARK_MEAN = 80;
 const LAMP_LIGHT = 30;
 const LEAST_LAMPS = 3;
+// A black picture has some noise from its JPEG.
+const BLACK_LIGHT = 16;
 
 const getMean = (numbers) => numbers.reduce((sum, number) => sum + number, 0) / numbers.length;
 
@@ -73,8 +75,14 @@ export function isEmpty(pixels) {
   return getContrast(toBlocks(rows), mean) < LEAST_CONTRAST;
 }
 
+// Not even one lamp. Fog and a night with one light are not black.
+export const isBlack = (pixels) =>
+  getRows(pixels)
+    .flat()
+    .every((light) => light < BLACK_LIGHT);
+
 // address: of a picture that is loaded already, and that the page may read.
-export async function isEmptyPicture({ address }) {
+async function readPixels({ address }) {
   const image = new Image();
   image.src = address;
   await image.decode();
@@ -84,5 +92,8 @@ export async function isEmptyPicture({ address }) {
   const context = canvas.getContext("2d", { willReadFrequently: true });
   context.imageSmoothingQuality = "high";
   context.drawImage(image, 0, 0, WIDTH, HEIGHT);
-  return isEmpty(context.getImageData(0, 0, WIDTH, HEIGHT).data);
+  return context.getImageData(0, 0, WIDTH, HEIGHT).data;
 }
+
+export const isEmptyPicture = async (picture) => isEmpty(await readPixels(picture));
+export const isBlackPicture = async (picture) => isBlack(await readPixels(picture));

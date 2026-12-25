@@ -3,7 +3,12 @@
 import { createCameraView } from "./cameras/camera-view.js";
 import { createCameras, loadCameras } from "./cameras/cameras.js";
 import { createNextCamera } from "./cameras/next-camera.js";
-import { isRoadAddress, loadRoads } from "./cameras/roads/roads.js";
+import {
+  ROAD_COUNTRY_NAMES,
+  findRoadCountry,
+  listRoadCountries,
+  loadRoads,
+} from "./cameras/roads/roads.js";
 import { getFullPicture } from "./data/camera-pictures.js";
 import { createFilmScreen } from "./films/film-screen.js";
 import { FILMS, isFilm } from "./films/films.js";
@@ -23,12 +28,14 @@ import { addHands } from "./globe/hands.js";
 import { getLook } from "./globe/looks.js";
 import { createPlus } from "./globe/plus.js";
 import { createSpace } from "./globe/sky/space.js";
+import { DEGREES, EARTH_KM } from "./globe/sphere.js";
 import { createTurn } from "./globe/turn.js";
 import { createNames } from "./places/names.js";
 import { loadPlaces } from "./places/places.js";
 import { createSavedList } from "./saved/saved-list.js";
 import { createSavedPanel } from "./saved/saved-panel.js";
 import { createStar } from "./saved/star.js";
+import { takeBreath } from "./take-breath.js";
 import { createAbout } from "./screen/about/about.js";
 import { startGlobeCredit } from "./screen/credits.js";
 import { getLabelBox, updateLabel } from "./screen/place-label.js";
@@ -94,8 +101,10 @@ const lists = { cameras: null, places: null, dots: null, roads: null };
 // { cameras, dots } of each kind.
 const kinds = { all: null, pictures: null, films: null };
 let kind = "all";
-// { cameras, dots } of the road cameras, as soon as someone needed them.
+// { cameras, dots } of the road cameras of the countries that someone needed so far.
 let roads = null;
+// Their names.
+const roadCountriesHere = new Set();
 
 // The camera or the film with this address, or null.
 const findCamera = (id) =>
@@ -225,7 +234,7 @@ function followAddress() {
     }
   } else {
     cameraView.close();
-    if (isRoadAddress(id) && roads === null) {
+    if (isWaitingForRoads(id)) {
       showNoCameras();
     } else {
       showNote(id === "" ? "" : "There is no camera at this address.");
@@ -240,11 +249,18 @@ function followAddress() {
   document.documentElement.classList.remove("is-opening");
 }
 
+// The address is one of a road camera, and the list of its country is not here.
+function isWaitingForRoads(id) {
+  const country = findRoadCountry(id);
+  return country !== null && !roadCountriesHere.has(country);
+}
+
 // A road camera waits for its list.
 async function hearAddress() {
   const { hash } = location;
-  if (isRoadAddress(hash.slice(1)) && roads === null) {
-    await askRoads();
+  const id = hash.slice(1);
+  if (isWaitingForRoads(id)) {
+    await askRoads([findRoadCountry(id)]);
     if (location.hash !== hash) {
       return;
     }
@@ -326,34 +342,48 @@ const kindSwitch = createKindSwitch(chooseKind);
 
 // ---------- The road cameras, for who looks at one place ----------
 
-let roadsLoading = null;
+// By country: a promise that gives true when its list is here.
+const roadsLoading = new Map();
+let lastTurn = Promise.resolve();
 
-async function startRoads() {
-  const countries = (await loadRoads()).map((list) => createCameras(list));
-  const cameras = createCameras(countries.flatMap(({ all }) => all));
+async function startRoads(country) {
+  const cameras = createCameras(await loadRoads(country));
+  // The dots of two countries never come in one frame.
+  lastTurn = lastTurn.then(takeBreath);
+  await lastTurn;
   const addSome = (some, inFront) => addDots(some, inFront).dots;
-  const dots = await createRoadDots(countries, kinds.all.cameras.points, addSome);
-  roads = { cameras, dots };
+  const dots = roads?.dots ?? createRoadDots(kinds.all.cameras.points, addSome);
+  dots.add(cameras);
+  roads = { cameras: createCameras([...(roads?.cameras.all ?? []), ...cameras.all]), dots };
+  roadCountriesHere.add(country);
   lists.roads = kind === "films" ? null : roads;
   roads.dots.setVisible(lists.roads !== null);
   showSavedDots();
   savedPanel.listsHaveCome();
 }
 
-// Loads them one time, however often it is asked. Gives true when they are here. The other cameras come first.
-async function askRoads() {
+function askRoadsOf(country) {
+  if (!roadsLoading.has(country)) {
+    const loading = startRoads(country).then(
+      () => true,
+      (error) => {
+        console.error(error);
+        roadsLoading.delete(country);
+        return false;
+      },
+    );
+    roadsLoading.set(country, loading);
+  }
+  return roadsLoading.get(country);
+}
+
+// Loads the list of each country one time, however often it is asked. Gives true when all are here. The other cameras come first.
+async function askRoads(countries) {
   if (kinds.all === null) {
     return false;
   }
-  roadsLoading ??= startRoads().then(
-    () => true,
-    (error) => {
-      console.error(error);
-      roadsLoading = null;
-      return false;
-    },
-  );
-  return roadsLoading;
+  const answers = await Promise.all(countries.map(askRoadsOf));
+  return answers.every((isHere) => isHere);
 }
 
 // ---------- The search ----------
@@ -368,7 +398,7 @@ function showPlace({ place, spot, isCountry }) {
 
 // The nearest road camera of a town, or null.
 async function findRoadInTown(place) {
-  await askRoads();
+  await askRoads(listRoadCountries(place, SAME_PLACE_KM));
   return lists.roads?.cameras.findInTown(place, SAME_PLACE_KM) ?? null;
 }
 
@@ -399,8 +429,6 @@ const search = createSearch({
   goToCamera: (camera) => goTo(camera, FROM_FAR),
   goToPlace,
 });
-// Who searches may soon need them.
-document.getElementById("search-text").addEventListener("focus", askRoads);
 
 // ---------- The window About, and the way to what it tells about ----------
 
@@ -478,9 +506,8 @@ function showSavedDots() {
 
 // A saved road camera has its line in the list, and its dot.
 async function askSavedRoads() {
-  if (savedList.getAddresses().some(isRoadAddress)) {
-    await askRoads();
-  }
+  const countries = savedList.getAddresses().map(findRoadCountry);
+  await askRoads([...new Set(countries)].filter((country) => country !== null));
 }
 
 function goToNextSaved() {
@@ -566,7 +593,17 @@ function createNearAsk(ask) {
 }
 
 const askSmallWhenNear = createNearAsk(() => lists.places.addSmall());
-const askRoadsWhenNear = createNearAsk(askRoads);
+// One for each country, by its name.
+const roadAsks = ROAD_COUNTRY_NAMES.map((country) => [
+  country,
+  createNearAsk(() => askRoads([country])),
+]);
+
+// The countries that the window shows a part of.
+function listRoadCountriesInView() {
+  const kmPerPixel = globe.getDegreesPerPixel() * DEGREES * EARTH_KM;
+  return listRoadCountries(globe.view, (Math.max(innerWidth, innerHeight) / 2) * kmPerPixel);
+}
 
 globe.onFrame(() => {
   const isOnGlobe = cameraView.getCamera() === null;
@@ -574,7 +611,11 @@ globe.onFrame(() => {
   const isAtPlace = document.body.classList.contains("is-at-place");
   const isNearRoads = distance < (isAtPlace ? ROADS_AT_PLACE_DISTANCE : ROADS_DISTANCE);
   askSmallWhenNear(isOnGlobe && distance < NEAR_DISTANCE && lists.places !== null);
-  askRoadsWhenNear(isOnGlobe && isNearRoads && lists.cameras !== null && kind !== "films");
+  const mayAskRoads = isOnGlobe && isNearRoads && lists.cameras !== null && kind !== "films";
+  const countries = mayAskRoads ? listRoadCountriesInView() : [];
+  for (const [country, askWhenNear] of roadAsks) {
+    askWhenNear(countries.includes(country));
+  }
   roads?.dots.setNear(isNearRoads);
 });
 

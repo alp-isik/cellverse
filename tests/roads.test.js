@@ -1,25 +1,32 @@
 // The road cameras: what each one holds, which one a town opens, and what a camera that is down shows.
 import { afterEach, expect, test, vi } from "vitest";
 import { createCameras, loadCameras } from "../src/cameras/cameras.js";
-import { ROAD_COUNTRIES, isRoadAddress, loadRoads } from "../src/cameras/roads/roads.js";
+import {
+  ROAD_COUNTRIES,
+  ROAD_COUNTRY_NAMES,
+  findRoadCountry,
+  listRoadCountries,
+  loadRoads,
+} from "../src/cameras/roads/roads.js";
 import { getFullPicture } from "../src/data/camera-pictures.js";
+import { isBlack } from "../src/data/empty-picture.js";
 import { listSources } from "../src/screen/about/sources.js";
 
 const OSLO = { latitude: 59.913, longitude: 10.746 };
-const roads = (await loadRoads()).flat();
+const lists = await Promise.all(ROAD_COUNTRY_NAMES.map(loadRoads));
+const roads = lists.flat();
+const findRoad = (address) => roads.find(({ id }) => id === address);
 
 afterEach(() => vi.unstubAllGlobals());
 
 test("each road camera has an address of its own, a place, a real time zone and a secure picture", async () => {
   const { all } = await loadCameras();
-  expect(all.some(({ id }) => isRoadAddress(id))).toBe(false);
+  expect(all.some(({ id }) => findRoadCountry(id) !== null)).toBe(false);
   expect(new Set(roads.map(({ id }) => id)).size).toBe(roads.length);
-  for (const { id, name, spot, latitude, longitude, zone, fullPicture } of roads) {
-    expect(isRoadAddress(id)).toBe(true);
+  for (const { id, name, spot, zone, fullPicture } of roads) {
     expect(id).toMatch(/^[a-z0-9-]+$/);
     expect(name).not.toBe("");
     expect(spot).not.toBe("");
-    expect(latitude > 54 && latitude < 72 && longitude > -25 && longitude < 32).toBe(true);
     expect(() => new Intl.DateTimeFormat("en", { timeZone: zone })).not.toThrow();
     expect(fullPicture).toMatch(/^https:\/\//);
   }
@@ -48,6 +55,59 @@ test("the pictures of Finland and Iceland stand at the address of their source",
   });
 });
 
+test("each road camera leads back to its country, and the search and the view find that country at its place", () => {
+  ROAD_COUNTRY_NAMES.forEach((country, i) => {
+    for (const camera of lists[i]) {
+      expect(findRoadCountry(camera.id)).toBe(country);
+      expect(listRoadCountries(camera, 1)).toContain(country);
+    }
+  });
+  expect(findRoadCountry("road-nowhere-1")).toBeNull();
+  expect(findRoadCountry("teide")).toBeNull();
+});
+
+test("only the country of a place is near it", () => {
+  const near = (latitude, longitude, km = 25) => listRoadCountries({ latitude, longitude }, km);
+  expect(near(OSLO.latitude, OSLO.longitude)).toEqual(["norway"]);
+  expect(near(49.28, -123.12)).toEqual(["british-columbia"]);
+  expect(near(41.59, -93.62)).toEqual(["iowa"]);
+  // Omaha is on the other side of the river.
+  expect(near(41.26, -95.94)).toEqual(["iowa"]);
+  expect(near(30.27, -97.74)).toEqual(["austin"]);
+  expect(near(38.7, -9.1)).toEqual([]);
+  expect(near(61, 9, 550)).toEqual(["norway"]);
+});
+
+test("the pictures of North America stand at the address of their source", () => {
+  expect(findRoad("road-british-columbia-10")).toMatchObject({
+    name: "Fort St. John",
+    fullPicture: "https://www.drivebc.ca/images/10.jpg",
+  });
+  expect(findRoad("road-iowa-metro-80tv010hd")).toMatchObject({
+    name: "Council Bluffs",
+    zone: "America/Chicago",
+    fullPicture: "https://atmsqf.iowadot.gov/snapshots/public/metro/80tv010hd.jpeg",
+  });
+  expect(findRoad("road-austin-1042")).toMatchObject({
+    name: "Austin",
+    zone: "America/Chicago",
+    fullPicture: "https://cctv.austinmobility.io/image/1042.jpg",
+  });
+});
+
+test("the mountains in the southeast of British Columbia have the time of Alberta", () => {
+  const list = lists[ROAD_COUNTRY_NAMES.indexOf("british-columbia")];
+  const getZones = (name) => [
+    ...new Set(list.filter((camera) => camera.name === name).map(({ zone }) => zone)),
+  ];
+  for (const name of ["Golden", "Cranbrook", "Fernie"]) {
+    expect(getZones(name)).toEqual(["America/Edmonton"]);
+  }
+  for (const name of ["Creston", "Revelstoke", "Kelowna", "Fort St. John"]) {
+    expect(getZones(name)).toEqual(["America/Vancouver"]);
+  }
+});
+
 test("a road camera is near Oslo, and never one of the good ones", () => {
   expect(createCameras(roads).findInTown(OSLO, 25).id).toBe("road-norway-0329002-1");
   expect(roads.some(({ isGood }) => isGood)).toBe(false);
@@ -58,6 +118,11 @@ test("the source of the road cameras stands in the list of the sources, once", (
   expect(names).toContain("The Norwegian Public Roads Administration");
   expect(names).toContain("Fintraffic / digitraffic.fi");
   expect(names).toContain("Icelandic Road and Coastal Administration (IRCA), road cameras");
+  expect(names).toContain("Iowa Department of Transportation");
+  expect(names).toContain("City of Austin, Texas");
+  expect(names.join()).toContain(
+    "Contains information licensed under the Open Government Licence – British Columbia",
+  );
   expect(new Set(names).size).toBe(names.length);
 });
 
@@ -84,4 +149,56 @@ test("a camera that works shows its picture, also when nobody can say that it wo
   expect((await getFullPicture(second)).address).toContain(second.fullPicture);
   answer(() => Promise.reject(new TypeError("no line")));
   expect((await getFullPicture(third)).address).toContain(third.fullPicture);
+});
+
+test("the notice of a dead camera of Austin counts as failed, and a real picture shows", async () => {
+  const [dead, alive] = roads.filter(({ id }) => id.startsWith("road-austin-"));
+  let width = 320;
+  vi.stubGlobal(
+    "Image",
+    class {
+      naturalWidth = width;
+      set src(_) {
+        setTimeout(() => this.onload());
+      }
+    },
+  );
+  await expect(getFullPicture(dead)).rejects.toThrow("is down");
+  width = 1920;
+  expect((await getFullPicture(alive)).address).toContain(alive.fullPicture);
+});
+
+// light(x, y): the light of a pixel of the small copy that is judged, 128 x 72.
+const paint = (light) =>
+  Uint8ClampedArray.from({ length: 128 * 72 * 4 }, (_, i) =>
+    light(Math.floor(i / 4) % 128, Math.floor(i / 4 / 128)),
+  );
+const BLACK = paint(() => 0);
+
+test("a picture is black with the bar of its source, but not with one lamp or in fog", () => {
+  expect(isBlack(BLACK)).toBe(true);
+  expect(isBlack(paint((x, y) => (y >= 67 ? 200 : 3)))).toBe(true);
+  expect(isBlack(paint((x, y) => (x === 60 && y === 30 ? 90 : 3)))).toBe(false);
+  expect(isBlack(paint(() => 150))).toBe(false);
+});
+
+test("a black picture of British Columbia counts as failed, and a good one tells its time", async () => {
+  const [dead, alive] = roads.filter(({ id }) => id.startsWith("road-british-columbia-"));
+  let pixels = BLACK;
+  vi.stubGlobal(
+    "Image",
+    class {
+      decode = async () => {};
+    },
+  );
+  vi.stubGlobal("document", {
+    createElement: () => ({
+      getContext: () => ({ drawImage() {}, getImageData: () => ({ data: pixels }) }),
+    }),
+  });
+  const expires = "Fri, 25 Dec 2026 10:00:00 GMT";
+  vi.stubGlobal("fetch", async () => new Response("picture", { headers: { expires } }));
+  await expect(getFullPicture(dead)).rejects.toThrow("is black");
+  pixels = paint((x) => x);
+  expect((await getFullPicture(alive)).takenAtMs).toBe(Date.parse(expires));
 });

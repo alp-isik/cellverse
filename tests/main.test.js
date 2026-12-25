@@ -12,6 +12,7 @@ vi.mock("../src/globe/globe.js", () => ({
     onFrame: (frame) => (parts.frame = frame),
     requestDraw() {},
     pick: () => null,
+    getDegreesPerPixel: () => 0.01,
     view: parts.view,
   }),
 }));
@@ -49,13 +50,20 @@ vi.mock("../src/cameras/cameras.js", async (importOriginal) => {
   };
 });
 vi.mock("../src/cameras/roads/roads.js", () => ({
-  isRoadAddress: (id) => id.startsWith("road-"),
-  async loadRoads() {
-    parts.roadLoads += 1;
+  ROAD_COUNTRY_NAMES: ["norway", "iowa"],
+  findRoadCountry: (id) => /^road-(norway|iowa)-/.exec(id)?.[1] ?? null,
+  listRoadCountries: ({ longitude }) => {
+    if (longitude < -80) {
+      return ["iowa"];
+    }
+    return longitude > 0 ? ["norway"] : [];
+  },
+  async loadRoads(country) {
+    parts.roadLoads.push(country);
     if (!parts.canLoadRoads) {
       throw new Error("no line");
     }
-    return [[ROAD]];
+    return country === "norway" ? [ROAD] : [ROAD_OF_IOWA];
   },
 }));
 vi.mock("../src/search/search-box.js", () => ({
@@ -146,11 +154,19 @@ const ROAD = {
   ...CAMERA,
   isGood: false,
   isGoodAtNight: false,
-  id: "road-oslo",
+  id: "road-norway-oslo",
   name: "Oslo",
   latitude: 59.9,
   longitude: 10.7,
 };
+const ROAD_OF_IOWA = {
+  ...ROAD,
+  id: "road-iowa-ames",
+  name: "Ames",
+  latitude: 42,
+  longitude: -93.6,
+};
+const AMES = { name: "Ames", latitude: 42.03, longitude: -93.62, zone: "America/Chicago" };
 const OSLO = { name: "Oslo", latitude: 59.91, longitude: 10.75, zone: "Europe/Oslo" };
 const LISBON = { name: "Lisbon", latitude: 38.7, longitude: -9.1, zone: "Europe/Lisbon" };
 const FILM = "#live-kilauea";
@@ -223,7 +239,7 @@ beforeEach(async () => {
   Object.assign(parts, {
     canLoadCameras: true,
     canLoadRoads: true,
-    roadLoads: 0,
+    roadLoads: [],
     saysNoCameras: false,
     view: { distance: 4 },
     shown: null,
@@ -245,6 +261,8 @@ beforeEach(async () => {
     fonts: { ready: Promise.resolve() },
   });
   vi.stubGlobal("addEventListener", page.addEventListener.bind(page));
+  vi.stubGlobal("innerWidth", 1440);
+  vi.stubGlobal("innerHeight", 900);
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "" }));
   vi.stubGlobal("setInterval", nothing);
@@ -356,19 +374,43 @@ test("the list of the road cameras loads only when someone comes near", async ()
   document.body.classList.contains = () => false;
   parts.frame();
   await waitABit();
-  expect(parts.roadLoads).toBe(0);
-  parts.view.distance = 1.2;
+  expect(parts.roadLoads).toEqual([]);
+  // Near, but over the sea.
+  Object.assign(parts.view, { latitude: 40, longitude: -30, distance: 1.2 });
+  parts.frame();
+  await waitABit();
+  expect(parts.roadLoads).toEqual([]);
+  Object.assign(parts.view, { latitude: 61, longitude: 9 });
   parts.frame();
   parts.frame();
   await waitABit();
-  expect(parts.roadLoads).toBe(1);
+  expect(parts.roadLoads).toEqual(["norway"]);
+  Object.assign(parts.view, { latitude: 42, longitude: -93 });
+  parts.frame();
+  await waitABit();
+  expect(parts.roadLoads).toEqual(["norway", "iowa"]);
+});
+
+test("a search loads the list of its own country, and the one that was there stays", async () => {
+  await import("../src/main.js");
+  parts.goToPlace({ place: AMES, spot: "United States" });
+  await waitABit();
+  expect(location.hash).toBe("#road-iowa-ames");
+  expect(parts.roadLoads).toEqual(["iowa"]);
+  parts.goToPlace({ place: OSLO, spot: "Norway" });
+  await waitABit();
+  expect(location.hash).toBe("#road-norway-oslo");
+  history.back();
+  await waitABit();
+  expect(parts.shown.name).toBe("Ames");
+  expect(parts.roadLoads).toEqual(["iowa", "norway"]);
 });
 
 test("a town with no other camera opens its road camera", async () => {
   await import("../src/main.js");
   parts.goToPlace({ place: OSLO, spot: "Norway" });
   await waitABit();
-  expect(location.hash).toBe("#road-oslo");
+  expect(location.hash).toBe("#road-norway-oslo");
   expect(parts.shown.name).toBe("Oslo");
 });
 
@@ -377,7 +419,7 @@ test("a town with a camera of its own opens that one, and asks for no roads", as
   parts.goToPlace({ place: { ...CAMERA, latitude: 28.35 }, spot: "Spain" });
   await waitABit();
   expect(parts.shown).toBe(CAMERA);
-  expect(parts.roadLoads).toBe(0);
+  expect(parts.roadLoads).toEqual([]);
 });
 
 test("a searched town still shows when the road cameras do not come", async () => {
@@ -396,22 +438,22 @@ test("random and the tour never go to a road camera, also from one", async () =>
   ]) {
     parts.goToPlace({ place: OSLO, spot: "Norway" });
     await waitABit();
-    expect(parts.shown.id).toBe("road-oslo");
+    expect(parts.shown.id).toBe("road-norway-oslo");
     goOn();
     expect(parts.shown).toBe(CAMERA);
   }
 });
 
 test("a shared link opens a road camera", async () => {
-  steps = ["#road-oslo"];
+  steps = ["#road-norway-oslo"];
   await import("../src/main.js");
   await waitABit();
-  expect(parts.shown.id).toBe("road-oslo");
+  expect(parts.shown.id).toBe("road-norway-oslo");
   expect(parts.saysNoCameras).toBe(false);
 });
 
 test("a link to a road camera without its list says that the cameras did not load", async () => {
-  steps = ["#road-oslo"];
+  steps = ["#road-norway-oslo"];
   parts.canLoadRoads = false;
   await import("../src/main.js");
   await waitABit();
