@@ -1,0 +1,38 @@
+# The road cameras of Finland that are worth a long look, each one picked by eye out of all 2,251 views, from pictures taken by day.
+# From the south coast up to Lapland, the most beautiful one of each area. build-stations.js reads this file. One line is one camera:
+#   view | address | focus | night
+# view: what the source calls it. address: its name in the app, which never changes, so an old link stays right.
+# focus: where the best part of the picture is, from 0 (left) to 1 (right), for a phone held upright.
+# night: there is light to see something in the dark.
+
+C0162207 | raasepori | 0.7
+C0252608 | parainen-prostvik | 0.3
+C0352408 | kotka-kotkansaari | 0.6 | night
+C0352307 | mantyharju-vihantasalmi | 0.55
+C0356105 | savonlinna-punkaharju | 0.5
+C0351808 | savonlinna-kyronsalmi | 0.62
+C0650808 | savonlinna-laitaatsalmi | 0.45
+C0652108 | sulkava-sulkava-vekaransalmi | 0.62
+C0454908 | ruovesi-visuvesi | 0.65
+C0951208 | jamsa-himos | 0.42 | night
+C0950708 | toivakka-vestonmaki | 0.85
+C0855708 | kuopio-tikkalansaari | 0.25
+C0858201 | sonkajarvi-jyrkka | 0.6 | night
+C1050607 | mustasaari-raippaluoto-silta | 0.45
+C1054507 | mustasaari-vassor | 0.4
+C1251008 | kuhmo-tervasalmi | 0.85
+C1253108 | oulu-lauttaranta | 0.7
+C1250907 | kuusamo-ruka | 0.42
+C1450208 | rovaniemi-petajaskoski | 0.55 | night
+C1452601 | rovaniemi-napapiiri | 0.5 | night
+C1450307 | kemijarvi-joutsijarvi | 0.5
+C1454407 | kolari-yllas-maisematie | 0.65 | night
+C1457508 | muonio | 0.45 | night
+C1451207 | enontekio-ropinsalmi | 0.3
+C1458108 | enontekio-saarikoski | 0.75 | night
+C1453508 | enontekio-kilpisjarvi | 0.5
+C1450404 | inari-saariselka-kaunispaa | 0.75
+C1450808 | inari-hirvaspaa | 0.45
+C1457305 | inari-nitsijarvi | 0.7
+C1452208 | utsjoki-kaamasmukka | 0.6
+C1459407 | utsjoki-nuvvus | 0.7
