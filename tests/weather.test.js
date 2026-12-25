@@ -1,0 +1,48 @@
+// The weather of one place and of many, with the two forms of answer that Open-Meteo gives.
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+
+const HANKO = { latitude: 59.82, longitude: 22.97 };
+const TEIDE = { latitude: 28.3, longitude: -16.51 };
+const now = (degrees, code) => ({ current: { temperature_2m: degrees, weather_code: code } });
+
+let asked;
+let weather;
+
+function answerWith(body, status = 200) {
+  vi.stubGlobal("fetch", async (address) => {
+    asked.push(new URL(address).searchParams);
+    return Response.json(body, { status });
+  });
+}
+
+beforeEach(async () => {
+  asked = [];
+  vi.resetModules();
+  weather = await import("../src/data/weather.js");
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+test("many places take one question, and the answers keep their order", async () => {
+  answerWith([now(-3.4, 71), now(12, 0)]);
+  expect(await weather.getWeatherOfAll([HANKO, TEIDE])).toEqual([
+    { degrees: -3.4, words: "light snow" },
+    { degrees: 12, words: "clear sky" },
+  ]);
+  expect(asked.map((params) => [params.get("latitude"), params.get("longitude")])).toEqual([
+    ["59.82,28.30", "22.97,-16.51"],
+  ]);
+});
+
+test("one place gets an answer that is no list", async () => {
+  answerWith(now(7, 3));
+  expect(await weather.getWeather(HANKO)).toEqual({ degrees: 7, words: "cloudy" });
+  expect(await weather.getWeatherOfAll([HANKO])).toEqual([{ degrees: 7, words: "cloudy" }]);
+});
+
+test("a service that is down gives null, and is asked again the next time", async () => {
+  answerWith({}, 500);
+  expect(await weather.getWeather(HANKO)).toBeNull();
+  answerWith(now(7, 3));
+  expect(await weather.getWeather(HANKO)).toEqual({ degrees: 7, words: "cloudy" });
+});

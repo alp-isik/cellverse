@@ -362,6 +362,12 @@ onKey("t", () => document.getElementById("tour").click());
 
 // ---------- The saved cameras ----------
 
+function showSavedDots() {
+  for (const { dots } of Object.values(kinds)) {
+    dots.showSaved(savedList.has);
+  }
+}
+
 function goToNextSaved() {
   const camera = savedList.getNext(cameraView.getCamera());
   // The visitor may have taken the others out by now.
@@ -433,6 +439,7 @@ setInterval(setTime, MINUTE_MS);
 setInterval(() => {
   updateWords();
   updateLabel();
+  savedPanel.updateTimes();
   cameraView.renew();
 }, SECOND_MS);
 
@@ -449,6 +456,8 @@ async function startCameras() {
   showKind(readKind());
   search.listsHaveCome();
   savedPanel.listsHaveCome();
+  showSavedDots();
+  savedList.onChange(showSavedDots);
   followAddress();
   addEventListener("hashchange", followAddress);
 }
