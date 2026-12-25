@@ -1,5 +1,6 @@
 // The star with the number of saved cameras at the top right of the globe, and the list that it opens: a click on a camera goes there, its star takes it out, and "Play these" starts a
 // tour of them.
+import { getWeatherOfAll } from "../data/weather.js";
 import { createSavedRow } from "./saved-row.js";
 
 const get = (id) => document.getElementById(id);
@@ -66,6 +67,13 @@ export function createSavedPanel({ savedList, hasCameras, describeCountry, goToC
     rows.forEach((row) => row.showTime(now));
   }
 
+  // Without an answer the rows show no temperature.
+  async function showTemperatures() {
+    const asked = rows;
+    const answers = await getWeatherOfAll(asked.map(({ camera }) => camera));
+    answers?.forEach(({ degrees }, i) => asked[i].showTemperature(degrees));
+  }
+
   function show() {
     const cameras = hasCameras() ? savedList.getCameras() : [];
     const added = cameras.filter((camera) => rows.every((row) => row.camera !== camera)).map(toRow);
@@ -80,6 +88,9 @@ export function createSavedPanel({ savedList, hasCameras, describeCountry, goToC
       showSaved(savedList.has(camera));
     }
     showTimes();
+    if (added.length > 0) {
+      showTemperatures();
+    }
     list.hidden = rows.length === 0;
     empty.hidden = rows.length > 0;
     empty.textContent = hasCameras() ? HOW_TO_SAVE : NOT_LOADED;

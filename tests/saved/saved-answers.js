@@ -102,7 +102,8 @@
       return { file: `cameras/${FILE_BY_HOST[hostname]}.jpg`, part: "pictures" };
     }
     if (hostname === "api.open-meteo.com") {
-      const degrees = Math.round(30 - Math.abs(Number(searchParams.get("latitude"))) * 0.55);
+      const latitudes = searchParams.get("latitude").split(",").map(Number);
+      const degrees = latitudes.map((latitude) => Math.round(30 - Math.abs(latitude) * 0.55));
       return { file: "weather.json", part: "weather", degrees };
     }
     return null;
@@ -158,8 +159,11 @@
     }
     if (answer.degrees !== undefined) {
       const weather = JSON.parse(await file.text());
-      weather.current.temperature_2m = answer.degrees;
-      return Response.json(weather);
+      const all = answer.degrees.map((degrees) => ({
+        ...weather,
+        current: { ...weather.current, temperature_2m: degrees },
+      }));
+      return Response.json(all.length === 1 ? all[0] : all);
     }
     if (answer.file.includes(CAMERA_WITHOUT_PICTURE)) {
       return new Response(file);

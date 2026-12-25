@@ -37,15 +37,18 @@ async function ask(address) {
   if (!response.ok) {
     throw new Error(`${address} answered ${response.status}`);
   }
-  const { temperature_2m: degrees, weather_code: code } = (await response.json()).current;
-  return { temperature: formatTemperature(degrees), words: nameWeather(code) };
+  // For one place it is no list.
+  return [await response.json()].flat().map(({ current }) => ({
+    degrees: current.temperature_2m,
+    words: nameWeather(current.weather_code),
+  }));
 }
 
-// Gives { temperature, words }, or null when the service does not answer.
-export function getWeather({ latitude, longitude }) {
+// One question for all the places. Gives { degrees, words } for each of them, or null when the service does not answer.
+export function getWeatherOfAll(places) {
   const params = new URLSearchParams({
-    latitude: latitude.toFixed(2),
-    longitude: longitude.toFixed(2),
+    latitude: places.map(({ latitude }) => latitude.toFixed(2)).join(),
+    longitude: places.map(({ longitude }) => longitude.toFixed(2)).join(),
     current: "temperature_2m,weather_code",
   });
   const address = `${SERVICE}?${params}`;
@@ -59,4 +62,9 @@ export function getWeather({ latitude, longitude }) {
   });
   kept.set(address, { atMs: Date.now(), answer });
   return answer;
+}
+
+export async function getWeather(place) {
+  const answers = await getWeatherOfAll([place]);
+  return answers === null ? null : answers[0];
 }

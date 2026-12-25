@@ -1,7 +1,8 @@
-// One row of the list of the saved cameras: its picture, its name, the time there, and a star that takes it out. A camera that was taken
+// One row of the list of the saved cameras: its picture, its name, the time and the temperature there, and a star that takes it out. A camera that was taken
 // out keeps its row, dimmed, with "Undo" in place of the star, so nothing jumps under the finger.
 import { getTilePicture } from "../data/camera-pictures.js";
 import { formatTime } from "../screen/clock.js";
+import { createTemperature } from "../screen/temperature.js";
 
 const STAR =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.0 3.6L14.4 9.3L20.6 9.8L15.9 13.9L17.3 19.9L12.0 16.7L6.7 19.9L8.1 13.9L3.4 9.8L9.6 9.3z"/></svg>';
@@ -25,7 +26,9 @@ export function createSavedRow(camera, { open, toggle }) {
   const detail = make("span", "saved-detail");
   const words = make("span", "saved-words", make("span", "", camera.name), detail);
   const time = make("span", "saved-time");
-  const line = makeButton("saved-line", tile, words, time);
+  const warmth = make("span", "saved-warmth");
+  const now = make("span", "saved-now", time, warmth);
+  const line = makeButton("saved-line", tile, words, now);
   const star = makeButton("saved-star");
   const item = make("li", "", line, star);
   line.addEventListener("click", open);
@@ -35,7 +38,8 @@ export function createSavedRow(camera, { open, toggle }) {
     camera,
     item,
     showDetail: (text) => (detail.textContent = text),
-    showTime: (now) => (time.textContent = formatTime(now, camera.zone)),
+    showTime: (date) => (time.textContent = formatTime(date, camera.zone)),
+    showTemperature: (degrees) => warmth.replaceChildren(createTemperature(degrees)),
     showSaved(isSaved) {
       item.classList.toggle("is-out", !isSaved);
       star.setAttribute(
