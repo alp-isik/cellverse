@@ -4,6 +4,7 @@
 import { ASIA_AND_OCEANIA } from "./asia-and-oceania.js";
 import { NORTH_AMERICA } from "./north-america.js";
 import { LATIN_AMERICA } from "./latin-america.js";
+import { SOUTH_AMERICA } from "./south-america.js";
 import { AFRICA } from "./africa.js";
 import { MIDDLE_EAST } from "./middle-east.js";
 
@@ -162,6 +163,7 @@ export const FILMS = [
   ...ASIA_AND_OCEANIA,
   ...NORTH_AMERICA,
   ...LATIN_AMERICA,
+  ...SOUTH_AMERICA,
   ...AFRICA,
   ...MIDDLE_EAST,
 ].map(toFilm);
