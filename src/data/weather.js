@@ -27,9 +27,9 @@ const kept = new Map();
 
 export const nameWeather = (code) => WORDS.find(([last]) => code <= last)?.[1] ?? "";
 
-// "−6°" with a real minus.
+// "−6 °C" with a real minus.
 export function formatTemperature(degrees) {
-  return `${Math.round(degrees) + 0}°`.replace("-", "−");
+  return `${Math.round(degrees) + 0} °C`.replace("-", "−");
 }
 
 async function ask(address) {

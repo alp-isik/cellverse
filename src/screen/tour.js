@@ -26,5 +26,5 @@ export function createTour(button, goToNext) {
   }
 
   button.addEventListener("click", () => (timer === null ? start() : stop()));
-  return { stop };
+  return { stop, isOn: () => timer !== null };
 }

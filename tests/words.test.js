@@ -60,16 +60,16 @@ test("the weather of a camera is asked again, and an old one goes when no new on
   const { showCameraWords, updateWords } = await import("../src/screen/words.js");
   showCameraWords(CAMERA);
   await vi.advanceTimersByTimeAsync(100);
-  expect(get("weather").textContent).toBe("19° cloudy");
+  expect(get("facts").textContent).toBe("02:00, 19 °C cloudy");
   for (const [next, text] of [
-    [7, "7° cloudy"],
-    [null, ""],
+    [7, "03:00, 7 °C cloudy"],
+    [null, "04:00"],
   ]) {
     degrees = next;
     await vi.advanceTimersByTimeAsync(HOUR_MS);
     updateWords();
     await vi.advanceTimersByTimeAsync(100);
-    expect(get("weather").textContent).toBe(text);
+    expect(get("facts").textContent).toBe(text);
   }
 });
 
@@ -79,11 +79,11 @@ test("the label of a place keeps the time and the temperature of now", async () 
   showLabel(HILO, "Hilo", { x: 0, y: 0 }, 1000);
   await vi.advanceTimersByTimeAsync(300);
   const before = time.textContent;
-  expect(temperature.textContent).toBe("19°");
+  expect(temperature.textContent).toBe("19 °C");
   degrees = 7;
   await vi.advanceTimersByTimeAsync(HOUR_MS);
   updateLabel();
   await vi.advanceTimersByTimeAsync(100);
   expect(time.textContent).not.toBe(before);
-  expect(temperature.textContent).toBe("7°");
+  expect(temperature.textContent).toBe("7 °C");
 });

@@ -28,14 +28,32 @@
   --button: rgb(8 14 28 / 0.55);
   --button-hover: rgb(30 42 66 / 0.75);
   --panel: rgb(8 14 28 / 0.98);
-  --camera-dot: #ff2921;
+  --camera-dot: #5ab4ff;
   --side: max(1.25rem, env(safe-area-inset-left));
   --bottom: max(1.25rem, env(safe-area-inset-bottom));
-  --title: clamp(2.25rem, 1.2rem + 3.6vw, 5.5rem);
-  /* The facts under the title have this room in every state, so nothing moves when they change. */
-  --facts: 6.75rem;
-  --row: 2.875rem;
+  /* The words have this room in every state, so nothing moves when they change. Under them lies the corner, on a small window. */
+  --words: 2.75rem;
+  --under: 0rem;
+  --row: 2.25rem;
+  /* So high over the lower edge begins the row of the controls. */
+  --row-bottom: calc(var(--bottom) + var(--under) + var(--words) + 0.75rem);
+  --search: 10.5rem;
   color-scheme: dark;
+}
+
+/* A small window: the words in three lines, and the corner under them. */
+@media (width <= 60rem) {
+  :root {
+    --words: 4rem;
+    --under: 4rem;
+  }
+}
+
+/* A finger needs more room than a mouse. */
+@media (width <= 60rem), (pointer: coarse) {
+  :root {
+    --row: 2.75rem;
+  }
 }
 
 body {
@@ -75,6 +93,18 @@ a {
   width: 100%;
   height: 100dvh;
   touch-action: none;
+  opacity: 0;
+  transition: opacity 800ms;
+}
+
+/* The first map of the Earth is here: it comes out of the dark. */
+#globe.is-ready {
+  opacity: 1;
+}
+
+#globe.is-ready ~ #names {
+  opacity: 1;
+  animation: come 800ms;
 }
 
 /* Here plus.js draws a plus that lies on the Earth. */
@@ -106,6 +136,8 @@ a {
 #names {
   color: var(--text);
   font-size: 0.875rem;
+  opacity: 0;
+  transition: opacity 150ms;
 }
 
 /* A name moves with its place, by transform only. Its point lies in the corner that moves. */
@@ -134,8 +166,8 @@ a {
   content: "";
 }
 
-/* A shade along the lower edge, so the credits read well over white clouds. In space nobody sees it. */
-#names::after {
+/* On the globe: a shade along the lower edge, so the credits read well over white clouds. In space nobody sees it. */
+body:not(.is-in-camera) #camera::before {
   position: absolute;
   inset: auto 0 0;
   height: 6rem;
@@ -228,13 +260,18 @@ a {
   }
 }
 
-/* A shade under the words, so they read well on a white road too. */
+/* A shade under the words, so they read well on snow too. The rest of the picture stays as it is. */
 #camera::after {
   position: absolute;
   inset: 0;
   z-index: 1;
   background:
-    linear-gradient(to top, rgb(3 4 16 / 0.82), rgb(3 4 16 / 0.45) 22%, transparent 46%),
+    linear-gradient(
+      to top,
+      rgb(3 4 16 / 0.86),
+      rgb(3 4 16 / 0.76) var(--row-bottom),
+      transparent calc(var(--row-bottom) + 8rem)
+    ),
     linear-gradient(to bottom, rgb(3 4 16 / 0.4), transparent 16%);
   content: "";
   opacity: 0;
@@ -250,30 +287,27 @@ a {
   touch-action: none;
 }
 
-/* ---------- One block at the bottom left, the same in every state: the title, its facts, and the row of the controls ---------- */
+/* ---------- One block at the bottom left, the same in every state: the row of the controls, and under it where we are ---------- */
 
 #panel {
   position: fixed;
-  bottom: var(--bottom);
+  bottom: calc(var(--bottom) + var(--under));
   left: var(--side);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.75rem;
-  width: calc(100% - 2 * var(--side));
   pointer-events: none;
 }
 
 /* From near the Earth lies under the words: a soft shade keeps them easy to read. In space nobody sees it. */
 #panel::before {
   position: absolute;
-  inset: -4rem auto calc(-1 * var(--bottom)) calc(-1 * var(--side));
+  bottom: calc(-1 * var(--bottom) - var(--under));
+  left: calc(-1 * var(--side));
   z-index: -1;
-  width: min(56rem, 100vw);
+  width: min(54rem, 100vw);
+  height: calc(var(--row-bottom) + var(--row) + 3rem);
   background: radial-gradient(
     farthest-side at 0 100%,
-    rgb(3 4 16 / 0.82),
-    rgb(3 4 16 / 0.6) 50%,
+    rgb(3 4 16 / 0.86),
+    rgb(3 4 16 / 0.7) 55%,
     transparent
   );
   content: "";
@@ -285,37 +319,41 @@ a {
 }
 
 #words {
-  max-width: 100%;
-  height: calc(1.1 * var(--title) + var(--facts));
-  text-shadow: 0 0 12px rgb(3 4 16 / 0.6);
-  transition: opacity 160ms;
-}
-
-/* What the search found lies over the words. */
-#panel:has(#search-text[aria-expanded="true"], #search-message:not(:empty)) #words {
-  opacity: 0;
+  width: fit-content;
+  height: var(--words);
+  margin-top: 0.75rem;
+  color: var(--quiet);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25rem;
+  text-shadow: 0 0 6px var(--space);
+  white-space: nowrap;
 }
 
 .is-opening #words {
   visibility: hidden;
 }
 
-#title {
-  /* The M begins a bit inside of its box: now it lines up with the text under it. */
-  margin-left: -0.05em;
-  height: calc(1.1 * var(--title));
-  font-size: var(--title);
-  font-weight: 300;
-  letter-spacing: -0.015em;
-  /* Smaller letters stand on the same line. */
-  line-height: calc(1.1 * var(--title));
-  white-space: nowrap;
+#words > div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  /* The corner on the other side keeps its room. */
+  max-width: calc(100vw - 2 * var(--side) - 24rem);
 }
 
-#hint {
-  max-width: 26rem;
-  font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
-  text-wrap: balance;
+#words :is(h1, p) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#title {
+  flex-shrink: 0;
+  max-width: 100%;
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.5rem;
 }
 
 #hint i {
@@ -327,28 +365,14 @@ a {
   background: var(--camera-dot);
 }
 
-#facts {
-  display: flex;
-  gap: 0.75em;
-  min-height: 1.5em;
-  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.75rem);
-  font-variant-numeric: tabular-nums;
-  font-weight: 300;
-}
-
-#picture-facts {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 1em;
-}
-
-#age,
-#note {
-  color: var(--quiet);
-}
-
 #note a {
+  color: var(--text);
   pointer-events: auto;
+}
+
+/* On the globe a note stands in place of the first sentence. */
+#hint:has(~ #note:not(:empty)) {
+  display: none;
 }
 
 /* What belongs only to the globe, only to a camera, or to a camera and a place that someone searched. An id sets how some of it
@@ -361,52 +385,33 @@ body:not(.is-in-camera, .is-at-place) .for-place,
 }
 
 /* Without a globe only the words stand there, and say why. */
-.has-no-globe :is(#globe, #controls, #corner, #globe-credit) {
+.has-no-globe :is(#globe, #controls, #corner) {
   display: none;
 }
 
 /* ---------- The row: the search and two buttons ---------- */
 
 #controls {
+  position: relative;
   display: flex;
-  gap: 0.75rem;
-  width: 100%;
+  gap: 0.5rem;
   height: var(--row);
+  font-size: 0.875rem;
   pointer-events: auto;
 }
 
-@media (width > 60rem) {
-  :root {
-    --facts: 5.75rem;
-  }
-
-  #panel {
-    gap: 1.25rem;
-  }
-
-  #controls {
-    width: auto;
-  }
-}
-
+/* The room of the search. While someone types, its line lies over the whole row, and the buttons stay where they are. */
 #search {
-  position: relative;
-  flex: 0 1 24rem;
-}
-
-@media (width > 60rem) {
-  #search {
-    flex: none;
-    width: clamp(13rem, 100vw - 49rem, 24rem);
-  }
+  flex: 0 0 var(--search);
 }
 
 #search svg {
   position: absolute;
-  top: calc(50% - 0.625rem);
-  left: 1rem;
-  width: 1.25rem;
-  height: 1.25rem;
+  top: calc(50% - 0.5rem);
+  left: 0.75rem;
+  z-index: 2;
+  width: 1rem;
+  height: 1rem;
   fill: none;
   stroke: var(--quiet);
   stroke-linecap: round;
@@ -422,33 +427,40 @@ body:not(.is-in-camera, .is-at-place) .for-place,
 @media (hover: hover) and (width > 60rem) {
   #search:not(:focus-within) kbd {
     position: absolute;
-    top: calc(50% - 0.75rem);
-    right: 0.75rem;
+    top: calc(50% - 0.625rem);
+    left: calc(var(--search) - 1.875rem);
     display: block;
     box-sizing: border-box;
-    width: 1.5rem;
+    width: 1.25rem;
     border: 1px solid var(--line);
     border-radius: 0.375rem;
     color: var(--quiet);
     font: inherit;
-    font-size: 0.875rem;
-    line-height: 1.375rem;
+    font-size: 0.75rem;
+    line-height: 1.125rem;
     text-align: center;
     pointer-events: none;
   }
 }
 
 #search-text {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 1;
   box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  padding: 0 1rem 0 2.75rem;
+  width: var(--search);
+  padding: 0 0.875rem 0 2.25rem;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--button);
   color: var(--text);
   font: inherit;
   text-overflow: ellipsis;
+  transition: width 160ms ease-out;
+}
+
+#search-text:focus {
+  width: 100%;
 }
 
 #search-text:focus-visible {
@@ -470,7 +482,7 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   bottom: calc(100% + 0.5rem);
   left: 0;
   box-sizing: border-box;
-  width: min(24rem, calc(100vw - 2 * var(--side)));
+  width: 100%;
   border: 1px solid var(--line);
   border-radius: 1.25rem;
   background: var(--panel);
@@ -482,7 +494,7 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   flex-direction: column-reverse;
   margin: 0;
   padding: 0.375rem;
-  max-height: calc(100dvh - var(--bottom) - 8rem);
+  max-height: calc(100dvh - var(--row-bottom) - var(--row) - 2rem);
   overflow-y: auto;
   list-style: none;
 }
@@ -511,7 +523,6 @@ body:not(.is-in-camera, .is-at-place) .for-place,
 
 #search-results span:last-child {
   color: var(--quiet);
-  font-size: 0.875rem;
 }
 
 #search-results [aria-selected="true"] {
@@ -536,15 +547,16 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.4rem;
   box-sizing: border-box;
   height: var(--row);
-  padding: 0 1.4rem 0 1.1rem;
+  padding: 0 1rem 0 0.75rem;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--button);
   color: var(--text);
   font: inherit;
+  font-size: 0.875rem;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -553,8 +565,8 @@ body:not(.is-in-camera, .is-at-place) .for-place,
 
 .button svg {
   flex-shrink: 0;
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.125rem;
+  height: 1.125rem;
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
@@ -595,8 +607,10 @@ body:not(.is-in-camera, .is-at-place) .for-place,
 
 /* A phone has room for the search and two icons. Their words stay for who listens to the page. */
 @media (width <= 40rem) {
-  #controls {
-    gap: 0.5rem;
+  #panel #controls {
+    --search: calc(100% - 2 * (var(--row) + 0.5rem));
+
+    width: 100%;
   }
 
   #controls .button {
@@ -615,16 +629,18 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   }
 }
 
-/* ---------- The corner at the bottom right: the time and the sun, and over it who made what is on the screen ---------- */
+/* ---------- The quiet corner at the bottom right: the time, the sun, and who made what is on the screen ---------- */
 
-#corner,
-.credits {
+#corner {
   position: fixed;
   right: var(--side);
+  bottom: var(--bottom);
   color: var(--quiet);
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.125rem;
   text-align: right;
+  white-space: nowrap;
   /* Clouds may lie right under it. */
   text-shadow:
     0 0 2px var(--space),
@@ -632,52 +648,170 @@ body:not(.is-in-camera, .is-at-place) .for-place,
     0 0 12px var(--space);
 }
 
-#corner {
-  bottom: calc(var(--bottom) + 0.1875rem);
-  font-variant-numeric: tabular-nums;
+/* It is not there in a camera, so it stands over the others: nothing moves. */
+#camera-count:empty {
+  display: none;
 }
 
-.credits {
-  bottom: calc(var(--bottom) + 3rem);
-  /* It never touches the row of the controls. */
-  max-width: max(20rem, calc(100vw - 2 * var(--side) - 46rem));
+#utc {
+  color: var(--text);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
 }
 
 #globe-credit {
   opacity: 0;
-  transition: opacity 400ms;
+}
+
+/* The finest land has a source of its own, and no clouds lie over it. */
+html:not(.shows-deep-land) .for-deep-land,
+.shows-deep-land #cloud-day {
+  display: none;
 }
 
 #globe-credit.is-ready {
   opacity: 1;
 }
 
-/* On a small window the quiet lines lie under the row, and the credit at the top, next to the way back. */
+/* The credit takes two lines here, always, so the lines over it stay where they are. */
+@media (width < 80rem) {
+  .credits > span {
+    display: block;
+  }
+
+  /* A long name of a source ends with dots, and its link goes on to it. */
+  #picture-source {
+    display: inline-block;
+    overflow: hidden;
+    max-width: 14rem;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+  }
+}
+
+/* On a small window all of it lies under the words, and those take three lines: the place, what the camera sees, and the facts. A note
+   takes the place of the second. */
 @media (width <= 60rem) {
   #panel {
-    bottom: calc(var(--bottom) + 2.75rem);
+    right: var(--side);
   }
 
   #panel::before {
-    bottom: calc(-1 * var(--bottom) - 2.75rem);
+    width: 100vw;
+    background: linear-gradient(to top, rgb(3 4 16 / 0.86), rgb(3 4 16 / 0.72) 70%, transparent);
+  }
+
+  #controls {
+    width: fit-content;
+  }
+
+  #words {
+    display: grid;
+    grid-template-rows: 1.5rem 1.25rem 1.25rem;
+    width: auto;
+  }
+
+  #words > div {
+    display: contents;
+  }
+
+  #title {
+    grid-row: 1;
+  }
+
+  #spot,
+  #note {
+    grid-row: 2;
+  }
+
+  #facts {
+    grid-row: 3;
+  }
+
+  #hint {
+    grid-row: 2 / 4;
+  }
+
+  #hint span {
+    display: block;
+  }
+
+  #words:has(#note:not(:empty)) #spot {
+    display: none;
   }
 
   #corner {
-    right: auto;
-    bottom: var(--bottom);
     left: var(--side);
     display: flex;
-    flex-direction: column-reverse;
-    font-size: 0.75rem;
-    line-height: 1.125rem;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
     text-align: left;
   }
 
-  .credits {
-    top: max(1.25rem, env(safe-area-inset-top));
-    bottom: auto;
-    max-width: calc(100vw - 2 * var(--side) - 12rem);
+  #utc {
     font-size: 0.75rem;
-    line-height: 1.3;
+  }
+
+  .credits {
+    width: 100%;
+  }
+
+  /* Here the last line has room for it. */
+  #camera-count {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+  }
+}
+
+@media (width < 22rem) {
+  #camera-count {
+    display: none;
+  }
+}
+
+/* On a phone the credit of the finest land needs all the room. */
+@media (width <= 40rem) {
+  .shows-deep-land :is(#camera-count, .for-deep-land > span) {
+    display: none;
+  }
+}
+
+/* ---------- Nobody does anything: only the place, its clock and UTC stay (quiet-screen.js) ---------- */
+
+#controls,
+#back,
+#words,
+#corner > p {
+  transition: opacity 150ms;
+}
+
+/* The credit of a picture stays with it: its license asks for that. */
+.is-resting :is(#words, #utc, .credits.for-camera) {
+  opacity: 0.85;
+  transition-duration: 1200ms;
+}
+
+.is-resting :is(#controls, #back, #corner #sun-place, #corner #camera-count, #corner #globe-credit),
+.is-resting.is-in-camera #corner #utc,
+.is-resting #globe.is-ready ~ #names {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1200ms;
+}
+
+.is-resting,
+.is-resting * {
+  cursor: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #names,
+  #controls,
+  #back,
+  #words,
+  #corner > p {
+    transition: none !important;
   }
 }

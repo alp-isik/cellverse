@@ -24,6 +24,16 @@ async function load(address) {
   };
 }
 
+// For a source with a new address for each picture: its page names the newest picture first.
+async function loadFromPage(page) {
+  const response = await fetch(page, { signal: AbortSignal.timeout(ANSWER_MS) });
+  const [newest] = (await response.text()).match(/[\w./-]+\.jpg/) ?? [];
+  if (!response.ok || newest === undefined) {
+    throw new Error(`${page} names no picture`);
+  }
+  return load(new URL(newest, page).href);
+}
+
 // For a source that lets other pages show its pictures, but not read them: so nothing is known but the picture.
 async function loadAsImage(address) {
   const newest = new URL(address);
@@ -59,26 +69,35 @@ function forgetOld() {
 }
 
 // Loads one time, however many ask. After an error the next one may try again.
-function loadOnce(address, isImageOnly) {
+function loadOnce(address, loadIt) {
   forgetOld();
   if (!kept.has(address)) {
-    const picture = isImageOnly ? loadAsImage(address) : load(address);
+    const picture = loadIt(address);
     kept.set(address, { atMs: Date.now(), picture });
     picture.catch(() => kept.delete(address));
   }
   return kept.get(address).picture;
 }
 
+// How the full picture of a camera comes.
+function chooseLoader({ isImageOnly, isNamedInPage }) {
+  if (isNamedInPage) {
+    return loadFromPage;
+  }
+  return isImageOnly ? loadAsImage : load;
+}
+
 export async function getSmallPicture({ smallPicture, isImageOnly }) {
   if (smallPicture === null) {
     throw new Error("This camera has no small picture");
   }
-  return loadOnce(smallPicture, isImageOnly);
+  return loadOnce(smallPicture, isImageOnly ? loadAsImage : load);
 }
 
 // When a camera is down, its source may answer a grey card in place of an error. A card has no time, and a real picture has one.
-export async function getFullPicture({ fullPicture, isImageOnly }) {
-  const picture = await loadOnce(fullPicture, isImageOnly);
+export async function getFullPicture(camera) {
+  const { fullPicture, isImageOnly } = camera;
+  const picture = await loadOnce(fullPicture, chooseLoader(camera));
   if (picture.takenAtMs === null && !isImageOnly) {
     throw new Error(`${fullPicture} does not say when it was taken`);
   }

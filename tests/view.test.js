@@ -1,8 +1,6 @@
 // The view on the globe: its limits, and a flight.
 import { expect, test } from "vitest";
-import { getFirstView } from "../src/globe/first-view.js";
 import { NEAREST, createView } from "../src/globe/view.js";
-import { getSunHeight } from "../src/globe/sun.js";
 
 const START = { latitude: 40, longitude: 170, distance: 4 };
 
@@ -42,14 +40,4 @@ test("the hand stops a flight", async () => {
   moveTo({ latitude: 41 });
   expect(await end).toBe(false);
   expect(step(500)).toBe(false);
-});
-
-test("the globe opens where the cameras are in sight, and in the day when there is one", () => {
-  for (let hour = 0; hour < 24; hour++) {
-    const { longitude } = getFirstView(new Date(Date.UTC(2026, 11, 25, hour)));
-    expect(longitude).toBeGreaterThanOrEqual(-20);
-    expect(longitude).toBeLessThanOrEqual(70);
-  }
-  const noon = new Date("2026-06-21T12:00:00Z");
-  expect(getSunHeight(noon, getFirstView(noon))).toBeGreaterThan(20);
 });

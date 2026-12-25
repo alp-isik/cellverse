@@ -32,7 +32,8 @@ const KEYS = {
 
 // events: point(x, y) when the mouse looks at a point of the window, follow(x, y) while the globe turns under a mouse that rests,
 // pointWithKey(x, y) for a key, leave() when none does any more, press(x, y) for a click, a tap or Enter.
-export function addHands(canvas, globe, events, isCalm) {
+// isTurning: true while the globe turns by itself.
+export function addHands(canvas, globe, events, isCalm, isTurning) {
   const { view } = globe;
   const fingers = new Map();
   let start = null;
@@ -43,6 +44,11 @@ export function addHands(canvas, globe, events, isCalm) {
   let speed = { x: 0, y: 0 };
   let isGliding = false;
   let zoom = null;
+  // Tells the globe where the zoom ends, so the Earth there can load before.
+  function setZoom(next) {
+    zoom = next;
+    globe.zoomTarget = next;
+  }
   // Where the mouse rests over the globe, or null.
   let mouse = null;
   let isFollowing = false;
@@ -88,7 +94,7 @@ export function addHands(canvas, globe, events, isCalm) {
     fingers.set(event.pointerId, at);
     const isCatch = isGliding && Math.hypot(speed.x, speed.y) > CATCH_SPEED;
     isGliding = false;
-    zoom = null;
+    setZoom(null);
     start = fingers.size === 1 && !isCatch ? at : null;
     last = at;
     trail = [{ ...at, ms: event.timeStamp }];
@@ -185,11 +191,11 @@ export function addHands(canvas, globe, events, isCalm) {
       isGliding = false;
       const height = (zoom?.distance ?? view.distance) - 1;
       const pixels = event.deltaMode === 0 ? event.deltaY : event.deltaY * 33;
-      zoom = {
+      setZoom({
         x: event.clientX,
         y: event.clientY,
         distance: 1 + height * Math.exp(pixels * WHEEL_ZOOM),
-      };
+      });
       globe.requestDraw();
     },
     { passive: false },
@@ -226,7 +232,7 @@ export function addHands(canvas, globe, events, isCalm) {
     if (isMoved && zoom === null) {
       isFollowing = true;
       events.follow(mouse.x, mouse.y);
-    } else if (isMoved || isFollowing) {
+    } else if (isMoved || (isFollowing && !isTurning())) {
       isFollowing = false;
       events.point(mouse.x, mouse.y);
     }
@@ -252,11 +258,11 @@ export function addHands(canvas, globe, events, isCalm) {
       zoomAt(zoom, view.distance + way * share);
       globe.placeCamera();
       // It has arrived, or it cannot go nearer or farther.
-      if (Math.abs(way) < 0.002 || view.distance === before) {
-        zoom = null;
+      if (Math.abs(way) < 0.002 * (view.distance - 1) || view.distance === before) {
+        setZoom(null);
       }
     }
     followView();
-    return isGliding || zoom !== null || isFollowing;
+    return isGliding || zoom !== null || (isFollowing && !isTurning());
   });
 }

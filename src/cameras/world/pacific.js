@@ -1,5 +1,5 @@
-// Cameras: Hawaii, New Zealand, Australia and the islands between them.
-import { HAWAII, GEONET, PHENOCAM, getVolcanoPictures, getPhenoCamPictures } from "./sources.js";
+// Cameras: Hawaii, New Zealand and the islands between them.
+import { HAWAII, GEONET, getVolcanoPictures } from "./sources.js";
 
 export const CAMERAS_OF_THE_PACIFIC = [
   {
@@ -62,20 +62,6 @@ export const CAMERAS_OF_THE_PACIFIC = [
     isGoodAtNight: false,
   },
   {
-    id: "kohala",
-    name: "Kohala",
-    spot: "The grassland in the north of Hawaii",
-    latitude: 20.1117,
-    longitude: -155.8151,
-    zone: "Pacific/Honolulu",
-    ...getPhenoCamPictures("hwmo5"),
-    source: PHENOCAM,
-    crop: { top: 9 },
-    focus: 0.5,
-    isGood: true,
-    isGoodAtNight: false,
-  },
-  {
     id: "raoul-island",
     before: "on",
     name: "Raoul Island",
@@ -127,17 +113,37 @@ export const CAMERAS_OF_THE_PACIFIC = [
     isGoodAtNight: false,
   },
   {
-    id: "silver-plains",
-    name: "Silver Plains",
-    spot: "The highland of Tasmania, Australia",
-    latitude: -42.0912,
-    longitude: 147.0871,
-    zone: "Australia/Hobart",
-    ...getPhenoCamPictures("silverplains"),
-    source: PHENOCAM,
-    crop: { top: 9 },
-    focus: 0.6,
-    isGood: false,
+    id: "taranaki",
+    before: "at",
+    name: "Taranaki",
+    spot: "A volcano that stands alone, seen from New Plymouth, New Zealand",
+    latitude: -39.0624,
+    longitude: 174.0734,
+    zone: "Pacific/Auckland",
+    smallPicture: null,
+    fullPicture: "https://images.geonet.org.nz/volcano/cameras/latest/taranaki.jpg",
+    isImageOnly: true,
+    source: GEONET,
+    crop: { bottom: 7 },
+    focus: 0.5,
+    isGood: true,
+    isGoodAtNight: false,
+  },
+  {
+    id: "tongariro-north",
+    before: "at",
+    name: "Tongariro",
+    spot: "The mountain with Ngauruhoe behind it, seen from the north, New Zealand",
+    latitude: -38.9749,
+    longitude: 175.6948,
+    zone: "Pacific/Auckland",
+    smallPicture: null,
+    fullPicture: "https://images.geonet.org.nz/volcano/cameras/latest/tongariro.jpg",
+    isImageOnly: true,
+    source: GEONET,
+    crop: { bottom: 7 },
+    focus: 0.55,
+    isGood: true,
     isGoodAtNight: false,
   },
 ];

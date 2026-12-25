@@ -4,8 +4,8 @@ import { DEGREES, toSpherePoint } from "./sphere.js";
 
 const SIZE_PIXELS = 30;
 const DRAWN_PIXELS = 120;
-// A bit over the ground, so the Earth does not cut through it.
-const HEIGHT = 1.0015;
+// A bit over the ground, so the Earth does not cut through it: this part of the way to the eye.
+const LIFT = 0.002;
 
 // White lines with a soft dark edge, so the plus shows on clouds and on the night.
 function drawPlus() {
@@ -45,9 +45,11 @@ export function createPlus(globe) {
   mesh.renderOrder = 2;
   globe.scene.add(mesh);
   const outward = new Vector3();
+  const spot = new Vector3();
 
   globe.onFrame(() => {
     mesh.scale.setScalar(SIZE_PIXELS * globe.getDegreesPerPixel() * DEGREES);
+    mesh.position.copy(spot).multiplyScalar(1 + LIFT * (globe.view.distance - 1));
   });
 
   return {
@@ -56,7 +58,8 @@ export function createPlus(globe) {
       mesh.visible = place !== null;
       if (place !== null) {
         outward.set(...toSpherePoint(place.latitude, place.longitude));
-        mesh.position.copy(outward).multiplyScalar(HEIGHT);
+        spot.copy(outward);
+        mesh.position.copy(spot);
         mesh.lookAt(outward.multiplyScalar(2));
       }
       globe.requestDraw();

@@ -45,6 +45,26 @@ test("a picture that the page may only show has no time, and is never an old cop
   expect(picture.address).toMatch(/^https:\/\/a\.example\/now\.jpg\?take=1&at=\d+$/);
 });
 
+test("a camera with a new address for each picture shows the first one that its page names", async () => {
+  const answers = {
+    "https://a.example/list/page.php?VC=1": 'x="../camera/1/1202.jpg"; y="../camera/1/1200.jpg";',
+    "https://a.example/camera/1/1202.jpg": "picture",
+  };
+  vi.stubGlobal(
+    "fetch",
+    async (address) => new Response(answers[address], { headers: { "last-modified": TAKEN } }),
+  );
+  const camera = { fullPicture: "https://a.example/list/page.php?VC=1", isNamedInPage: true };
+  const picture = await pictures.getFullPicture(camera);
+  expect(picture.takenAtMs).toBe(Date.parse(TAKEN));
+});
+
+test("a page that names no picture is an error", async () => {
+  answerFetch({});
+  const camera = { fullPicture: "https://a.example/page.php", isNamedInPage: true };
+  await expect(pictures.getFullPicture(camera)).rejects.toThrow("names no picture");
+});
+
 test("who asks twice loads one time", async () => {
   const camera = { fullPicture: "https://a.example/now.jpg", isImageOnly: true };
   await Promise.all([pictures.getFullPicture(camera), pictures.getFullPicture(camera)]);

@@ -4,7 +4,7 @@ import { toHalfTurn } from "./sphere.js";
 
 // The north stays up, so the view never goes over a pole.
 const MOST_NORTH = 80;
-export const NEAREST = 1.55;
+export const NEAREST = 1.03;
 // How far a flight goes up in its middle, for each degree on the way.
 const RISE_PER_DEGREE = 0.012;
 
@@ -83,5 +83,18 @@ export function createView({ latitude, longitude, distance }) {
     return true;
   }
 
-  return { view, moveTo, setFarthest, flyTo, step };
+  // The view at the end of a flight, or null.
+  function getTarget() {
+    if (flight === null) {
+      return null;
+    }
+    const { from, change } = flight;
+    return {
+      latitude: from.latitude + change.north,
+      longitude: from.longitude + change.east,
+      distance: from.distance + change.inward,
+    };
+  }
+
+  return { view, getTarget, moveTo, setFarthest, flyTo, step };
 }

@@ -99,7 +99,7 @@ test("who was near comes back as near, also after Back and Forward in one go", a
 test("the title takes the focus, but not from someone who types in the search", () => {
   cameraView.open(CAMERA, AT_ONCE);
   expect(elements.title.focus).toHaveBeenCalledTimes(1);
-  document.activeElement.closest = (selector) => (selector.includes("#search-line") ? {} : null);
+  document.activeElement.closest = (selector) => (selector.includes("#controls") ? {} : null);
   cameraView.open({ ...CAMERA, id: "inkoo" }, AT_ONCE);
   expect(elements.title.focus).toHaveBeenCalledTimes(1);
 });
@@ -120,7 +120,7 @@ test("a camera that failed is asked again after a minute, and its picture then s
   cameraView.open(CAMERA, AT_ONCE);
   await vi.advanceTimersByTimeAsync(59_000);
   await cameraView.renew();
-  expect(words.showNote).toHaveBeenLastCalledWith(expect.stringContaining("sends no picture"));
+  expect(words.showNote).toHaveBeenLastCalledWith(expect.stringContaining("No picture right now"));
   expect(pictures.getNewPicture).not.toHaveBeenCalled();
 
   pictures.getNewPicture.mockRejectedValueOnce(new Error("still down"));

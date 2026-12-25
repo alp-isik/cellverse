@@ -1,10 +1,12 @@
 // The cameras: what each one holds, finding one, and the row of the good ones.
 import { expect, test } from "vitest";
 import { CAMERAS_OF_FINLAND } from "../src/cameras/finland/finland.js";
+import { CAMERAS_OF_JAPAN } from "../src/cameras/japan/japan.js";
 import { createCameras } from "../src/cameras/cameras.js";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 
-const ALL = [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_FINLAND];
+const CHOSEN = [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_JAPAN];
+const ALL = [...CHOSEN, ...CAMERAS_OF_FINLAND];
 const cameras = createCameras(ALL);
 const NOON = new Date("2026-06-21T10:00:00Z");
 const NIGHT = new Date("2026-12-25T22:00:00Z");
@@ -48,7 +50,7 @@ test("a town shows its good camera, and a town without a camera shows none", () 
 });
 
 test("every camera of the world has a place, a real time zone and a secure picture", () => {
-  for (const camera of CAMERAS_OF_THE_WORLD) {
+  for (const camera of CHOSEN) {
     expect(camera.id).toMatch(/^[a-z0-9-]+$/);
     expect(Math.abs(camera.latitude)).toBeLessThan(90);
     expect(Math.abs(camera.longitude)).toBeLessThanOrEqual(180);
@@ -59,7 +61,7 @@ test("every camera of the world has a place, a real time zone and a secure pictu
 });
 
 test("every camera of the world has a full credit, and a crop of a tenth at most", () => {
-  for (const { source, crop = {} } of CAMERAS_OF_THE_WORLD) {
+  for (const { source, crop = {} } of CHOSEN) {
     expect(source.name).not.toBe("");
     expect(source.license).not.toBe("");
     expect(source.link).toMatch(/^https:\/\//);

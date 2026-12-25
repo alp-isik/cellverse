@@ -45,16 +45,6 @@
       </a>
 
       <div id="panel">
-        <section id="words">
-          <h1 id="title" tabindex="-1">Meanwhile</h1>
-          <p id="hint" class="for-globe">
-            The Earth right now. Each <i></i> is a live camera, from Hawaii to Svalbard.
-          </p>
-          <p id="facts" class="for-place"><span id="clock"></span><span id="weather"></span></p>
-          <p id="picture-facts" class="for-place"><span id="spot"></span><span id="age"></span></p>
-          <p id="note" role="status"></p>
-        </section>
-
         <div id="controls">
           <search id="search">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -68,7 +58,7 @@
               aria-controls="search-results"
               aria-expanded="false"
               aria-autocomplete="list"
-              placeholder="City, country, camera"
+              placeholder="Search a place"
               autocomplete="off"
               autocapitalize="off"
               spellcheck="false"
@@ -94,26 +84,50 @@
             <span>Play tour</span>
           </button>
         </div>
+
+        <section id="words">
+          <div>
+            <h1 id="title" tabindex="-1">Meanwhile</h1>
+            <p id="spot" class="for-place"></p>
+          </div>
+          <div>
+            <p id="hint" class="for-globe">
+              <span>The Earth right now.</span> <span>Each <i></i> is a live camera.</span>
+            </p>
+            <p id="facts" class="for-place"></p>
+            <p id="note" role="status"></p>
+          </div>
+        </section>
       </div>
 
       <div id="corner">
-        <p id="sun-place"></p>
+        <p id="camera-count" class="for-globe"></p>
         <p id="utc"></p>
+        <p id="sun-place"></p>
+        <p id="globe-credit" class="credits for-globe">
+          <span
+            >Earth<span id="cloud-day"></span>:
+            <a href="https://earthdata.nasa.gov/gibs">NASA GIBS</a>.
+            <span class="for-deep-land"
+              >Land: <a href="https://cloudless.eox.at">EOxCloudless</a> by EOX,
+              <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</span
+            ></span
+          >
+          <span
+            ><span class="for-deep-land"
+              ><span>Contains modified</span> Copernicus Sentinel data 2016.</span
+            >
+            Weather: <a href="https://open-meteo.com/">Open-Meteo</a>.</span
+          >
+        </p>
+        <p class="credits for-camera">
+          <span
+            >Picture: <a id="picture-source"></a>, <a id="picture-license"></a
+            ><span id="picture-crop"></span>.</span
+          >
+          <span>Weather: <a href="https://open-meteo.com/">Open-Meteo</a>.</span>
+        </p>
       </div>
-
-      <p id="globe-credit" class="credits for-globe">
-        Earth<span id="cloud-day"></span>: <a href="https://earthdata.nasa.gov/gibs">NASA GIBS</a>.
-        Snow:
-        <a
-          href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels-monthly-means"
-          >Copernicus ERA5</a
-        >. Places: <a href="https://www.geonames.org/">GeoNames</a>. Weather:
-        <a href="https://open-meteo.com/">Open-Meteo</a>.
-      </p>
-      <p class="credits for-camera">
-        Picture: <a id="picture-source"></a>, <a id="picture-license"></a
-        ><span id="picture-crop"></span>. Weather: <a href="https://open-meteo.com/">Open-Meteo</a>.
-      </p>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>
