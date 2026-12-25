@@ -4,6 +4,8 @@
 import { getMinutesNow } from "../cameras/rhythm.js";
 
 const ANSWER_MS = 20000;
+// The word if a camera is down is not worth a longer wait.
+const SIGN_MS = 4000;
 const MINUTE_MS = 60 * 1000;
 // A new picture is on the server this long after it was taken, at the latest.
 const ARRIVE_MS = 5 * MINUTE_MS;
@@ -49,17 +51,34 @@ function getNumberNow(camera) {
   return Math.floor((Date.now() - ARRIVE_MS) / (minutes * MINUTE_MS));
 }
 
+// Some sources send a notice as the picture of a camera that is down, and tell it on another page. When that page does not answer, the
+// picture shows as it is.
+async function refuseDown({ downSign }) {
+  if (downSign === undefined) {
+    return;
+  }
+  const { page, words } = downSign;
+  const text = await fetch(page, { signal: AbortSignal.timeout(SIGN_MS) }).then(
+    (response) => response.text(),
+    () => "",
+  );
+  if (text.includes(words)) {
+    throw new Error(`${page} says that the camera is down`);
+  }
+}
+
 // For a source that lets other pages show its pictures, but not read them: so nothing is known but the picture.
 async function loadAsImage(address, camera) {
   const newest = new URL(address);
   newest.searchParams.set("at", getNumberNow(camera));
   const image = new Image();
   image.src = newest.href;
-  await new Promise((resolve, reject) => {
+  const loading = new Promise((resolve, reject) => {
     image.onload = resolve;
     image.onerror = () => reject(new Error(`${address} gave no picture`));
     setTimeout(() => reject(new Error(`${address} did not answer`)), ANSWER_MS);
   });
+  await Promise.all([loading, refuseDown(camera)]);
   // The image goes along, so the browser keeps it for who shows the address.
   return { address: newest.href, takenAtMs: null, loadedAtMs: Date.now(), image };
 }

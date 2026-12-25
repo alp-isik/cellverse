@@ -18,15 +18,18 @@ const FLIGHT_MS = 900;
 // Closer to the edge of the Earth the plus lies so flat that nobody sees it, so there the mouse is an arrow already. 1 is the middle.
 const FLATTEST = 0.12;
 
-// getLists: gives { cameras, places } as far as they have come, else null.
+// getLists: gives { cameras, places } as far as they have come, else null. roads: { cameras, dots } of the road cameras, or null.
 export function createPointing(globe, { getLists, plus, mark, openCamera, isCalm }) {
   let restTimer;
   let restsOn = null;
 
   // The nearest camera that has a dot now: { camera, km, isUnderPlus }.
   function findDot(place) {
-    const { cameras, dots } = getLists();
-    const { camera, km } = cameras.findNearest(place, dots?.isShown);
+    const { cameras, dots, roads } = getLists();
+    const nearest = cameras.findNearest(place, dots?.isShown);
+    // Without a dot on the screen there is no number of km, and the other one stays.
+    const road = roads?.cameras.findNearest(place, roads.dots.isShown);
+    const { camera, km } = road?.km < nearest.km ? road : nearest;
     const pixels = km / (globe.getDegreesPerPixel() * DEGREES * EARTH_KM);
     return { camera, km, isUnderPlus: pixels < DOT_PIXELS };
   }

@@ -24,6 +24,7 @@
     "www.eso.org": "paranal",
     "images.geonet.org.nz": "raoul-island",
     "www.vegagerdin.is": "reynisfjall",
+    "kamera.atlas.vegvesen.no": "C1452601",
     "phenocam.nau.edu": "vermilion-cliffs",
     "izana.aemet.es": "teide",
     "camera.mics.kaiho.mlit.go.jp": "raoul-island",
