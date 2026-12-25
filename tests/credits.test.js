@@ -3,13 +3,15 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { startGlobeCredit } from "../src/screen/credits.js";
 
 const elements = {};
-const isShown = () => elements["globe-credit"].classList.has("is-ready");
+const isShown = () => elements["globe-credit"].classList.contains("is-ready");
 const getDay = () => elements["cloud-day"].textContent;
 
 beforeEach(() => {
   vi.useFakeTimers();
   for (const id of ["globe-credit", "cloud-day", "earth-credit"]) {
-    elements[id] = { classList: new Set(), textContent: "", offsetWidth: 90, animate() {} };
+    const classes = new Set();
+    const classList = { add: (name) => classes.add(name), contains: (name) => classes.has(name) };
+    elements[id] = { classList, textContent: "", offsetWidth: 90, animate() {} };
   }
   vi.stubGlobal("document", { getElementById: (id) => elements[id] });
 });

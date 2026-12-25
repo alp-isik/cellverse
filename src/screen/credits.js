@@ -17,7 +17,8 @@ export function startGlobeCredit() {
     clearTimeout(timer);
     dayText.textContent = day === null ? "" : ` and clouds of ${day}`;
     // From near nobody sees the clouds, nor their day.
-    if (dayText.offsetWidth > 0) {
+    const isLate = line.classList.contains("is-ready");
+    if (isLate && dayText.offsetWidth > 0) {
       get("earth-credit").animate({ opacity: [0, 1] }, FADE_MS);
     }
     show();

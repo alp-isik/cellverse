@@ -477,6 +477,12 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   display: none;
 }
 
+/* On a phone the reason takes more than one line, and the room under it is free. */
+.has-no-globe #hint {
+  overflow: visible;
+  white-space: normal;
+}
+
 /* ---------- The row: the search and the round buttons ---------- */
 
 #controls {
