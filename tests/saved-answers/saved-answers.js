@@ -132,7 +132,7 @@
         realSource.set.call(this, "data:,");
         return;
       }
-      const file = `/tests/saved/${answer.file}`;
+      const file = `/tests/saved-answers/${answer.file}`;
       const line = wanted.get("line");
       if (line !== null && !loaded.has(url.href)) {
         const { size } = await (await realFetch(file)).blob();
@@ -155,7 +155,7 @@
     if (answer === null || wanted.get("broken") === answer.part) {
       throw new TypeError(`${url.hostname} is blocked here`);
     }
-    const saved = await realFetch(`/tests/saved/${answer.file}`);
+    const saved = await realFetch(`/tests/saved-answers/${answer.file}`);
     const file = await saved.blob();
     // Only a few of the many parts of the Earth are saved. For the others the server gives its page.
     if (file.type === "text/html") {

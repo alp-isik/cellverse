@@ -1,0 +1,62 @@
+# Builds the app and puts it on GitHub Pages.
+# It runs on every push to main, and when you start it: the Actions tab, "Deploy to GitHub Pages",
+# "Run workflow". A push that changes only docs does not run it. The unit tests run first, so a push with a failing unit test does not go live.
+# Pages needs a public repo (on a private repo it needs a paid plan), and in Settings > Pages,
+# the source must be "GitHub Actions".
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "devlog/**"
+  workflow_dispatch:
+
+# Each job gets only the rights it needs. The build runs npm packages, so it cannot deploy.
+permissions:
+  contents: read
+
+# Only one deploy at a time. A new one stops the one before.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  # A separate job, so the upload is listed before the deploy looks for it.
+  # With upload and deploy in one job, the deploy sometimes found no files
+  # (actions/deploy-pages issue 451).
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

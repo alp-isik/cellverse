@@ -10,11 +10,12 @@
 - The tour skips a picture that is all white from fog or snow.
 - The sea around Hawaii shows edges from very near.
 - Cameras in the Alps that lay in clouds: another look on a clear day.
+- The window "About" gets better: both tabs, "How it works" and "The story".
 - Live video with no YouTube on it: look for cameras with an open stream of their own (HLS or MP4) that a page may play. Then the picture is plain, and one press can stop it and start it again.
 - Live video: the space station (`1NnJYU17ulc`). It has no fixed place, so it needs a dot that moves.
 
 1. **More cameras of the world.** 253 stand outside of Finland, 59 of them from foto-webcam.eu, 19 in Japan and many in North America. The mainland of Africa has none. A camera comes in only when a person would look at it for a minute: no field, no wall of leaves, no pole in the way, no road. Big cities have two. One camera is one entry in a file of `src/cameras/world/`. A source with many cameras gets its own folder, as Finland has.
-2. **Going online:** the address. Before that, try it on a real phone, in Safari and in Firefox.
+2. **Now that it is online:** a real phone, Safari and Firefox.
 
 ## Next
 
@@ -84,6 +85,7 @@
 - **The sun is a plain white disc with a fine glare.** Out: today's photo of the sun from NASA (SDO). Why: its server does not let a page read the picture (no CORS), and next to the Earth the sun is far too bright to show its spots.
 - **three.js** draws the globe (MIT). Why: the light, the textures, the camera and the hit test under the mouse are solved there, so our own code stays small.
 - **No server.** The browser asks the open services itself. Why: nothing to pay, nothing to look after. When a source needs a secret key, this is decided again.
+- **Online at meanwhile.isik.no, on GitHub Pages.** Each push to `main` that changes more than docs puts it there (`deploy-pages.yml`), and the tests run first. The built page uses paths next to it, so it works in any folder too. Why: free, and nothing to look after.
 - **Only cameras that their owner publishes for reuse.** Never a list of found private cameras.
 - **The Earth turns by itself,** to the east, one turn in 10 minutes, as on Watched. It stops at once when someone drags, zooms, types, uses the keyboard or points at a dot, and goes on softly after 5 quiet seconds. Not from near, not at a place or in a camera, not in a hidden tab, not with reduced motion. Why: the Earth should feel alive, and a slow turn takes nothing away from the visitor. It changes the older "nothing starts by itself" for this one thing.
 - **The first view has the sun 45 degrees to one side,** seen from 20 degrees north, on the side nearer to Europe. Why: the line between day and night always lies in view, and most cameras too.

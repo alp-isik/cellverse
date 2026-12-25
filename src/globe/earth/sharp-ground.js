@@ -3,11 +3,11 @@
 // world. A level shows when all its parts for the window are there, so the window has one look. Without an answer the coarser ones
 // simply stay.
 import { Vector3 } from "three";
-import { getQuestion, loadTile } from "../data/ground-tiles.js";
-import { toPlace, toSpherePoint } from "./sphere.js";
+import { getQuestion, loadTile } from "../../data/ground-tiles.js";
+import { toPlace, toSpherePoint } from "../sphere.js";
 import { GROUND_LEVELS, findTiles, pickLevel } from "./tile-math.js";
 import { createTileStore } from "./tile-store.js";
-import { NEAREST } from "./view.js";
+import { NEAREST } from "../view.js";
 
 // From farther the maps of the whole world are sharp enough. In degrees for one pixel of the screen.
 const NEAR_DEGREES = 0.062;

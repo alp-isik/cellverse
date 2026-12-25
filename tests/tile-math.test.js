@@ -1,6 +1,6 @@
 // The sharp parts of the Earth: which level a view needs, and which parts lie under a place. The numbers are worked out by hand.
 import { describe, expect, test } from "vitest";
-import { GROUND_LEVELS, findTiles, pickLevel, toMap } from "../src/globe/tile-math.js";
+import { GROUND_LEVELS, findTiles, pickLevel, toMap } from "../src/globe/earth/tile-math.js";
 
 const getLevel = (source, zoom) =>
   GROUND_LEVELS.find((level) => level.source === source && level.zoom === zoom);

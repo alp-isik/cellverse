@@ -24,7 +24,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 test("open sea asks for no picture", async () => {
   expect(await loadTile(SEA, signal)).toBeNull();
-  expect(asked).toEqual(["/globe/land/tiles.json"]);
+  expect(asked).toEqual(["./globe/land/tiles.json"]);
 });
 
 // Level 2 has 4 x 4 parts, so the four parts in its north-west corner are a quarter of the world: from -20037508.343 to 0 meters, and

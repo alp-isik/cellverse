@@ -1,5 +1,5 @@
 // The colors around the Earth. Each pixel follows its line of sight out of the camera.
-import { NOISE, ON_PICTURE, SKY_COLOR } from "./shader-tools.js";
+import { NOISE, ON_PICTURE, SKY_COLOR } from "../shader-tools.js";
 
 export const SPACE_VERTEX = `
 out vec3 vWay;

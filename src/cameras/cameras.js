@@ -17,7 +17,7 @@
 //   everyMinutes: { day, night }, how often the source takes a new picture, when its terms count that. It is not asked more often.
 //   isGood, isGoodAtNight: random and the tour go there, and also in the dark.
 import { findNearest, toPoints } from "../globe/sphere.js";
-import { getSunHeight } from "../globe/sun.js";
+import { getSunHeight } from "../globe/sky/sun.js";
 
 // With the sun this far under the horizon, a camera still sees something without lamps.
 const DUSK_DEGREES = -6;

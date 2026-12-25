@@ -3,9 +3,9 @@ import { expect, test } from "vitest";
 import { CAMERAS_OF_FINLAND } from "../src/cameras/finland/finland.js";
 import { CAMERAS_OF_JAPAN } from "../src/cameras/japan/japan.js";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
-import { GAP, LARGEST_RADIUS } from "../src/globe/camera-dots.js";
-import { getGaps } from "../src/globe/dot-gaps.js";
-import { LIGHT, RING } from "../src/globe/dot-style.js";
+import { GAP, LARGEST_RADIUS } from "../src/globe/dots/camera-dots.js";
+import { getGaps } from "../src/globe/dots/dot-gaps.js";
+import { LIGHT, RING } from "../src/globe/dots/dot-style.js";
 import { toPoints } from "../src/globe/sphere.js";
 
 const at = (longitude) => ({ latitude: 0, longitude });

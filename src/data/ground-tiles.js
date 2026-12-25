@@ -1,9 +1,9 @@
 // The sharp parts of the Earth as pictures. The land from NASA (500 m a pixel) and its city lights are our own files. Nearer than
 // that comes Sentinel-2 cloudless of 2016 by EOX (CC BY 4.0). The browser unpacks the pictures beside the page, so the globe keeps
 // moving.
-import { TILE_PIXELS } from "../globe/tile-math.js";
+import { TILE_PIXELS } from "../globe/earth/tile-math.js";
 
-const LAND = "/globe/land/";
+const LAND = "./globe/land/";
 // Its WMTS has only pictures of 256 pixels. Its WMS puts 16 of them together, so a square of four parts is one question.
 const DEEP =
   "https://tiles.maps.eox.at/wms?service=WMS&version=1.1.1&request=GetMap&layers=s2cloudless_3857&styles=&srs=EPSG:900913&format=image/jpeg";

@@ -1,6 +1,6 @@
 // The sun is checked against moments that an almanac gives: the solstices, an equinox and noon in Greenwich.
 import { describe, expect, test } from "vitest";
-import { getSunHeight, getSunPoint } from "../src/globe/sun.js";
+import { getSunHeight, getSunPoint } from "../src/globe/sky/sun.js";
 import { getSunWords } from "../src/screen/sun-line.js";
 
 describe("the sun", () => {

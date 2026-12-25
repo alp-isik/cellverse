@@ -2,7 +2,7 @@
 import { expect, test } from "vitest";
 import { getFirstView } from "../src/globe/first-view.js";
 import { toHalfTurn } from "../src/globe/sphere.js";
-import { getSunHeight } from "../src/globe/sun.js";
+import { getSunHeight } from "../src/globe/sky/sun.js";
 
 test("at every hour the line between day and night lies well in view", () => {
   for (const [month, day] of [

@@ -1,7 +1,7 @@
 // The colors of the Earth: the clean Earth of NASA with the snow of the month, the clouds of yesterday with their shadow, the shine
 // of the sun on the sea, and the night with its cities. From near, sharp parts lie over the maps of the whole world, the clouds go and
 // the land gets a bit more light. Directions are the ones of sphere.js.
-import { NOISE } from "./shader-tools.js";
+import { NOISE } from "../shader-tools.js";
 import { TILE_SHADER } from "./tile-store.js";
 
 export const EARTH_VERTEX = `
