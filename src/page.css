@@ -199,14 +199,14 @@ body:not(.is-in-camera) #camera::before {
   opacity: 1;
 }
 
-#place-label span {
+#place-label > span {
   position: relative;
   top: 14px;
   left: 18px;
   font-variant-numeric: tabular-nums;
 }
 
-#place-label span:first-child {
+#place-label > span:first-child {
   grid-column: 1 / -1;
   font-size: 1.125rem;
   font-weight: 500;
@@ -217,7 +217,7 @@ body:not(.is-in-camera) #camera::before {
   translate: -100% 0;
 }
 
-#place-label.is-left span {
+#place-label.is-left > span {
   left: -18px;
 }
 
@@ -359,6 +359,40 @@ body:not(.is-in-camera) #camera::before {
   line-height: 1.5rem;
 }
 
+/* The thermometer is a bit higher than the digits, with its middle on theirs. Its outline is as thick as in the round buttons. */
+.temperature {
+  color: var(--text);
+}
+
+.temperature svg {
+  height: 1em;
+  margin-right: 0.32em;
+  vertical-align: -0.143em;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 1.2;
+}
+
+.temperature .liquid {
+  stroke-width: 1.1;
+}
+
+.temperature .ball {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* A little more room after the comma. */
+#facts .temperature {
+  margin-left: 0.057em;
+}
+
+/* Over a bright cloud the letters have a shadow, and so the icon has one. */
+#place-label svg {
+  filter: drop-shadow(0 0 2px rgb(0 8 20 / 0.9));
+}
+
 #note a {
   color: var(--text);
   pointer-events: auto;
@@ -383,7 +417,7 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   display: none;
 }
 
-/* ---------- The row: the search and two buttons ---------- */
+/* ---------- The row: the search and the round buttons ---------- */
 
 #controls {
   position: relative;
@@ -651,7 +685,7 @@ body:not(.is-in-camera, .is-at-place) .for-place,
 /* On a phone the search takes all the room that the buttons leave. */
 @media (width <= 40rem) {
   :root {
-    --search: calc(100vw - 2 * var(--side) - 3 * (var(--row) + 0.5rem));
+    --search: calc(100vw - 2 * var(--side) - 4 * (var(--row) + 0.5rem));
   }
 }
 
@@ -724,6 +758,19 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   color: var(--text);
   font-size: 0.875rem;
   line-height: 1.25rem;
+}
+
+/* The place of the sun belongs to the globe. Its line keeps its room, so all the rest stays where it is. */
+:is(.is-in-camera, .is-at-place, .is-opening) #corner > #sun-place {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* UTC then glides down and stands right over the credit. On a small window it stands there already. */
+@media (width > 60rem) {
+  :is(.is-in-camera, .is-at-place, .is-opening) #utc {
+    translate: 0 1.125rem;
+  }
 }
 
 #globe-credit {
@@ -854,6 +901,10 @@ html:not(.shows-deep-land) .for-deep-land,
 #words,
 #corner > #utc {
   transition-property: opacity, translate;
+}
+
+#corner > #sun-place {
+  transition-property: opacity, visibility;
 }
 
 /* The credit of a picture and of the finest land stays with it: their licenses ask for that. */

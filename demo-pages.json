@@ -2,7 +2,7 @@
   {
     "name": "Globe",
     "path": "",
-    "note": "The Earth as it is now. After a few quiet seconds it turns by itself. Drag it, throw it, zoom, rest on a blue dot, click. The / key searches. The last round button lists the saved cameras."
+    "note": "The Earth as it is now. After a few quiet seconds it turns by itself. Drag it, throw it, zoom, rest on a blue dot, click. The / key searches. The last round button lists the saved cameras. About, at the bottom right, shows the sun and the moon."
   },
   {
     "name": "The night side",
@@ -33,5 +33,10 @@
     "name": "Rovaniemi",
     "path": "#rovaniemi-napapiiri",
     "note": "A road in a snowy forest on the Arctic Circle, with light by day and by night."
+  },
+  {
+    "name": "Live video",
+    "path": "#live-tromso",
+    "note": "The harbor of Tromsø as a live film from YouTube, after one question. The button with the video camera changes between pictures and live video."
   }
 ]

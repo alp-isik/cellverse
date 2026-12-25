@@ -171,5 +171,12 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
   return {
     // For who opened the search before the lists were here.
     listsHaveCome: () => document.activeElement === text && fill(),
+    // The visitor changed from pictures to live video, or back.
+    camerasHaveChanged() {
+      if (entries.length > 0) {
+        const places = entries.filter(({ camera }) => camera === undefined);
+        entries = [...places, ...getLists().cameras.all.map(toCameraEntry)];
+      }
+    },
   };
 }
