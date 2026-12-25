@@ -30,7 +30,7 @@ import { addHands } from "./globe/hands.js";
 import { getLook } from "./globe/looks.js";
 import { createPlus } from "./globe/plus.js";
 import { createSpace } from "./globe/sky/space.js";
-import { DEGREES, EARTH_KM, joinPoints } from "./globe/sphere.js";
+import { DEGREES, EARTH_KM, joinPoints, toPoints } from "./globe/sphere.js";
 import { createTurn } from "./globe/turn.js";
 import { createNames } from "./places/names.js";
 import { loadPlaces } from "./places/places.js";
@@ -253,7 +253,7 @@ function followAddress() {
     if (!isInKind) {
       showKind(isFilm(camera) ? "films" : "pictures");
     }
-    pointing.leave();
+    pointing.hold(camera);
     mark.putOn(null);
     savedPanel.close();
     if (!isHere) {
@@ -261,6 +261,7 @@ function followAddress() {
     }
   } else {
     cameraView.close();
+    pointing.letGo();
     if (isWaitingForList(id)) {
       showNoCameras();
     } else {
@@ -317,11 +318,12 @@ function showKind(nextKind) {
   for (const [name, { dots }] of Object.entries(kinds)) {
     dots.setVisible(name === kind);
   }
+  const isSame = lists.cameras === kinds[kind].cameras;
+  Object.assign(lists, kinds[kind]);
   showMore();
-  if (lists.cameras === kinds[kind].cameras) {
+  if (isSame) {
     return;
   }
-  Object.assign(lists, kinds[kind]);
   nextCamera.forget();
   search.camerasHaveChanged();
 }
@@ -332,6 +334,7 @@ function showMore() {
   for (const one of Object.values(more)) {
     one?.dots.setVisible(lists.more.includes(one));
   }
+  pointing.listsHaveChanged();
 }
 
 async function chooseKind(nextKind) {
@@ -619,11 +622,10 @@ onKey("t", () => document.getElementById("tour").click());
 // ---------- The saved cameras ----------
 
 function showSavedDots() {
-  for (const { dots } of Object.values(kinds)) {
-    dots.showSaved(savedList.has);
-  }
-  for (const one of Object.values(more)) {
-    one?.dots.showSaved(savedList.has);
+  const saved = savedList.getAddresses().map(findCamera);
+  const points = toPoints(saved.filter((camera) => camera !== null));
+  for (const one of [...Object.values(kinds), ...Object.values(more)]) {
+    one?.dots.showSaved(savedList.has, points);
   }
 }
 

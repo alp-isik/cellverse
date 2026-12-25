@@ -13,13 +13,19 @@ export function createDotParts(inFront, addDots) {
   return {
     // cameras: { all, points } of a part, from createCameras().
     add(cameras) {
-      parts.push({ start, dots: addDots(cameras, before) });
+      parts.push({ start, count: cameras.all.length, dots: addDots(cameras, before) });
       start += cameras.all.length;
       before = joinPoints(before, cameras.points);
     },
-    showSaved: (isSaved) => forEach((dots) => dots.showSaved(isSaved)),
+    showSaved: (isSaved, savedPoints) => forEach((dots) => dots.showSaved(isSaved, savedPoints)),
     setVisible: (isVisible) => forEach((dots) => dots.setVisible(isVisible)),
-    growNear: (place) => forEach((dots) => dots.growNear(place)),
+    choose(index, point) {
+      parts.forEach(({ start: first, dots, count }) => {
+        const isHere = index >= first && index < first + count;
+        dots.choose(isHere ? index - first : -1, point);
+      });
+    },
+    remove: () => forEach((dots) => dots.remove()),
     isShown(index) {
       const part = parts.findLast((one) => one.start <= index);
       return part.dots.isShown(index - part.start);
