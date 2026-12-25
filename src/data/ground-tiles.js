@@ -1,9 +1,13 @@
 // The sharp parts of the Earth as pictures. The land from NASA (500 m a pixel) and its city lights are our own files. Nearer than
 // that comes Sentinel-2 cloudless of 2016 by EOX (CC BY 4.0). The browser unpacks the pictures beside the page, so the globe keeps
 // moving.
+import { TILE_PIXELS } from "../globe/earth/tile-math.js";
+
 const LAND = "./globe/land/";
+// Ready-made pictures of half a part. Its service also joins them to larger ones, but it sends each answer at only about 100 KB a
+// second, so many small ones at a time come much sooner.
 const DEEP = "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/";
-const HALF = 256;
+const HALF = TILE_PIXELS / 2;
 const QUARTERS = [
   [0, 0],
   [1, 0],
@@ -16,12 +20,13 @@ const MOST_FILES = 600;
 const files = new Map();
 let landList = null;
 
-async function getFile(address, signal) {
+async function getFile(address, signal, cache = "default") {
   let file = files.get(address);
   if (file === undefined) {
-    const answer = await fetch(address, { signal });
+    const answer = await fetch(address, { signal, cache });
     if (!answer.ok) {
-      throw new Error(`${address} answered ${answer.status}`);
+      const error = new Error(`${address} answered ${answer.status}`);
+      throw Object.assign(error, { status: answer.status });
     }
     file = await answer.blob();
   }
@@ -85,17 +90,23 @@ async function loadLand(tile, signal) {
   return { pictures: [{ picture, x: 0, y: 0 }], lights };
 }
 
-function getDeepAddresses({ level, row, column }) {
-  return QUARTERS.map(
-    ([right, down]) => `${DEEP}${level.zoom + 1}/${2 * row + down}/${2 * column + right}.jpg`,
-  );
+async function getPicture(address, signal) {
+  const file = await getFile(address, signal);
+  try {
+    return await createImageBitmap(file);
+  } catch {
+    // When many pictures come at once, the service sometimes cuts one off after 15 KB, with no error. It must not stay in memory.
+    files.delete(address);
+    return createImageBitmap(await getFile(address, signal, "reload"));
+  }
 }
 
-async function loadDeep(tile, signal) {
+async function loadDeep({ level, row, column }, signal) {
   const pictures = await Promise.all(
-    getDeepAddresses(tile).map(async (address, i) => {
-      const picture = await createImageBitmap(await getFile(address, signal));
-      return { picture, x: QUARTERS[i][0] * HALF, y: QUARTERS[i][1] * HALF };
+    QUARTERS.map(async ([right, down]) => {
+      const place = `${level.zoom + 1}/${2 * row + down}/${2 * column + right}`;
+      const picture = await getPicture(`${DEEP}${place}.jpg`, signal);
+      return { picture, x: right * HALF, y: down * HALF };
     }),
   );
   return { pictures, lights: null };

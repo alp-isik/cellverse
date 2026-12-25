@@ -90,7 +90,7 @@ vec4 findTile(int level, vec2 uv, float mercator) {
   float beside = min(here.y, lookUp(level, cell + ivec2(side.x, 0)).y);
   float under = min(here.y, lookUp(level, cell + ivec2(0, side.y)).y);
   float corner = min(min(beside, under), lookUp(level, cell + side).y);
-  vec2 inner = smoothstep(vec2(0.0), vec2(0.125), min(inside, 1.0 - inside));
+  vec2 inner = smoothstep(vec2(0.0), vec2(0.25), min(inside, 1.0 - inside));
   float share = mix(mix(corner, beside, inner.y), mix(under, here.y, inner.y), inner.x);
   return vec4(inside, here.x, share);
 }`;
