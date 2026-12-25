@@ -328,6 +328,11 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   display: none !important;
 }
 
+/* Without a globe only the words stand there, and say why. */
+.has-no-globe :is(#globe, #search, #controls, #globe-credit) {
+  display: none;
+}
+
 /* ---------- The search ---------- */
 
 #search {

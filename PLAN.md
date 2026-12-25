@@ -5,12 +5,7 @@
 ## Now
 
 1. **More cameras of the world.** Eleven stand outside of Finland. Africa and Asia have none, and South America has one. One camera is one entry in `src/cameras/world.js`. A source with many cameras gets its own folder, as Finland has.
-2. **Going online:** the address, and a check of every license. Before that:
-   - The built files need the MIT notice of three.js, its license asks for it.
-   - The app itself names ERA5 (Copernicus) and Natural Earth, for the snow. Now only the README does.
-   - Without WebGL the page shows a title and dead buttons: one line that says why.
-   - A camera that fails once is asked again while you stay on it.
-   - Try it on a real phone, in Safari and in Firefox.
+2. **Going online:** the address. Before that, try it on a real phone, in Safari and in Firefox.
 
 ## Next
 
@@ -24,6 +19,9 @@
 ## Decisions
 
 - **The clean Earth is our own file, only the clouds come live.** Why: the globe stands at once, also offline. From NASA's photo of yesterday the app takes only what is white, so the strips of the satellite never show.
+- **The app names each source that asks for it.** Natural Earth is public domain and stands only in the README. Why: the line under the buttons must fit in two lines on a phone. The build writes the license of three.js to `licenses.md`.
+- **A camera that failed is asked again each minute** while someone stays on it and the page is in view. Why: most of them are back soon, and more often would be a load for the source.
+- **Without WebGL the page says why, and shows no buttons.** Why: every part stands on the globe.
 - **The app draws only when something moves.** Why: a globe that stands still costs no battery.
 - **Limits for the speed**, measured with saved answers on the built app. Why: a page that waits or stutters breaks the calm.
   - The globe stands in 0.3 seconds on a normal line, and in 2 seconds on a slow phone line (slow 4G, a processor 4 times slower).

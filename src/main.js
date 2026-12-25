@@ -18,7 +18,13 @@ import { createPointing } from "./screen/pointing.js";
 import { createSearch } from "./screen/search.js";
 import { followFixedBoxes } from "./screen/fixed-boxes.js";
 import { createTour } from "./screen/tour.js";
-import { showGlobeWords, showNote, showPlaceWords, updateWords } from "./screen/words.js";
+import {
+  showGlobeWords,
+  showNoGlobe,
+  showNote,
+  showPlaceWords,
+  updateWords,
+} from "./screen/words.js";
 
 // From so near, the globe has room for the names of small places too.
 const NEAR_DISTANCE = 3;
@@ -38,10 +44,20 @@ const randomButton = document.getElementById("random");
 const calmMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const isCalm = () => calmMotion.matches;
 
+// Everything here stands on the globe. Without it the page says why, and stops.
+function startGlobe() {
+  try {
+    return createGlobe(canvas, getFirstView(new Date(), location.search));
+  } catch (error) {
+    showNoGlobe();
+    throw error;
+  }
+}
+
 // What has loaded so far. The globe works before the lists are here.
 const lists = { cameras: null, places: null, dots: null };
 
-const globe = createGlobe(canvas, getFirstView(new Date(), location.search));
+const globe = startGlobe();
 const earth = createEarth(globe);
 const space = createSpace(globe, earth.uniforms.uSun);
 const plus = createPlus(globe);

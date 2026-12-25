@@ -1,18 +1,21 @@
-// The camera view and the globe behind it. The page is only what the view asks for, and the pictures never come.
+// The camera view and the globe behind it. The page is only what the view asks for, and the pictures come only when a test says so.
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { createView } from "../src/globe/view.js";
 
-vi.mock("../src/screen/words.js", () => ({
+const words = vi.hoisted(() => ({
   nameHere: () => "",
   showCameraWords() {},
   showGlobeWords() {},
-  showNote() {},
-  showPictureTime() {},
+  showNote: vi.fn(),
+  showPictureTime: vi.fn(),
 }));
-vi.mock("../src/data/camera-pictures.js", () => {
-  const waitForever = () => new Promise(() => {});
-  return { getFullPicture: waitForever, getSmallPicture: waitForever, getNewPicture: waitForever };
-});
+const pictures = vi.hoisted(() => ({
+  getFullPicture: vi.fn(),
+  getSmallPicture: vi.fn(),
+  getNewPicture: vi.fn(),
+}));
+vi.mock("../src/screen/words.js", () => words);
+vi.mock("../src/data/camera-pictures.js", () => pictures);
 
 const CAMERA = { id: "hanko", latitude: 59.9, longitude: 23 };
 const AT_ONCE = { headMs: 0, flightMs: 0 };
@@ -23,9 +26,17 @@ let cameraView;
 
 beforeEach(async () => {
   vi.resetModules();
+  vi.clearAllMocks();
+  Object.values(pictures).forEach((ask) => ask.mockReturnValue(new Promise(() => {})));
   const classList = { add() {}, remove() {} };
   for (const id of ["camera", "title", "globe"]) {
-    elements[id] = { children: [], dataset: {}, inert: false, focus: vi.fn() };
+    elements[id] = {
+      children: [],
+      dataset: {},
+      inert: false,
+      focus: vi.fn(),
+      append: vi.fn(),
+    };
   }
   vi.stubGlobal("document", {
     getElementById: (id) => elements[id],
@@ -44,7 +55,10 @@ beforeEach(async () => {
   cameraView = createCameraView(globe, () => false);
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
 
 // Runs the flight to its end.
 async function arrive() {
@@ -88,4 +102,47 @@ test("the title takes the focus, but not from someone who types in the search", 
   document.activeElement.closest = (selector) => (selector.includes("#search-line") ? {} : null);
   cameraView.open({ ...CAMERA, id: "inkoo" }, AT_ONCE);
   expect(elements.title.focus).toHaveBeenCalledTimes(1);
+});
+
+// A picture that is ready at once.
+class ReadyImage {
+  naturalWidth = 1280;
+  naturalHeight = 720;
+  style = { setProperty() {} };
+  classList = { toggle() {} };
+  decode = async () => {};
+}
+
+test("a camera that failed is asked again after a minute, and its picture then shows", async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("Image", ReadyImage);
+  pictures.getFullPicture.mockRejectedValue(new Error("down"));
+  cameraView.open(CAMERA, AT_ONCE);
+  await vi.advanceTimersByTimeAsync(59_000);
+  await cameraView.renew();
+  expect(words.showNote).toHaveBeenLastCalledWith(expect.stringContaining("sends no picture"));
+  expect(pictures.getNewPicture).not.toHaveBeenCalled();
+
+  pictures.getNewPicture.mockRejectedValueOnce(new Error("still down"));
+  await vi.advanceTimersByTimeAsync(1_000);
+  await cameraView.renew();
+  expect(elements.camera.append).not.toHaveBeenCalled();
+  await cameraView.renew();
+  expect(pictures.getNewPicture).toHaveBeenCalledTimes(1);
+
+  const picture = { address: "blob:new", takenAtMs: Date.now(), loadedAtMs: Date.now() };
+  pictures.getNewPicture.mockResolvedValueOnce(picture);
+  await vi.advanceTimersByTimeAsync(60_000);
+  await cameraView.renew();
+  expect(elements.camera.append).toHaveBeenCalledTimes(1);
+  expect(words.showPictureTime).toHaveBeenLastCalledWith(picture);
+  expect(words.showNote).toHaveBeenLastCalledWith("");
+});
+
+test("a camera that is still on its way is not asked twice", async () => {
+  vi.useFakeTimers();
+  cameraView.open(CAMERA, AT_ONCE);
+  await vi.advanceTimersByTimeAsync(600_000);
+  await cameraView.renew();
+  expect(pictures.getNewPicture).not.toHaveBeenCalled();
 });

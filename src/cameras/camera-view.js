@@ -15,6 +15,8 @@ const globeCanvas = document.getElementById("globe");
 const DISTANCE = 1.6;
 const RENEW_AGE_MS = 11 * 60 * 1000;
 const RENEW_WAIT_MS = 5 * 60 * 1000;
+// A camera that failed gets a new question so often.
+const RETRY_MS = 60 * 1000;
 // Who sees no picture for so long gets a word about it.
 const LATE_MS = 1500;
 const FADE_MS = 400;
@@ -37,6 +39,7 @@ export function createCameraView(globe, isCalm) {
   let way = 0;
   // The full picture on the screen.
   let shown = null;
+  let hasFailed = false;
   let askedAtMs = 0;
   // From how far the visitor looked at the globe before. Infinity: the whole Earth, also when the window turns meanwhile.
   let globeDistance = Infinity;
@@ -99,6 +102,7 @@ export function createCameraView(globe, isCalm) {
     }
     camera = nextCamera;
     shown = null;
+    hasFailed = false;
     askedAtMs = Date.now();
     clear();
     document.body.classList.add("is-in-camera");
@@ -139,8 +143,9 @@ export function createCameraView(globe, isCalm) {
     } catch {
       if (isWanted()) {
         isFullAnswered = true;
+        hasFailed = true;
         clear();
-        showNote("This camera sends no picture right now.");
+        showNote("This camera sends no picture right now. It is asked again each minute.");
       }
     }
   }
@@ -163,24 +168,39 @@ export function createCameraView(globe, isCalm) {
     moveFocus(globeCanvas);
   }
 
-  // Most cameras take a new picture about every 10 minutes. Who stays sees it come. Runs each second.
+  function isTimeToRenew(now) {
+    if (camera === null || document.hidden) {
+      return false;
+    }
+    if (hasFailed) {
+      return now - askedAtMs >= RETRY_MS;
+    }
+    const isOld = shown !== null && now - getTime(shown) >= RENEW_AGE_MS;
+    return isOld && now - askedAtMs >= RENEW_WAIT_MS;
+  }
+
+  // Most cameras take a new picture about every 10 minutes. Who stays sees it come, also after a camera failed. Runs each second.
   async function renew() {
     const now = Date.now();
-    const isYoung = shown === null || now - getTime(shown) < RENEW_AGE_MS;
-    if (camera === null || document.hidden || isYoung || now - askedAtMs < RENEW_WAIT_MS) {
+    if (!isTimeToRenew(now)) {
       return;
     }
     askedAtMs = now;
     const mine = way;
     try {
       const picture = await getNewPicture(camera);
-      if (mine === way && getTime(picture) > getTime(shown)) {
-        await put(picture, () => mine === way, false);
+      const isNews = hasFailed || getTime(picture) > getTime(shown);
+      if (mine !== way || !isNews) {
+        return;
+      }
+      await put(picture, () => mine === way, false);
+      if (mine === way) {
         shown = picture;
+        hasFailed = false;
         showPictureTime(shown);
       }
     } catch {
-      // The old picture stays, and its age stands next to it.
+      // The old picture stays, and its age stands next to it. Without one, the note stays.
     }
   }
 

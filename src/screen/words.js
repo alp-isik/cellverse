@@ -79,6 +79,15 @@ export function showGlobeWords() {
   showNote("");
 }
 
+// For a browser that cannot draw on the graphics card.
+export function showNoGlobe() {
+  document.body.classList.add("has-no-globe");
+  setText(
+    get("hint"),
+    "This browser cannot draw the globe. Turn on graphics acceleration (WebGL) in its settings, or try another browser.",
+  );
+}
+
 function showHere(place, spotText) {
   here = place;
   picture = null;
