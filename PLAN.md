@@ -6,6 +6,8 @@
 
 **First, the second round on the globe page:**
 
+- The left corner as small and quiet as the right one: the place in one strong line, and under it one quiet line with the clock, the weather and the age of the picture. The row of the search and the two buttons gets smaller too.
+- The screen of a game: after 10 seconds with no input everything goes away softly, only the place with its clock and UTC stay. Any input brings it back at once. A bit of leg room, so it never annoys.
 - "How this works", as on Watched: a short panel that says what the globe shows and where it all comes from.
 
 1. **More cameras of the world.** 54 stand outside of Finland. Asia has none: the volcano cameras of Japan are open, but the address of each picture holds its time. Africa has one on the mainland. Big cities have two. One camera is one entry in a file of `src/cameras/world/`. A source with many cameras gets its own folder, as Finland has.
@@ -48,7 +50,7 @@
 - **Random and the tour go only to the good cameras,** picked by eye (`good-views.js`), and in the dark only to those with light. A round takes at most 3 cameras of one source, and the next one comes from another source than the last. Why: most road cameras show only a road, and the tour should feel like the world, not like one country.
 - **Two dots never touch, at any height, also with their light** (`GAP` in `camera-dots.js`, checked by a test). Each one lies flat on its real place and keeps its size on the screen. Where many cameras stand close, only some have a dot from far, the good ones first, and more come on the way in (`dot-gaps.js`). Why: dots that stack look like a blurry spot.
 - **One place has one dot.** Of the 811 stations of Finland, those less than 1.5 km from each other are one place, and the best one stays (`build-stations.js`): 678.
-- **The dots are sky blue, `#5ab4ff`: final (2026-12-25).** One value, `--camera-dot` in `page.css`, and a sharp core that is lighter in its middle, with a small soft light (`dot-style.js`). Why: friendly, a window to look out of. No to red (it feels like spying), pink, mint, green, white and amber (they mix with the city lights or the land), matte paint and a strong glow.
+- **The dots are sky blue, `#5ab4ff`: final (2026-12-25).** One value, `--camera-dot` in `page.css`, and a sharp core with a small soft light (`dot-style.js`). Its middle is lighter only in the night: on a white cloud it would look like a ring. Why: friendly, a window to look out of. No to red (it feels like spying), pink, mint, green, white and amber (they mix with the city lights or the land), matte paint and a strong glow.
 - **On the Earth the mouse is a plus that bends with the ground** (`plus.js`, approved: keep it as it is). Beside the Earth it is the normal arrow, and while someone drags the hand that holds. Always one of them, never two and never none. A second plus marks a place that someone searched.
 - **The globe can be thrown.** It turns on and comes to rest in about two seconds, and a touch stops it.
 - **The places of the whole world are in two files of our own,** from GeoNames: 4,107 big ones at the start, 61,065 small ones when someone comes close or searches. Why: a fast start, and no outside search service.

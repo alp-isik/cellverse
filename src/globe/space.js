@@ -14,7 +14,8 @@ const LARGER = 3;
 const SUN_RADIUS = 0.267 * LARGER * DEGREES;
 const MOON_RADIUS = 0.259 * LARGER * DEGREES;
 
-export function createSpace(globe, sun) {
+export function createSpace(globe, earth) {
+  const sun = earth.uniforms.uSun;
   const uniforms = {
     uSun: sun,
     uStarTurn: { value: 0 },
@@ -30,10 +31,12 @@ export function createSpace(globe, sun) {
       uniforms,
       ...settings,
     });
-    globe.scene.add(new Mesh(new SphereGeometry(radius, 64, 32), material));
+    const mesh = new Mesh(new SphereGeometry(radius, 64, 32), material);
+    globe.scene.add(mesh);
+    return mesh;
   };
   makeBall(SKY_RADIUS, { fragmentShader: SKY_FRAGMENT });
-  makeBall(AIR_RADIUS, {
+  const air = makeBall(AIR_RADIUS, {
     fragmentShader: AIR_FRAGMENT,
     transparent: true,
     blending: AdditiveBlending,
@@ -43,6 +46,8 @@ export function createSpace(globe, sun) {
   const moon = createMoonBall(globe, sun, MOON_RADIUS);
 
   globe.onFrame(() => {
+    // Without the Earth in it, the air is a bright ball.
+    air.visible = earth.isHere();
     const pixels = globe.size.height * globe.renderer.getPixelRatio();
     uniforms.uPixelsPerRadian.value = pixels / (2 * Math.tan((globe.camera.fov / 2) * DEGREES));
   });

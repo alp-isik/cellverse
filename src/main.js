@@ -61,7 +61,7 @@ const lists = { cameras: null, places: null, dots: null };
 
 const globe = startGlobe();
 const earth = createEarth(globe);
-const space = createSpace(globe, earth.uniforms.uSun);
+const space = createSpace(globe, earth);
 const plus = createPlus(globe);
 // A second one, for a place that someone searched.
 const mark = createPlus(globe);
@@ -284,6 +284,7 @@ if (hasCamera) {
   await goOn(startCameras());
 }
 await goOn(earth.showFirst());
+canvas.classList.add("is-ready");
 performance.mark("globe-first");
 await Promise.all([hasCamera || goOn(startCameras()), goOn(startPlaces()), goOn(earth.showFine())]);
 performance.mark("globe-fine");

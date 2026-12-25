@@ -75,6 +75,14 @@ a {
   width: 100%;
   height: 100dvh;
   touch-action: none;
+  opacity: 0;
+  transition: opacity 800ms;
+}
+
+/* The first map of the Earth is here: it comes out of the dark. */
+#globe.is-ready,
+#globe.is-ready ~ #names {
+  opacity: 1;
 }
 
 /* Here plus.js draws a plus that lies on the Earth. */
@@ -106,6 +114,8 @@ a {
 #names {
   color: var(--text);
   font-size: 0.875rem;
+  opacity: 0;
+  transition: opacity 800ms;
 }
 
 /* A name moves with its place, by transform only. Its point lies in the corner that moves. */

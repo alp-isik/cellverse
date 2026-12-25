@@ -106,6 +106,8 @@ export function createEarth(globe) {
 
   return {
     uniforms,
+    // True as soon as there is a map to show.
+    isHere: () => uniforms.uEarth.value !== null,
     setTime,
     showFirst: () => showMaps("/globe/first/", "high"),
     async showFine() {

@@ -5,9 +5,12 @@ import { toHalfTurn } from "../src/globe/sphere.js";
 import { getSunHeight } from "../src/globe/sun.js";
 
 test("at every hour the line between day and night lies well in view", () => {
-  for (const day of ["2026-06-21", "2026-12-25"]) {
-    for (let hour = 10; hour < 24; hour += 1) {
-      const date = new Date(`${day}T${hour}:00:00Z`);
+  for (const [month, day] of [
+    [5, 21],
+    [11, 25],
+  ]) {
+    for (let hour = 0; hour < 24; hour++) {
+      const date = new Date(Date.UTC(2026, month, day, hour));
       // 90 degrees is the sun over the middle of the view, 0 is the line itself.
       const height = getSunHeight(date, getFirstView(date));
       expect(height).toBeGreaterThan(15);
