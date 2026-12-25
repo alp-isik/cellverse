@@ -114,6 +114,9 @@ export async function getTilePicture(camera) {
 
 export async function getFullPicture(camera) {
   const { fullPicture } = camera;
+  if (fullPicture === null) {
+    throw new Error("This camera has no picture, but a film");
+  }
   const picture = await loadOnce(fullPicture, chooseLoader(camera));
   refuseCard(picture, camera, fullPicture);
   return picture;

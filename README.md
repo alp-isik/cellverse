@@ -9,10 +9,11 @@ A calm window on the entire world, like a screensaver: clean live camera views, 
 - Each light blue dot is a live camera, and more dots show as you come closer. Click it, or anywhere near it. They stand at volcanoes in Hawaii, Alaska, Japan and New Zealand, by the red cliffs of Arizona, on the rivers and in the national parks of the United States, at the telescopes of Chile, above the clouds of Tenerife, in the Alps and the Pyrenees, on Svalbard, at the South Pole, and on every main road of Finland. More follow.
 - Drag the globe or throw it, and zoom with the wheel or two fingers. It stays sharp down to about 190 km over the ground.
 - The search (the `/` key works everywhere) finds every country and 65,000 places. A place without a camera shows its clock and its weather.
+- The round button with the video camera (or the `V` key) changes from pictures to live video: 13 places with a live film, such as the lava of Kilauea, the harbor of Sydney and a waterhole in the Namib. The films come from YouTube, and nothing loads from there before you say yes.
 - **Random camera** and **Play tour** go to the best views. No sound, no film and no jump starts by itself.
 - The star in a camera saves it, only in your browser. The button next to the tour lists the saved ones with their picture and the time there, and **Play these** makes a tour of them.
 - After 10 quiet seconds the buttons go away, and only the picture stays, with its place and its clock. Move the mouse, and they are back.
-- Keyboard: the arrow keys turn, `+` and `-` zoom, Enter opens the camera in the middle, `R` a random one, `T` plays the tour, `S` saves the camera, Escape goes back.
+- Keyboard: the arrow keys turn, `+` and `-` zoom, Enter opens the camera in the middle, `R` a random one, `T` plays the tour, `S` saves the camera, `V` changes to live video, Escape goes back.
 
 ## Run it
 
@@ -52,10 +53,13 @@ In both, `?view=night` or `?view=62,26,1.9` (latitude, longitude, distance) open
 | Cerro Tololo and Cerro Pachón                                                          | [CTIO/NOIRLab/NSF/AURA](https://noirlab.edu/science/observing-noirlab/weather-webcams)                                      | [CC BY 4.0](https://noirlab.edu/public/copyright/)                                                 |
 | South Pole                                                                             | [NOAA Global Monitoring Laboratory](https://gml.noaa.gov/obop/spo/livecamera.html)                                          | [public domain](https://gml.noaa.gov/about/disclaimer.html)                                        |
 | Teide and Izaña                                                                        | [© AEMET](https://izana.aemet.es/webcams/), the weather service of Spain                                                    | [free reuse with credit](https://www.aemet.es/es/nota_legal)                                       |
+| The live videos, in the player of YouTube                                              | the channel that stands under each film, on [YouTube](https://www.youtube.com/)                                             | [terms of YouTube](https://www.youtube.com/t/terms)                                                |
 | The names of the places, their time zones and sizes                                    | [GeoNames](https://www.geonames.org/)                                                                                       | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                                          |
 | The weather                                                                            | [Open-Meteo](https://open-meteo.com/)                                                                                       | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                                          |
 | The letters: [Jost](https://github.com/indestructible-type/Jost)                       | The Jost Project Authors                                                                                                    | SIL Open Font License 1.1                                                                          |
 | The drawing on the graphics card: [three.js](https://threejs.org/)                     | three.js authors                                                                                                            | MIT                                                                                                |
+
+The channels of the live videos: USGS, Monterey Bay Aquarium, Explore Live Nature Cams, afarTV, Homes in Rio, Vervet Tromsø, Starlapland, I Love You Venice, NamibiaCam and WebcamSydney.
 
 ## The files that a script made
 

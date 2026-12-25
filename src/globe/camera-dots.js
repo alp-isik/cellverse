@@ -150,6 +150,11 @@ export function createCameraDots(globe, { all, points }, dotColor, sun) {
       shares.copyArray(gaps.map((gap) => (gap > leastGap ? 1 : 0))).needsUpdate = true;
       globe.requestDraw();
     },
+    // Only one kind of dots shows at a time: those of the cameras or those of the films.
+    setVisible(isVisible) {
+      mesh.visible = isVisible;
+      globe.requestDraw();
+    },
     // If the camera with this number in the list has a dot, from where we look now.
     isShown: (index) => gaps[index] > leastGap,
     // The place that the mouse lies on, or null when it is not on the Earth.

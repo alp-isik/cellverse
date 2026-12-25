@@ -3,10 +3,9 @@
 import { createSavedRow } from "./saved-row.js";
 
 const get = (id) => document.getElementById(id);
-const [box, button, count, panel, list, empty, message, playButton, tourButton] = [
+const [box, button, panel, list, empty, message, playButton, tourButton] = [
   "saved",
   "saved-button",
-  "saved-count",
   "saved-panel",
   "saved-list",
   "saved-empty",
@@ -128,9 +127,6 @@ export function createSavedPanel({ savedList, hasCameras, describeCountry, goToC
   });
 
   function showAgain() {
-    const saved = hasCameras() ? savedList.getCameras().length : 0;
-    count.textContent = saved === 0 ? "" : saved;
-    button.setAttribute("aria-label", `Saved cameras${saved === 0 ? "" : `, ${saved}`}`);
     if (panel.open) {
       show();
     }
@@ -138,7 +134,7 @@ export function createSavedPanel({ savedList, hasCameras, describeCountry, goToC
 
   savedList.onChange(showAgain);
   return {
-    // For the number on the button, and for who opened the list before the cameras were here.
+    // For who opened it before the lists were here.
     listsHaveCome: showAgain,
     // Runs each second.
     updateTimes: () => panel.open && showTimes(),
