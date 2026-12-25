@@ -13,13 +13,15 @@ const [box, button, panel, list, empty, playButton, tourButton] = [
 const HOW_TO_SAVE = "Nothing here yet. Open a camera and press its star.";
 const NOT_LOADED = "The cameras are still on their way.";
 
-// hasCameras: false as long as the cameras have not loaded. describeCountry(camera): the second text of its line.
+// hasCameras: false as long as the cameras have not loaded. describeCountry(camera): "Finland".
 export function createSavedPanel({ savedList, hasCameras, describeCountry, goToCamera, play }) {
-  function toItem(camera) {
+  function toItem(camera, _, cameras) {
+    // Some places have more than one camera: then the line says which one it is.
+    const hasTwin = cameras.some((other) => other !== camera && other.name === camera.name);
     const item = document.createElement("li");
     const line = document.createElement("button");
     line.type = "button";
-    const words = [camera.name, describeCountry(camera)].map((text) => {
+    const words = [camera.name, hasTwin ? camera.spot : describeCountry(camera)].map((text) => {
       const span = document.createElement("span");
       span.textContent = text;
       return span;
@@ -37,7 +39,11 @@ export function createSavedPanel({ savedList, hasCameras, describeCountry, goToC
 
   function show() {
     const cameras = hasCameras() ? savedList.getCameras() : [];
+    const focused = [...list.querySelectorAll("button")].indexOf(document.activeElement);
     list.replaceChildren(...cameras.map(toItem));
+    if (focused !== -1) {
+      (list.querySelectorAll("button")[focused] ?? button).focus();
+    }
     list.hidden = cameras.length === 0;
     empty.hidden = cameras.length > 0;
     empty.textContent = hasCameras() ? HOW_TO_SAVE : NOT_LOADED;
@@ -80,5 +86,9 @@ export function createSavedPanel({ savedList, hasCameras, describeCountry, goToC
       close();
     }
   });
-  savedList.onChange(() => panel.open && show());
+
+  const showAgain = () => panel.open && show();
+  savedList.onChange(showAgain);
+  // For who opened it before the lists were here.
+  return { listsHaveCome: showAgain };
 }

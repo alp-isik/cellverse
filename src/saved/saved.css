@@ -35,7 +35,7 @@
   position: absolute;
   inset: auto auto calc(100% + 0.5rem) 0;
   box-sizing: border-box;
-  width: min(20rem, 100vw - 2 * var(--side));
+  width: var(--open-search);
   max-height: calc(100dvh - var(--row-bottom) - var(--row) - 2rem);
   margin: 0;
   padding: 0.375rem;

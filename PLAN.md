@@ -7,7 +7,7 @@
 **First, the second round on the globe page:**
 
 - A switch between pictures and live video, later, in the row with the round buttons.
-- Saved cameras: a star in a camera (also the S key), "Saved" with its number in the row, a panel with picture, place and local time, Undo, a dot with a thin light ring, and "Play these" for a tour of 2 or more. Only in the browser of the visitor. Why: people come back to the places they like.
+- More for the saved cameras: their picture and local time in the list, taking one out there with Undo, their number on the button, and a dot with a thin light ring.
 - A quiet way to turn the globe to the sun and to the moon. Why: the moon is in view in only 4% of the first looks.
 - "How this works", as on Watched: a short panel that says what the globe shows and where it all comes from.
 
@@ -19,7 +19,6 @@
 - Famous places and city views, where an open camera has them.
 - Good right now: sunrise, fresh snow, northern lights.
 - Rain on the globe.
-- Your own saved places.
 - The last 24 hours of a camera as a short film.
 
 ## Decisions
@@ -73,6 +72,7 @@
 - **Random and the tour are round buttons with only an icon,** as high as the search. Their name and key (R and T) come over them for a mouse and for the keyboard. While the tour plays, its button is lit in blue with a stop sign. Later buttons take the same form. Why: with words they were too big.
 - **When nobody does anything, only the picture stays, like the screen of a game** (`rest-clock.js`, `quiet-screen.js`). After 10 seconds the buttons, the names, the sources and the mouse fade away. The place with its clock, UTC and the number of cameras stay, and in a camera the credit of the picture, because its license asks for that. UTC glides down to the last line, so it never hangs over an empty room. After a button it takes 15 seconds, in the tour 5. Any input brings all of it back at once on the same spot, and the first tap only does that. It never goes while someone searches, reads a panel, uses the keyboard, rests the mouse on a button, or waits for a picture. Only the button of the tour does not hold it: who starts the tour leaves the mouse there and leans back. Why: it is a screensaver, but it must never take a button away from someone who wants it.
 - **Nothing else starts by itself:** no sound, no film, no jump to another place. The visitor starts everything, and stops it with the same button. Why: a page that starts something takes the control away.
-- **Few things on the screen:** quiet dots that belong to the Earth, no cards, no small windows, and never more than the search and two buttons.
+- **Saved cameras live only in the browser of the visitor** (`src/saved/`): the addresses, the newest first, no account. The star stands next to the way back, because it belongs to this one camera, and the row stays the same everywhere. The list opens over the row, as what the search finds. "Play these" shows with 2 or more, and that tour takes them in their order, also in the dark. A camera that is gone is left out, and its address stays in case it comes back. Why: people come back to the places they like.
+- **Few things on the screen:** quiet dots that belong to the Earth, no cards, no small windows, and in the row never more than the search and three buttons.
 - **Google Earth is out:** its satellite tiles are blocked for new accounts in the EEA, and nothing may be stored.
 - **Tests and tools never ask a live service.** They use saved answers.

@@ -246,14 +246,20 @@ function goToNextSaved() {
   }
 }
 
-// The country of its time zone: near a border the nearest town may lie on the other side. The South Pole has none, so its line says
-// where it stands.
-function describeCountry({ zone, spot }) {
-  const place = lists.places?.all.find((one) => one.zone === zone);
-  return place === undefined ? spot : getCountryName(place.country);
+// The country of its time zone: near a border the nearest town may lie on the other side. A far island has a zone without a town.
+function describeCountry(camera) {
+  if (camera.zone.startsWith("Antarctica/")) {
+    return "Antarctica";
+  }
+  const { places } = lists;
+  if (places === null) {
+    return "";
+  }
+  const place = places.all.find(({ zone }) => zone === camera.zone);
+  return getCountryName((place ?? places.findNearest(camera).place).country);
 }
 
-createSavedPanel({
+const savedPanel = createSavedPanel({
   savedList,
   hasCameras: () => lists.cameras !== null,
   describeCountry,
@@ -310,6 +316,7 @@ setInterval(() => {
 async function startCameras() {
   lists.cameras = await loadCameras();
   search.listsHaveCome();
+  savedPanel.listsHaveCome();
   const color = getComputedStyle(canvas).getPropertyValue("--camera-dot");
   lists.dots = createCameraDots(globe, lists.cameras, color, earth.uniforms.uSun.value);
   followAddress();
@@ -322,6 +329,7 @@ async function startCameras() {
 async function startPlaces() {
   lists.places = await loadPlaces();
   search.listsHaveCome();
+  savedPanel.listsHaveCome();
   await document.fonts.ready;
   const getFixedBoxes = followFixedBoxes(
     document.querySelectorAll("#words, #controls, #corner, #camera-count"),
