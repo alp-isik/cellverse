@@ -760,6 +760,19 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   line-height: 1.25rem;
 }
 
+/* The place of the sun belongs to the globe. Its line keeps its room, so all the rest stays where it is. */
+:is(.is-in-camera, .is-at-place, .is-opening) #corner > #sun-place {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* UTC then glides down and stands right over the credit. On a small window it stands there already. */
+@media (width > 60rem) {
+  :is(.is-in-camera, .is-at-place, .is-opening) #utc {
+    translate: 0 1.125rem;
+  }
+}
+
 #globe-credit {
   opacity: 0;
 }
@@ -888,6 +901,10 @@ html:not(.shows-deep-land) .for-deep-land,
 #words,
 #corner > #utc {
   transition-property: opacity, translate;
+}
+
+#corner > #sun-place {
+  transition-property: opacity, visibility;
 }
 
 /* The credit of a picture and of the finest land stays with it: their licenses ask for that. */
