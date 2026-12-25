@@ -2,6 +2,7 @@
 // random and the tour take it like one. It has no pictures, and youtube: the id of its stream.
 // Left out: the space station (1NnJYU17ulc). It has no fixed place on the globe.
 import { ASIA_AND_OCEANIA } from "./asia-and-oceania.js";
+import { NORTH_AMERICA } from "./north-america.js";
 import { LATIN_AMERICA } from "./latin-america.js";
 import { AFRICA } from "./africa.js";
 import { MIDDLE_EAST } from "./middle-east.js";
@@ -159,6 +160,7 @@ export const FILMS = [
     isGoodAtNight: true,
   },
   ...ASIA_AND_OCEANIA,
+  ...NORTH_AMERICA,
   ...LATIN_AMERICA,
   ...AFRICA,
   ...MIDDLE_EAST,
