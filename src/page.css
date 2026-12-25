@@ -1,0 +1,21 @@
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #05070a;
+  color: #eef2f4;
+  font-family: system-ui, sans-serif;
+}
+
+canvas {
+  display: block;
+  width: 100vw;
+  height: 100dvh;
+}
+
+h1 {
+  position: fixed;
+  bottom: 24px;
+  left: 32px;
+  margin: 0;
+  font-weight: 400;
+}
