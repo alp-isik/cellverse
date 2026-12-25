@@ -47,6 +47,8 @@ export async function askForYoutube() {
   return hasYes;
 }
 
+export const closeYoutubeQuestion = () => dialog.close();
+
 // The keys of the globe wait while the question is open.
 dialog.addEventListener("keydown", (event) => event.stopPropagation());
 // A press beside the question closes it.

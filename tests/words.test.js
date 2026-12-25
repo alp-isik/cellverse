@@ -188,3 +188,11 @@ test("the thermometer has three heights, by the number that shows", async () => 
     ...["mild", "mild", "warm", "warm"],
   ]);
 });
+
+test("a searched place shows its clock without the list of the cameras, and names no nearest one", async () => {
+  const { showPlaceWords } = await import("../src/screen/words.js");
+  showPlaceWords(HILO, "United States", undefined);
+  expect(get("title").textContent).toBe("Hilo");
+  expect(get("fact-time").textContent).toBe("02:00");
+  expect(get("note").textContent).toBe("");
+});

@@ -6,7 +6,13 @@ import { createNextCamera } from "./cameras/next-camera.js";
 import { getFullPicture } from "./data/camera-pictures.js";
 import { createFilmScreen } from "./films/film-screen.js";
 import { FILMS, isFilm } from "./films/films.js";
-import { askForYoutube, hasYoutubeYes, keepKind, readKind } from "./films/youtube-yes.js";
+import {
+  askForYoutube,
+  closeYoutubeQuestion,
+  hasYoutubeYes,
+  keepKind,
+  readKind,
+} from "./films/youtube-yes.js";
 import { createCameraDots } from "./globe/dots/camera-dots.js";
 import { createEarth } from "./globe/earth/earth.js";
 import { getFirstView } from "./globe/first-view.js";
@@ -147,8 +153,24 @@ let howToGo = AT_ONCE;
 let isTourStep = false;
 // A place that shows as soon as the camera is closed.
 let placeAfter = null;
+// Counts the addresses, so an answer about an older one changes nothing.
+let addressCount = 0;
+
+async function askAboutFilm() {
+  const mine = addressCount;
+  const isYes = await askForYoutube();
+  if (mine !== addressCount) {
+    return;
+  }
+  if (!isYes) {
+    // Not a new step in the history: the button Back would lead to the question again.
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+  followAddress();
+}
 
 function followAddress() {
+  addressCount += 1;
   if (!isTourStep) {
     tour.stop();
   }
@@ -156,10 +178,11 @@ function followAddress() {
   const id = location.hash.slice(1);
   const camera = findCamera(id);
   if (camera !== null && isFilm(camera) && !hasYoutubeYes()) {
-    askForYoutube().then((isYes) => (isYes ? followAddress() : (location.hash = "")));
+    askAboutFilm();
     document.documentElement.classList.remove("is-opening");
     return;
   }
+  closeYoutubeQuestion();
   if (camera !== null) {
     // A link, or a saved one, may lead out of the kind that shows.
     if (lists.cameras.findByAddress(id) === null) {
@@ -248,13 +271,14 @@ function showPlace({ place, spot, isCountry }) {
   const distance = isCountry ? COUNTRY_DISTANCE : PLACE_DISTANCE;
   globe.flyTo({ ...place, distance }, isCalm() ? 0 : FROM_FAR.flightMs);
   mark.putOn(place);
-  showPlaceWords(place, spot, lists.cameras.findNearest(place));
+  showPlaceWords(place, spot, lists.cameras?.findNearest(place));
   document.getElementById("title").focus();
 }
 
 function goToPlace(entry) {
-  const camera = entry.isCountry ? null : lists.cameras.findInTown(entry.place, SAME_PLACE_KM);
-  if (camera !== null) {
+  // The cameras may still be on their way, or never come.
+  const camera = entry.isCountry ? null : lists.cameras?.findInTown(entry.place, SAME_PLACE_KM);
+  if (camera) {
     goTo(camera, FROM_FAR);
   } else if (cameraView.getCamera() === null) {
     showPlace(entry);
@@ -424,7 +448,7 @@ setInterval(setTime, MINUTE_MS);
 setInterval(() => {
   updateWords();
   updateLabel();
-  savedPanel.updateTimes();
+  savedPanel.update();
   cameraView.renew();
 }, SECOND_MS);
 
