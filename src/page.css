@@ -361,24 +361,33 @@ body:not(.is-in-camera) #camera::before {
   line-height: 1.5rem;
 }
 
-/* The thermometer is as high as the digits and stands on their line. Its stroke is as thick as in the round buttons. */
+/* The thermometer is a bit higher than the digits, with its middle on theirs. Its outline is as thick as in the round buttons. */
 .temperature {
   color: var(--text);
 }
 
 .temperature svg {
-  height: 0.73em;
-  margin-right: 0.3em;
-  vertical-align: -0.015em;
+  height: 1em;
+  margin-right: 0.32em;
+  vertical-align: -0.143em;
   fill: none;
   stroke: currentColor;
   stroke-linejoin: round;
-  stroke-width: 2.8;
+  stroke-width: 1.2;
 }
 
 .temperature .liquid {
+  stroke-width: 1.1;
+}
+
+.temperature .ball {
   fill: currentColor;
   stroke: none;
+}
+
+/* A little more room after the comma. */
+#facts .temperature {
+  margin-left: 0.057em;
 }
 
 /* Over a bright cloud the letters have a shadow, and so the icon has one. */
