@@ -11,7 +11,7 @@
 - A quiet way to turn the globe to the sun and to the moon. Why: the moon is in view in only 4% of the first looks.
 - "How this works", as on Watched: a short panel that says what the globe shows and where it all comes from.
 
-1. **More cameras of the world.** 57 stand outside of Finland, 19 of them in Japan. The mainland of Africa has none. A camera comes in only when a person would look at it for a minute: no field, no wall of leaves, no pole in the way, no road. Big cities have two. One camera is one entry in a file of `src/cameras/world/`. A source with many cameras gets its own folder, as Finland has.
+1. **More cameras of the world.** 108 stand outside of Finland, 19 of them in Japan. The mainland of Africa has none. A camera comes in only when a person would look at it for a minute: no field, no wall of leaves, no pole in the way, no road. Big cities have two. One camera is one entry in a file of `src/cameras/world/`. A source with many cameras gets its own folder, as Finland has.
 2. **Going online:** the address. Before that, try it on a real phone, in Safari and in Firefox.
 
 ## Next
@@ -38,6 +38,8 @@
 - **Every picture fills the screen, also a small one.** The crop takes away only a loud bar or badge at the edge, a tenth of the picture at most, and the credit then says "cropped". A small, quiet logo or date stays. Nothing inside a picture is painted over. Why: it must stay real, and keep its detail.
 - **The age of a picture always shows, and never a guess.** Fintraffic, USGS, ESO and NOAA send the time. A picture of theirs without one is not shown, because the grey card for a broken camera has none. The other sources do not tell the time, or do not let the page read it (`isImageOnly`): there the line says when the picture was loaded, and "age unknown".
 - **A source that lets a page show a picture but not read it (no CORS) shows as a plain image,** when its terms allow that. No server of our own fetches it in between. Why: that would go around the choice of the source.
+- **A camera comes in only when its view is worth a minute:** mountains, sea, a lake, a harbor, a skyline, a village. Judged by a picture taken by day, and its picture must be of now. Out: views where a road, a lamp or a sign is the main thing. Why: 60 beautiful views are worth more than 500 roads, so of the 166 road stations of Iceland only 5 are in.
+- **The pictures of Galicia show whole, never cropped.** Why: their license (CC BY-SA) asks who changes a picture to share it the same way.
 - **A source with a new address for each picture** (Japan) has a page that names the newest one, and lets other pages read it. The app reads that page first (`isNamedInPage`). Why: no server of our own is needed, and the time of the picture is known.
 - **The terms are read at the source before a camera comes in.** Left out:
   - Hong Kong Observatory: only for non-commercial use, with its long disclaimer on the page, and the user must cover the costs of the government in a dispute.
@@ -45,8 +47,9 @@
   - New South Wales (roads): a logo and two bars on each picture, and a sign in place of a camera that is down.
   - Japan Coast Guard: four of its 79 cameras are in, from its new address. The others are smaller than 640 pixels, down, or show a wall, fog or homes (Ondo Strait). Its old address stands still since June 2024.
   - Beaches of Kyotango in Japan (CC BY 4.0): one new picture a day, with a new address that a page may not read.
+  - The roads of Norway: open (NLOD), but the list of cameras needs an ordered access.
+  - The roads of Estonia: the address changes with each picture.
   - Etna and Stromboli (INGV): open, but the address changes with each picture.
-  - Niu de l'Aliga (La Molina): not in the open data list of its railway any more, and its picture stands still.
 - **Each camera has its own address** (`#rovaniemi-napapiiri`). Why: a link can be shared, and the buttons of the browser work as on any page. Turning and zooming add nothing to the history, and the whole tour is one step in it.
 - **A click opens a camera within 100 km, else it says that none is near.** Why: a jump to another country would feel broken.
 - **Random and the tour go only to the good cameras,** picked by eye (`good-views.js`), and in the dark only to those with light. A round takes at most 3 cameras of one source, and the next one comes from another source than the last. Why: most road cameras show only a road, and the tour should feel like the world, not like one country.
