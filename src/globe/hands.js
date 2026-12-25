@@ -68,7 +68,8 @@ export function addHands(canvas, globe, events, isCalm) {
   }
 
   canvas.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0) {
+    // A third finger does nothing.
+    if (event.button !== 0 || fingers.size === 2) {
       return;
     }
     canvas.setPointerCapture(event.pointerId);
@@ -85,7 +86,9 @@ export function addHands(canvas, globe, events, isCalm) {
   canvas.addEventListener("pointermove", (event) => {
     const at = { x: event.clientX, y: event.clientY };
     if (!fingers.has(event.pointerId)) {
-      events.point(at.x, at.y);
+      if (fingers.size === 0) {
+        events.point(at.x, at.y);
+      }
       return;
     }
     fingers.set(event.pointerId, at);

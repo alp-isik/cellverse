@@ -110,6 +110,8 @@ export function createGlobe(canvas, start) {
   fitWindow();
   placeCamera();
   addEventListener("resize", fitWindow);
+  // The graphics card can lose everything, such as on a phone after a pause. three.js brings it back with the next drawing.
+  canvas.addEventListener("webglcontextrestored", requestDraw);
 
   return {
     view,
