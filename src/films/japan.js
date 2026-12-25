@@ -85,18 +85,6 @@ export const JAPAN = [
     isGoodAtNight: false,
   },
   {
-    id: "live-hijiori-onsen",
-    before: "at",
-    name: "Hijiori Onsen",
-    spot: "A village of hot springs, deep in snow in winter, Japan",
-    latitude: 38.609,
-    longitude: 140.167,
-    zone: "Asia/Tokyo",
-    youtube: "oH7FEhwoOqQ",
-    by: "肘折温泉そば処寿屋",
-    isGoodAtNight: true,
-  },
-  {
     id: "live-narita",
     name: "Narita",
     spot: "The temple of Naritasan with its pagoda, Japan",
