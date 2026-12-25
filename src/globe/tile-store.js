@@ -28,8 +28,8 @@ export function createTileStore(renderer, count) {
   const table = new DataTexture(cells, SIDE, SIDE * GROUND_LEVELS.length);
   table.needsUpdate = true;
 
-  function put(picture, pile, x, y, layer) {
-    renderer.copyTextureToTexture(new Texture(picture), pile, null, new Vector3(x, y, layer));
+  function put(picture, pile, layer) {
+    renderer.copyTextureToTexture(new Texture(picture), pile, null, new Vector3(0, 0, layer));
     picture.close();
   }
 
@@ -39,9 +39,9 @@ export function createTileStore(renderer, count) {
     lights,
     table,
     fill(layer, tile) {
-      tile.pictures.forEach(({ picture, x, y }) => put(picture, ground, x, y, layer));
+      put(tile.picture, ground, layer);
       if (tile.lights !== null) {
-        put(tile.lights, lights, 0, 0, layer);
+        put(tile.lights, lights, layer);
       }
     },
     // share: how much of the part shows, from 0 to 1.
@@ -90,7 +90,7 @@ vec4 findTile(int level, vec2 uv, float mercator) {
   float beside = min(here.y, lookUp(level, cell + ivec2(side.x, 0)).y);
   float under = min(here.y, lookUp(level, cell + ivec2(0, side.y)).y);
   float corner = min(min(beside, under), lookUp(level, cell + side).y);
-  vec2 inner = smoothstep(vec2(0.0), vec2(0.125), min(inside, 1.0 - inside));
+  vec2 inner = smoothstep(vec2(0.0), vec2(0.25), min(inside, 1.0 - inside));
   float share = mix(mix(corner, beside, inner.y), mix(under, here.y, inner.y), inner.x);
   return vec4(inside, here.x, share);
 }`;

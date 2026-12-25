@@ -1,16 +1,15 @@
 // The sharp parts of the Earth as pictures. The land from NASA (500 m a pixel) and its city lights are our own files. Nearer than
 // that comes Sentinel-2 cloudless of 2016 by EOX (CC BY 4.0). The browser unpacks the pictures beside the page, so the globe keeps
 // moving.
+import { TILE_PIXELS } from "../globe/tile-math.js";
+
 const LAND = "/globe/land/";
-const DEEP = "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/";
-const HALF = 256;
-const QUARTERS = [
-  [0, 0],
-  [1, 0],
-  [0, 1],
-  [1, 1],
-];
-// The last files stay in memory, still packed, so a way back loads nothing: about 8 MB.
+// Its WMTS has only pictures of 256 pixels. Its WMS puts four of them together, so a part is one question.
+const DEEP =
+  "https://tiles.maps.eox.at/wms?service=WMS&version=1.1.1&request=GetMap&layers=s2cloudless_3857&styles=&srs=EPSG:900913&format=image/jpeg";
+// Half the width of the world on that map, in meters.
+const HALF_WORLD = 20037508.342789;
+// The last files stay in memory, still packed, so a way back loads nothing: about 20 MB.
 const MOST_FILES = 600;
 
 const files = new Map();
@@ -82,25 +81,22 @@ async function loadLand(tile, signal) {
   const { level, row, column } = tile;
   const file = await getFile(`${LAND}${level.zoom}/${row}-${column}.webp`, signal);
   const [picture, lights] = await unpack(file);
-  return { pictures: [{ picture, x: 0, y: 0 }], lights };
+  return { picture, lights };
 }
 
-function getDeepAddresses({ level, row, column }) {
-  return QUARTERS.map(
-    ([right, down]) => `${DEEP}${level.zoom + 1}/${2 * row + down}/${2 * column + right}.jpg`,
-  );
+function getDeepAddress({ level, row, column }) {
+  const side = (2 * HALF_WORLD) / level.columns;
+  const west = column * side - HALF_WORLD;
+  const north = HALF_WORLD - row * side;
+  const box = [west, north - side, west + side, north].map((meters) => meters.toFixed(3));
+  return `${DEEP}&width=${TILE_PIXELS}&height=${TILE_PIXELS}&bbox=${box}`;
 }
 
 async function loadDeep(tile, signal) {
-  const pictures = await Promise.all(
-    getDeepAddresses(tile).map(async (address, i) => {
-      const picture = await createImageBitmap(await getFile(address, signal));
-      return { picture, x: QUARTERS[i][0] * HALF, y: QUARTERS[i][1] * HALF };
-    }),
-  );
-  return { pictures, lights: null };
+  const picture = await createImageBitmap(await getFile(getDeepAddress(tile), signal));
+  return { picture, lights: null };
 }
 
-// Gives { pictures, lights }: the pictures that fill the part, and its city lights or null. It gives null for open sea.
+// Gives { picture, lights }: the land of the part, and its city lights or null. It gives null for open sea.
 export const loadTile = (tile, signal) =>
   tile.level.source === "land" ? loadLand(tile, signal) : loadDeep(tile, signal);

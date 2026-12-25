@@ -1,6 +1,7 @@
 // Makes the Earth sharp from near. It loads the parts of the Earth for the place where the view will be: the end of a flight or of a
 // zoom, the middle first. So they are often there when the view arrives. Under them lies a coarser level, and the maps of the whole
-// world, and each part comes softly. Without an answer the coarser ones simply stay.
+// world. A level shows when all its parts for the window are there, so the window has one look. Without an answer the coarser ones
+// simply stay.
 import { Vector3 } from "three";
 import { loadTile } from "../data/ground-tiles.js";
 import { toPlace, toSpherePoint } from "./sphere.js";
@@ -17,12 +18,16 @@ const LOOK_AROUND = 60;
 const AHEAD_SHARE = 0.3;
 // While the view moves, it is looked at so often.
 const LOOK_MS = 60;
-const FADE_MS = 200;
+const FADE_MS = 300;
+// A level waits so long for its last parts. Then the ones that are there show, with a soft edge.
+const WAIT_MS = 2000;
 // In each frame parts go to the graphics card for so many ms, or so many of them.
 const BRING_MS = 4;
 const BRING_MOST = 6;
-// A part that did not come is asked again after so long.
-const ASK_AGAIN_MS = 15000;
+// The service of the finest land gets so many questions at a time.
+const DEEP_AT_ONCE = 6;
+// A part that did not come is asked again after so long, and then each minute.
+const ASK_AGAIN_MS = [1000, 3000, 9000, 60000];
 const LEAST_ROOM = 64;
 const MOST_ROOM = 160;
 // On a slow line, or when the visitor saves data, the pixels are this much larger.
@@ -31,6 +36,9 @@ const SLOW_LINE_PIXELS = 2;
 const LAND_LEVELS = GROUND_LEVELS.filter(({ source }) => source === "land");
 const COARSEST = LAND_LEVELS[0];
 const FINEST_LAND = LAND_LEVELS.at(-1);
+const DEEP_LEVELS = GROUND_LEVELS.filter(({ source }) => source === "deep");
+// Under the finest land lies one that is so many levels coarser. It has only a few parts, so it is there soon.
+const UNDER_LEVELS = 2;
 
 function isSlowLine() {
   const { saveData = false, effectiveType = "4g" } = navigator.connection ?? {};
@@ -57,6 +65,8 @@ export function createSharpGround(globe, uniforms) {
   let seen = { ...view };
   let lastMs = 0;
   let isSharp = false;
+  // Since when each level waits for its parts.
+  const waitingSince = new Map();
 
   function startStore() {
     store = createTileStore(renderer, getRoom(size, renderer.getPixelRatio()));
@@ -151,6 +161,8 @@ export function createSharpGround(globe, uniforms) {
       (name) => Math.abs(target[name] - lastTarget[name]) < 0.02 * (target.distance - 1),
     );
     if (level.source === "land" || isResting) {
+      const under = DEEP_LEVELS[DEEP_LEVELS.indexOf(level) - UNDER_LEVELS];
+      needed.push(...(under === undefined ? [] : findTiles(under, inWindow)));
       needed.push(...(level === COARSEST ? [] : findTiles(level, inWindow)));
     }
     const around = { x: size.width * AHEAD_SHARE, y: size.height * AHEAD_SHARE };
@@ -162,12 +174,13 @@ export function createSharpGround(globe, uniforms) {
 
   function forget(tile) {
     tile.stop.abort();
-    tile.pictures?.forEach(({ picture }) => picture.close());
+    tile.picture?.close();
     tile.lights?.close();
     tiles.delete(tile.key);
   }
 
   async function load(tile) {
+    tile.state = "asked";
     try {
       const loaded = await loadTile(tile, tile.stop.signal);
       if (tiles.get(tile.key) !== tile) {
@@ -178,10 +191,32 @@ export function createSharpGround(globe, uniforms) {
       if (tiles.get(tile.key) !== tile) {
         return;
       }
-      Object.assign(tile, { state: "failed", failedMs: performance.now() });
-      setTimeout(lookSoon, ASK_AGAIN_MS);
+      const waitMs = ASK_AGAIN_MS[Math.min(tile.fails, ASK_AGAIN_MS.length - 1)];
+      Object.assign(tile, { state: "failed", fails: tile.fails + 1 });
+      setTimeout(() => {
+        if (tiles.get(tile.key) === tile) {
+          tile.state = "waiting";
+          ask();
+        }
+      }, waitMs);
     }
+    ask();
     globe.requestDraw();
+  }
+
+  // Asks for the parts that wait, the most needed first.
+  function ask() {
+    const isDeep = ({ level }) => level.source === "deep";
+    let room =
+      DEEP_AT_ONCE -
+      [...tiles.values()].filter((tile) => isDeep(tile) && tile.state === "asked").length;
+    for (const { key } of wanted) {
+      const tile = tiles.get(key);
+      if (tile?.state === "waiting" && (!isDeep(tile) || room > 0)) {
+        room -= isDeep(tile) ? 1 : 0;
+        load(tile);
+      }
+    }
   }
 
   function look() {
@@ -199,19 +234,18 @@ export function createSharpGround(globe, uniforms) {
     const keys = new Set(wanted.map(({ key }) => key));
     for (const tile of [...tiles.values()]) {
       tile.isWanted = keys.has(tile.key);
-      const isOld = tile.state === "failed" && performance.now() - tile.failedMs >= ASK_AGAIN_MS;
-      if (isOld || (!tile.isWanted && ["asked", "loaded"].includes(tile.state))) {
+      if (!tile.isWanted && tile.state !== "here") {
         forget(tile);
       }
     }
     for (const part of wanted) {
       if (!tiles.has(part.key)) {
-        const tile = { ...part, state: "asked", isWanted: true, share: 0 };
-        tile.stop = new AbortController();
+        const stop = new AbortController();
+        const tile = { ...part, state: "waiting", isWanted: true, share: 0, fails: 0, stop };
         tiles.set(tile.key, tile);
-        load(tile);
       }
     }
+    ask();
     globe.requestDraw();
     if (isMoving) {
       lookSoon();
@@ -262,19 +296,40 @@ export function createSharpGround(globe, uniforms) {
         return false;
       }
       store.fill(layer, tile);
-      Object.assign(tile, { layer, state: "here", pictures: null, lights: null, seenMs: nowMs });
+      Object.assign(tile, { layer, state: "here", picture: null, lights: null, seenMs: nowMs });
       count++;
     }
     return false;
   }
 
+  // The levels that hold their new parts back, until the last one for the window is there.
+  function findHeld(nowMs) {
+    const held = new Set();
+    for (const { key, level } of needed) {
+      const { state, fails } = tiles.get(key) ?? {};
+      const isDone = state === "here" || state === "sea" || fails >= ASK_AGAIN_MS.length;
+      if (!isDone) {
+        held.add(level);
+      }
+    }
+    for (const level of GROUND_LEVELS) {
+      if (!held.has(level)) {
+        waitingSince.delete(level);
+      } else if (!waitingSince.has(level)) {
+        waitingSince.set(level, nowMs);
+        setTimeout(globe.requestDraw, WAIT_MS + 20);
+      } else if (nowMs - waitingSince.get(level) >= WAIT_MS) {
+        held.delete(level);
+      }
+    }
+    return held;
+  }
+
   // Parts that are much finer than the view needs would glitter, so they are hidden. The ones that are a bit finer stay until all
   // the others are there.
   function fade(nowMs, ms) {
-    const isComplete = needed.every(({ key }) => {
-      const state = tiles.get(key)?.state;
-      return state === "here" || state === "sea" || state === "failed";
-    });
+    const held = findHeld(nowMs);
+    const isComplete = waitingSince.size === 0;
     const level = GROUND_LEVELS.indexOf(getLevel(view));
     let isMoving = false;
     let showsDeep = false;
@@ -285,7 +340,8 @@ export function createSharpGround(globe, uniforms) {
       if (tile.isWanted) {
         tile.seenMs = nowMs;
       }
-      const target = GROUND_LEVELS.indexOf(tile.level) <= level + (isComplete ? 0 : 1) ? 1 : 0;
+      const isFine = GROUND_LEVELS.indexOf(tile.level) <= level + (isComplete ? 0 : 1);
+      const target = isFine && (tile.share > 0 || !held.has(tile.level)) ? 1 : 0;
       if (tile.share !== target) {
         const step = ms / FADE_MS;
         tile.share += Math.min(step, Math.max(-step, target - tile.share));

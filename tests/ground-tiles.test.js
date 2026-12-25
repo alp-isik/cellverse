@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 const SEA = { level: { source: "land", zoom: 6 }, row: 1, column: 0 };
-const DEEP = { level: { source: "deep", zoom: 7 }, row: 30, column: 69 };
+const QUARTER = { level: { source: "deep", zoom: 1, columns: 2, rows: 2 }, row: 0, column: 0 };
 const { signal } = new AbortController();
 
 let loadTile;
@@ -27,28 +27,27 @@ test("open sea asks for no picture", async () => {
   expect(asked).toEqual(["/globe/land/tiles.json"]);
 });
 
-test("a part of Sentinel-2 is four pictures of the next zoom, each in its corner", async () => {
-  const { pictures, lights } = await loadTile(DEEP, signal);
-  const start = "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/8/";
-  expect(asked).toEqual(["60/138", "60/139", "61/138", "61/139"].map((at) => `${start}${at}.jpg`));
-  expect(pictures.map(({ x, y }) => [x, y])).toEqual([
-    [0, 0],
-    [256, 0],
-    [0, 256],
-    [256, 256],
-  ]);
+// Part 0/0 of zoom 1 is the north-west quarter of the world: from -20037508.343 to 0 meters, and from 0 to 20037508.343.
+test("a part of Sentinel-2 is one picture of its place", async () => {
+  const { picture, lights } = await loadTile(QUARTER, signal);
+  const { host, searchParams } = new URL(asked[0]);
+  expect(asked).toHaveLength(1);
+  expect(host).toBe("tiles.maps.eox.at");
+  expect(searchParams.get("bbox")).toBe("-20037508.343,0.000,0.000,20037508.343");
+  expect([searchParams.get("width"), searchParams.get("height")]).toEqual(["512", "512"]);
+  expect(await picture.text()).toBe("a picture");
   expect(lights).toBeNull();
 });
 
 test("a way back loads nothing", async () => {
-  await loadTile(DEEP, signal);
-  await loadTile(DEEP, signal);
-  expect(asked).toHaveLength(4);
+  await loadTile(QUARTER, signal);
+  await loadTile(QUARTER, signal);
+  expect(asked).toHaveLength(1);
 });
 
 test("a picture that does not come is an error, and it is asked again", async () => {
   vi.stubGlobal("fetch", async () => new Response(null, { status: 503 }));
-  await expect(loadTile(DEEP, signal)).rejects.toThrow("503");
+  await expect(loadTile(QUARTER, signal)).rejects.toThrow("503");
   vi.stubGlobal("fetch", async () => new Response("a picture"));
-  expect((await loadTile(DEEP, signal)).pictures).toHaveLength(4);
+  expect((await loadTile(QUARTER, signal)).picture).toBeInstanceOf(Blob);
 });

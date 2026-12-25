@@ -15,7 +15,7 @@ export const EARTH_FRAGMENT = `
 in vec3 vPoint;
 out vec4 color;
 // uSeasons: how much snow and ice lies in each month, 12 maps under each other.
-uniform sampler2D uEarth, uLights, uSeasons, uPhoto;
+uniform sampler2D uEarth, uLights, uSeasons, uPhoto, uTone;
 // How much of the photo of the clouds shows.
 uniform float uPhotoShare;
 uniform vec3 uSun;
@@ -71,18 +71,18 @@ vec3 twilightAt(float height) {
   return vec3(0.2, 0.115, 0.065) * band.x + vec3(0.115, 0.06, 0.075) * band.y + vec3(0.025, 0.05, 0.1) * band.z;
 }
 
-// The map of Sentinel-2 in the colors of the one of NASA, which lies under it, and nearer to the ground more in its own colors. The
-// numbers for the land come from the mean colors of both in 21 places. up: how far we are from the ground.
-vec3 likeNasa(vec3 c, vec3 under, float up) {
+// The map of Sentinel-2 in the tone of the one of NASA, which lies under it, so no edge of a part shows. tone: the soft difference of
+// both at this place, from tools/build-tone.py, which works out the land in the same way: change both together.
+vec3 likeNasa(vec3 c, vec3 under, vec3 tone) {
   const mat3 LAND = mat3(0.525, 0.026, 0.122, -0.262, 0.206, -0.429, 0.302, 0.28, 1.066);
   const vec3 OPEN_SEA = vec3(0.03, 0.1, 0.18);
-  float far = smoothstep(0.04, 0.3, up);
   float white = min(c.r, min(c.g, c.b));
   vec3 land = LAND * c + white * white * vec3(0.315, 0.347, 0.235) + vec3(0.083, 0.096, -0.044);
   // Its deserts are so bright that they would lose their detail.
-  land = mix(c, land * mix(vec3(1.0), vec3(1.04, 0.95, 0.93), smoothstep(0.02, 0.1, c.r - c.b)), max(mix(0.3, 0.8, far), smoothstep(0.3, 0.6, c.r)));
+  land = mix(c, land * mix(vec3(1.0), vec3(1.04, 0.95, 0.93), smoothstep(0.02, 0.1, c.r - c.b)), max(0.3, smoothstep(0.3, 0.6, c.r)));
+  land = max(land * 0.3, land + tone);
   // The open sea has lighter parts with hard edges, where the satellite takes no pictures.
-  vec3 water = mix(min(c, OPEN_SEA), under, seaIn(under) * mix(0.1, 0.8, far));
+  vec3 water = mix(min(c, OPEN_SEA), under, seaIn(under) * 0.85);
   vec3 all = mix(land, water, smoothstep(-0.01, 0.05, c.b - c.g) * smoothstep(0.35, 0.2, c.g));
   // What is grey or white on the sea is a cloud or the shine of that day, cut off at the edge of a picture.
   float brightest = max(c.r, max(c.g, c.b));
@@ -140,7 +140,7 @@ float readLamps(int level, vec4 at, vec2 inMap, float pixel) {
 
 // Lays the sharp parts over the maps of the whole world, the finest on top. a: the lights of the cities. pixel: how much of the map
 // from north to south lies under one pixel of the screen. coarse: gets the land without the parts of Sentinel-2.
-vec4 sharpen(vec4 map, vec2 uv, float mercator, float up, vec2 pixel, float share, out vec3 coarse) {
+vec4 sharpen(vec4 map, vec2 uv, float mercator, vec2 pixel, float share, out vec3 coarse) {
   vec4 land = vec4(0.0);
   float left = 1.0;
   for (int level = LAND_LEVELS - 1; level >= 0 && left > 0.01; level--) {
@@ -154,13 +154,14 @@ vec4 sharpen(vec4 map, vec2 uv, float mercator, float up, vec2 pixel, float shar
   }
   map = land + map * left;
   coarse = map.rgb;
+  vec3 tone = (textureLod(uTone, uv, 0.0).rgb - 0.5) / 1.5;
   vec3 deep = vec3(0.0);
   left = 1.0;
   for (int level = ALL_LEVELS - 1; level >= LAND_LEVELS && left > 0.01; level--) {
     vec4 at = findTile(level, uv, mercator);
     if (at.w > 0.0) {
       vec3 part = readPart(uGround, TILE_PIXELS, at.xyz, pixel.y * LEVELS[level].y).rgb;
-      deep += likeNasa(part, map.rgb, up) * at.w * share * left;
+      deep += likeNasa(part, map.rgb, tone) * at.w * share * left;
       left *= 1.0 - at.w * share;
     }
   }
@@ -190,7 +191,7 @@ void main() {
   vec4 map = vec4(textureGrad(uEarth, uv, stepX, stepY).rgb, textureGrad(uLights, uv, stepX, stepY).r);
   vec2 pixel = vec2(length(vec2(dFdx(uv.y), dFdy(uv.y))), length(vec2(dFdx(mercator), dFdy(mercator))));
   vec3 coarse;
-  map = sharpen(map, uv, mercator, up, pixel, flatness, coarse);
+  map = sharpen(map, uv, mercator, pixel, flatness, coarse);
   vec3 clean = map.rgb;
   float sea = seaIn(clean);
   vec3 ground = groundAt(clean, n.y, near);

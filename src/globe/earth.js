@@ -19,6 +19,8 @@ import { toSpherePoint } from "./sphere.js";
 import { getSunPoint } from "./sun.js";
 
 const MAPS = { uEarth: "earth", uLights: "lights", uSeasons: "seasons" };
+// Only the sharp land needs it, so the first small maps have none.
+const TONE = { uTone: "tone" };
 const CLOUDS_FADE_MS = 1500;
 
 // The maps have the north in their first row, so nothing is turned over.
@@ -39,7 +41,10 @@ async function loadMap(folder, name, { sharpness, priority }) {
     throw new Error(`${folder}${name}.webp answered ${response.status}`);
   }
   const picture = await createImageBitmap(await response.blob());
-  return setUp(new Texture(picture), { hasSmallCopies: name !== "seasons", sharpness });
+  return setUp(new Texture(picture), {
+    hasSmallCopies: ["earth", "lights"].includes(name),
+    sharpness,
+  });
 }
 
 export function createEarth(globe) {
@@ -55,6 +60,7 @@ export function createEarth(globe) {
     uGround: { value: null },
     uLamps: { value: null },
     uTable: { value: null },
+    uTone: { value: null },
   };
   const material = new ShaderMaterial({
     glslVersion: GLSL3,
@@ -73,9 +79,9 @@ export function createEarth(globe) {
   }
 
   // Each map that comes shows, also when another one does not. Without a map of the ground there is no Earth.
-  async function showMaps(folder, priority) {
+  async function showMaps(folder, maps, priority) {
     const answers = await Promise.allSettled(
-      Object.entries(MAPS).map(async ([uniform, name]) => {
+      Object.entries(maps).map(async ([uniform, name]) => {
         const map = await loadMap(folder, name, { sharpness, priority });
         uniforms[uniform].value?.dispose();
         uniforms[uniform].value = map;
@@ -109,9 +115,9 @@ export function createEarth(globe) {
     // True as soon as there is a map to show.
     isHere: () => uniforms.uEarth.value !== null,
     setTime,
-    showFirst: () => showMaps("/globe/first/", "high"),
+    showFirst: () => showMaps("/globe/first/", MAPS, "high"),
     async showFine() {
-      await showMaps("/globe/", "low");
+      await showMaps("/globe/", { ...MAPS, ...TONE }, "low");
       sharp.start();
     },
     showClouds: () => showClouds(CLOUDS_FADE_MS),
