@@ -1,6 +1,6 @@
 // Where the moon stands above the Earth at a moment: the point that has it straight overhead.
 // The short formula of the Astronomical Almanac, right to about 0.3 degrees. Each wave is one swing of its path.
-import { DEGREES } from "./sphere.js";
+import { DEGREES } from "../sphere.js";
 import { getDays, getPointUnder } from "./sun.js";
 
 const DAYS_PER_CENTURY = 36525;

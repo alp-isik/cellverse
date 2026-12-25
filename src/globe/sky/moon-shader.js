@@ -1,5 +1,5 @@
 // The colors of the moon. Directions are the ones of the moon: x is its east, y its north, and z looks at the Earth.
-import { NOISE, SKY_COLOR } from "./shader-tools.js";
+import { NOISE, SKY_COLOR } from "../shader-tools.js";
 
 // Its middle stands at its place in the picture, and around it the moon is a circle, also at the side of a wide window.
 export const MOON_VERTEX = `

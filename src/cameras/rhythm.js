@@ -1,5 +1,5 @@
 // How often the source of a camera takes a new picture. Many take fewer in the dark, and none is asked for the same picture twice.
-import { getSunHeight } from "../globe/sun.js";
+import { getSunHeight } from "../globe/sky/sun.js";
 
 const DUSK_DEGREES = -6;
 

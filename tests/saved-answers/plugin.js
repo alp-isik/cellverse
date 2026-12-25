@@ -7,7 +7,11 @@ export function savedAnswers() {
     name: "saved-answers",
     config: () => ({ server: { headers: { "Content-Security-Policy": RULE } } }),
     transformIndexHtml: () => [
-      { tag: "script", attrs: { src: "/tests/saved/saved-answers.js" }, injectTo: "head-prepend" },
+      {
+        tag: "script",
+        attrs: { src: "/tests/saved-answers/saved-answers.js" },
+        injectTo: "head-prepend",
+      },
     ],
   };
 }

@@ -1,8 +1,8 @@
 // The search: one line of text in the row of the buttons, always in the same place. The best matches stand over it while someone
 // types, the best one nearest to the line. The arrow keys choose one, Enter goes there, Escape closes it, and "/" begins.
-import { toCameraEntry, toCountryEntries, toPlaceEntry } from "../search/entries.js";
-import { findBest } from "../search/match.js";
-import { onKey } from "./keys.js";
+import { toCameraEntry, toCountryEntries, toPlaceEntry } from "./entries.js";
+import { findBest } from "./match.js";
+import { onKey } from "../screen/keys.js";
 
 const MOST_RESULTS = 7;
 // The small places are many: so many at a time, so the page can draw and take keys in between.

@@ -1,5 +1,5 @@
 // The two quiet lines about the whole Earth: the time that is the same everywhere, and the place that has the sun straight overhead.
-import { getSunPoint } from "../globe/sun.js";
+import { getSunPoint } from "../globe/sky/sun.js";
 import { formatUtc } from "./clock.js";
 
 const SECOND_MS = 1000;

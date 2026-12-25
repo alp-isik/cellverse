@@ -15,7 +15,7 @@ import {
 } from "three";
 import { getGaps } from "./dot-gaps.js";
 import { DOT_STYLE, LIGHT, SPREAD } from "./dot-style.js";
-import { DEGREES, toSpherePoint } from "./sphere.js";
+import { DEGREES, toSpherePoint } from "../sphere.js";
 
 // All in pixels of the page. The radius of the core of a dot.
 const RADIUS = 2.2;

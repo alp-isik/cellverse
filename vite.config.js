@@ -1,5 +1,5 @@
 import { defineConfig } from "vite";
-import { savedAnswers } from "./tests/saved/plugin.js";
+import { savedAnswers } from "./tests/saved-answers/plugin.js";
 
 // "npm run dev:saved" shows the app with saved answers, and blocks every other host.
 export default defineConfig(({ mode }) => ({

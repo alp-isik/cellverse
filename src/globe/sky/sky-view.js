@@ -1,6 +1,6 @@
 // From where to look, so that something in the sky stands beside the Earth: up on the right, halfway from the edge of the Earth to the
 // corner of the window. The view always looks at the middle of the Earth, so we stand nearly on the other side of it.
-import { DEGREES, toHalfTurn } from "./sphere.js";
+import { DEGREES, toHalfTurn } from "../sphere.js";
 
 // point: the place on the Earth that has it straight overhead. size: { width, height, lift } of the window, in pixels.
 // Gives { latitude, longitude, distance }, with the whole Earth in the window.

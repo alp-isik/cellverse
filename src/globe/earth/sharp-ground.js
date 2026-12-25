@@ -2,11 +2,11 @@
 // zoom, the middle first. So they are often there when the view arrives. Under them lies a coarser level, and the maps of the whole
 // world, and each part comes softly. Without an answer the coarser ones simply stay.
 import { Vector3 } from "three";
-import { loadTile } from "../data/ground-tiles.js";
-import { toPlace, toSpherePoint } from "./sphere.js";
+import { loadTile } from "../../data/ground-tiles.js";
+import { toPlace, toSpherePoint } from "../sphere.js";
 import { GROUND_LEVELS, findTiles, pickLevel } from "./tile-math.js";
 import { createTileStore } from "./tile-store.js";
-import { NEAREST } from "./view.js";
+import { NEAREST } from "../view.js";
 
 // From farther the maps of the whole world are sharp enough. In degrees for one pixel of the screen.
 const NEAR_DEGREES = 0.062;

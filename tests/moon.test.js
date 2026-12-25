@@ -1,9 +1,9 @@
 // The moon is checked against saved answers of JPL Horizons (ssd.jpl.nasa.gov/horizons), seen from the middle of the Earth, and
 // against a full and a new moon of the almanac.
 import { describe, expect, test } from "vitest";
-import { getMoonPoint } from "../src/globe/moon.js";
+import { getMoonPoint } from "../src/globe/sky/moon.js";
 import { toHalfTurn, toSpherePoint } from "../src/globe/sphere.js";
-import { getStarTurn, getSunPoint } from "../src/globe/sun.js";
+import { getStarTurn, getSunPoint } from "../src/globe/sky/sun.js";
 
 const HORIZONS = [
   { at: "2015-02-10T06:00:00Z", rightAscension: 207.97006, declination: -9.75228, lit: 0.6861 },

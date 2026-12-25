@@ -1,6 +1,6 @@
 // The sharp parts of the Earth: in which levels they come, which level a view needs, and which parts of it. A part is a square
 // picture of 512 pixels. Its column counts from longitude -180 to the east, its row from the north.
-import { DEGREES } from "./sphere.js";
+import { DEGREES } from "../sphere.js";
 
 export const TILE_PIXELS = 512;
 

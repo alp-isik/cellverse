@@ -1,7 +1,7 @@
 // Where the globe looks when it opens: the sun stands to one side, so the line between day and night always lies in view, and it leans
 // with the season. The address can ask for another view: ?view=night, or ?view=61,25,2 for a latitude, a longitude and a distance.
 import { toHalfTurn } from "./sphere.js";
-import { getSunPoint } from "./sun.js";
+import { getSunPoint } from "./sky/sun.js";
 
 const LATITUDE = 20;
 const FROM_SUN = 45;

@@ -3,7 +3,7 @@
 import { AdditiveBlending, BackSide, GLSL3, Mesh, ShaderMaterial, SphereGeometry } from "three";
 import { createMoonBall } from "./moon-ball.js";
 import { AIR_FRAGMENT, SKY_FRAGMENT, SPACE_VERTEX } from "./space-shader.js";
-import { DEGREES } from "./sphere.js";
+import { DEGREES } from "../sphere.js";
 import { createSunGlare } from "./sun-glare.js";
 import { getStarTurn } from "./sun.js";
 

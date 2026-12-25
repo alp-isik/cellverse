@@ -1,7 +1,7 @@
 import { PerspectiveCamera, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { getHomeDistance } from "../src/globe/globe.js";
-import { getSkyView } from "../src/globe/sky-view.js";
+import { getSkyView } from "../src/globe/sky/sky-view.js";
 import { toSpherePoint } from "../src/globe/sphere.js";
 
 const VIEW_DEGREES = 30;

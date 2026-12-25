@@ -12,7 +12,7 @@ import {
 } from "three";
 import { getMoonNorth, getMoonPoint } from "./moon.js";
 import { MOON_FRAGMENT, MOON_VERTEX } from "./moon-shader.js";
-import { toSpherePoint } from "./sphere.js";
+import { toSpherePoint } from "../sphere.js";
 
 // It stands before the stars, and further away than all of the Earth.
 const AWAY = 40;
