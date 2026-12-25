@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import { createCameras, loadCameras } from "../src/cameras/cameras.js";
 import { FILMS } from "../src/films/films.js";
 import { getPlayerAddress, readMessage } from "../src/films/player.js";
+import page from "../index.html?raw";
 import { getFullPicture, getSmallPicture } from "../src/data/camera-pictures.js";
 
 test("no film has the address of a camera or of another film", async () => {
@@ -62,4 +63,14 @@ test("the player tells if its film plays", () => {
   expect(readMessage('{"event":"onReady"}')).toBe(null);
   expect(readMessage("not for us")).toBe(null);
   expect(readMessage("null")).toBe(null);
+});
+
+test("the question before the first film starts on a button, and its links leave the app open", () => {
+  const [question] = page.match(/<dialog id="youtube-question"[^]*?<\/dialog>/);
+  expect(question).toMatch(/<button[^>]* autofocus/);
+  const links = question.match(/<a [^>]*>/g);
+  expect(links).toHaveLength(2);
+  for (const link of links) {
+    expect(link).toContain('target="_blank"');
+  }
 });
