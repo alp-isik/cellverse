@@ -10,9 +10,9 @@
 //   source: { name, link, license, licenseLink }, for the credit line.
 //   crop: most cameras have none. { top, right, bottom, left }, each one optional, in percent of the picture: this edge lies outside
 //     of the screen. Only for a loud bar or badge, and at most 10, so little of the picture is lost.
-//   isNeverCropped: true when the license asks for the whole picture. Then a small tile shows all of it too.
 //   focus: where the best part of the picture is, from 0 (left) to 1 (right), for a phone held upright.
-//   isWhole: true when the source asks that its picture always shows whole. Then it never fills the window by losing an edge.
+//   isWhole: true when the source or its license asks for the whole picture. Then it never fills the window or a small tile by losing
+//     an edge. Nothing more: what else a source asks for has a field of its own, as the next two.
 //   page: the web page of this camera, when the source asks that a click on the picture opens it. The credit goes there too.
 //   everyMinutes: { day, night }, how often the source takes a new picture, when its terms count that. It is not asked more often.
 //   isGood, isGoodAtNight: random and the tour go there, and also in the dark.
@@ -36,7 +36,9 @@ export function createCameras(all, mayShow = () => true) {
   const goodPoints = toPoints(good);
   const byAddress = new Map(all.map((camera) => [camera.id, camera]));
   let row = [];
+  // The one that was given last, and the one before it.
   let last = null;
+  let before = null;
 
   const isWorthALook = (camera, date) =>
     mayShow(camera) && (camera.isGoodAtNight || getSunHeight(date, camera) > DUSK_DEGREES);
@@ -72,8 +74,24 @@ export function createCameras(all, mayShow = () => true) {
     if (row.length === 0) {
       row = mixRow(date);
     }
+    before = last;
     last = row.shift();
     return last;
+  }
+
+  // When the last one shows nothing: another one in its place. The one before it is still on the screen, so its source does not come again.
+  function getAnotherGood(date) {
+    last = before;
+    const isOther = ({ source }) => source !== last?.source;
+    row = row.filter((camera) => isWorthALook(camera, date));
+    if (!row.some(isOther)) {
+      const mixed = mixRow(date);
+      row = row.length === 0 || mixed.some(isOther) ? mixed : row;
+    }
+    // The first one of another source comes to the front. With only one source there is none.
+    const [other] = row.splice(Math.max(0, row.findIndex(isOther)), 1);
+    row.unshift(other);
+    return getNextGood(date);
   }
 
   // A camera that was chosen some time ago can be on the screen by now, or in the dark.
@@ -83,6 +101,7 @@ export function createCameras(all, mayShow = () => true) {
     all,
     points,
     getNextGood,
+    getAnotherGood,
     isStillNext,
     findByAddress: (id) => byAddress.get(id) ?? null,
     // isAsked: gets the number of a camera in the list, and says if it counts.

@@ -58,10 +58,10 @@ export function createSavedRow(camera, { open, toggle }) {
       if (camera.page !== undefined) {
         return;
       }
-      const { crop, focus = 0.5, isNeverCropped } = camera;
+      const { crop, focus = 0.5, isWhole } = camera;
       const image = new Image();
       image.alt = "";
-      image.classList.toggle("is-whole", isNeverCropped === true);
+      image.classList.toggle("is-whole", isWhole === true);
       image.style.objectPosition = `${focus * 100}% 50%`;
       if (crop !== undefined) {
         const { top = 0, right = 0, bottom = 0, left = 0 } = crop;

@@ -2,7 +2,8 @@
 // So the buttons of the browser and a shared link work as on any page.
 import { createCameraView } from "./cameras/camera-view.js";
 import { createCameras, loadCameras } from "./cameras/cameras.js";
-import { getFullPicture, getSmallPicture } from "./data/camera-pictures.js";
+import { createNextCamera } from "./cameras/next-camera.js";
+import { getFullPicture } from "./data/camera-pictures.js";
 import { createFilmScreen } from "./films/film-screen.js";
 import { FILMS, isFilm } from "./films/films.js";
 import { askForYoutube, hasYoutubeYes, keepKind, readKind } from "./films/youtube-yes.js";
@@ -195,7 +196,7 @@ function showKind(nextKind) {
     return;
   }
   Object.assign(lists, kinds[kind]);
-  next = null;
+  nextCamera.forget();
   search.camerasHaveChanged();
 }
 
@@ -296,42 +297,18 @@ const about = createAbout({
 
 // ---------- The next camera, loaded before it is needed ----------
 
-let next = null;
+const nextCamera = createNextCamera({
+  getCameras: () => lists.cameras,
+  getHere: cameraView.getCamera,
+});
 
 function getStayMs() {
   const camera = cameraView.getCamera();
   return camera !== null && isFilm(camera) ? STAY_MS.film : STAY_MS.picture;
 }
 
-function chooseNext() {
-  next = lists.cameras.getNextGood(new Date());
-  getSmallPicture(next).catch(() => {});
-}
-
-// Gives false as long as there are no cameras.
-function hasNext() {
-  if (lists.cameras === null) {
-    return false;
-  }
-  const here = cameraView.getCamera();
-  if (next === null || !lists.cameras.isStillNext(next, here, new Date())) {
-    chooseNext();
-  }
-  return true;
-}
-
-function loadNextFully() {
-  if (next !== null) {
-    getFullPicture(next).catch(() => {});
-  }
-}
-
 function goToRandom() {
-  if (hasNext()) {
-    const camera = next;
-    goTo(camera, FROM_FAR);
-    chooseNext();
-  }
+  nextCamera.take((camera) => goTo(camera, FROM_FAR));
 }
 
 // The whole tour is one step in the history, so Back leaves it with one press.
@@ -347,16 +324,13 @@ function showInTour(camera) {
 }
 
 function goToNextOfTour() {
-  if (hasNext()) {
-    showInTour(next);
-    chooseNext();
-    loadNextFully();
-  }
+  nextCamera.take(showInTour);
+  nextCamera.loadFullyLater();
 }
 
 randomButton.addEventListener("click", goToRandom);
-randomButton.addEventListener("pointerenter", loadNextFully);
-randomButton.addEventListener("focus", loadNextFully);
+randomButton.addEventListener("pointerenter", nextCamera.loadFully);
+randomButton.addEventListener("focus", nextCamera.loadFully);
 onKey("r", () => randomButton.click());
 onKey("t", () => document.getElementById("tour").click());
 
@@ -495,7 +469,7 @@ canvas.classList.add("is-ready");
 performance.mark("globe-first");
 await Promise.all([hasCamera || goOn(startCameras()), goOn(startPlaces()), goOn(earth.showFine())]);
 performance.mark("globe-fine");
-hasNext();
+nextCamera.prepare();
 // Without the clouds of NASA the clean Earth stays.
 const cloudDay = await earth.showClouds().catch(() => null);
 showGlobeCredit(cloudDay);
