@@ -7,6 +7,8 @@ const STEP_MS = 500;
 const MOVE_PIXELS = 4;
 // The link over a camera picture is no button that someone looks for: the mouse may rest on it.
 const PICTURE_LINK = "#picture-link";
+// These are in view also on the quiet screen, so a press on them always counts.
+const IN_VIEW = `${PICTURE_LINK}, .open-film`;
 const CONTROLS = `a:not(${PICTURE_LINK}), button, input, [role=option]`;
 
 const { body } = document;
@@ -78,9 +80,9 @@ export function createQuietScreen({ isTour, isLoading, onRest }) {
       event.stopPropagation();
     }
   });
-  // The first press only brings the screen back: nobody presses what they cannot see. A picture is in view, so its link always works.
+  // The first press only brings the screen back: nobody presses what they cannot see.
   listen("pointerdown", (event) => {
-    isClickOff = clock.isResting() && !event.target.matches(PICTURE_LINK);
+    isClickOff = clock.isResting() && !event.target.matches(IN_VIEW);
     if (isClickOff) {
       event.stopPropagation();
     }

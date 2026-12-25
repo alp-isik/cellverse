@@ -1,20 +1,23 @@
-// The places with a live film from YouTube. A film has the same parts as a camera (../cameras/cameras.js), so the dots, the search,
-// random and the tour take it like one. It has no pictures, and youtube: the id of its stream.
+// The places with a live film, from YouTube or from an open stream. A film has the same parts as a camera (../cameras/cameras.js), so the dots, the search,
+// random and the tour take it like one. It has no pictures, but one of these:
+//   youtube: the id of its stream there.
+//   stream: the address of an open stream (HLS). Its owner lets others show it, and lets a page on another domain load it.
 // Left out: the space station (1NnJYU17ulc). It has no fixed place on the globe.
 const WATCH = "https://www.youtube.com/watch?v=";
 export const YOUTUBE_TERMS = "https://www.youtube.com/t/terms";
 
+const NO_PICTURES = { smallPicture: null, fullPicture: null };
+
 // by: who sends the film.
-const toFilm = ({ by, youtube, ...film }) => ({
+const toYoutubeFilm = ({ by, youtube, ...film }) => ({
   ...film,
+  ...NO_PICTURES,
   youtube,
-  smallPicture: null,
-  fullPicture: null,
   isGood: true,
   source: { name: by, link: WATCH + youtube, license: "YouTube", licenseLink: YOUTUBE_TERMS },
 });
 
-export const FILMS = [
+const YOUTUBE_FILMS = [
   {
     id: "live-kilauea",
     before: "at",
@@ -164,6 +167,32 @@ export const FILMS = [
     by: "WebcamSydney",
     isGoodAtNight: true,
   },
-].map(toFilm);
+].map(toYoutubeFilm);
 
-export const isFilm = (camera) => camera.youtube !== undefined;
+const OPEN_FILMS = [
+  {
+    // The lamps are on for 14 minutes every 3 hours, and all day on the 1st to the 3rd, the 10th and the 20th of a month. Between
+    // that the stream is black, so random and the tour pass it by.
+    id: "live-axial",
+    before: "at",
+    name: "Axial Seamount",
+    spot: "A hot spring 1,500 m under the Pacific, off Oregon",
+    latitude: 45.93,
+    longitude: -130.01,
+    zone: "America/Los_Angeles",
+    stream: "https://stream.ocean.washington.edu/camhdLive/camhdWSE/playlist.m3u8",
+    isGood: false,
+    isGoodAtNight: true,
+    source: {
+      name: "NSF Ocean Observatories Initiative, WHOI",
+      link: "https://oceanobservatories.org/streaming-underwater-video/",
+      license: "free to use with credit",
+      licenseLink: "https://oceanobservatories.org/how-to-use-acknowledge-and-cite-data/",
+    },
+  },
+].map((film) => ({ ...film, ...NO_PICTURES }));
+
+export const FILMS = [...YOUTUBE_FILMS, ...OPEN_FILMS];
+
+export const isFromYoutube = (camera) => camera.youtube !== undefined;
+export const isFilm = (camera) => isFromYoutube(camera) || camera.stream !== undefined;

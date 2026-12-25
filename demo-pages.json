@@ -43,5 +43,10 @@
     "name": "Live video",
     "path": "#live-tromso",
     "note": "The harbor of Tromsø as a live film from YouTube, after one question. On the globe the filter at the top right shows all, only the cameras, or only the live videos."
+  },
+  {
+    "name": "Live video, open stream",
+    "path": "#live-axial",
+    "note": "A hot spring on the floor of the Pacific, without YouTube and without a question. Its lamps are on for 14 minutes every 3 hours, and a line says when it is dark. A click stops it, the next one starts it again at now."
   }
 ]

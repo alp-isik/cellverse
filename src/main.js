@@ -4,7 +4,7 @@ import { createCameraView } from "./cameras/camera-view.js";
 import { createCameras, loadCameras } from "./cameras/cameras.js";
 import { getFullPicture, getSmallPicture } from "./data/camera-pictures.js";
 import { createFilmScreen } from "./films/film-screen.js";
-import { FILMS, isFilm } from "./films/films.js";
+import { FILMS, isFilm, isFromYoutube } from "./films/films.js";
 import { askForYoutube, hasYoutubeYes, keepKind, readKind } from "./films/youtube-yes.js";
 import { createCameraDots } from "./globe/dots/camera-dots.js";
 import { createEarth } from "./globe/earth/earth.js";
@@ -151,7 +151,7 @@ function followAddress() {
   isTourStep = false;
   const id = location.hash.slice(1);
   const camera = findCamera(id);
-  if (camera !== null && isFilm(camera) && !hasYoutubeYes()) {
+  if (camera !== null && isFromYoutube(camera) && !hasYoutubeYes()) {
     askForYoutube().then((isYes) => (isYes ? followAddress() : (location.hash = "")));
     document.documentElement.classList.remove("is-opening");
     return;
@@ -221,11 +221,14 @@ const FILM_NOTES = {
   plays: "",
   "is-dead": "This film does not play right now.",
   "is-late": "This film has not started yet. A click on it may help.",
+  "is-dark": "It is dark there right now. The lamps come on every 3 hours, for 14 minutes.",
+  "is-stopped": "Stopped. A click starts it again at now.",
+  "is-unknown": "This browser does not play this film. Safari, Chrome and Edge do.",
 };
 
 function hearFilm(news) {
   showNote(FILM_NOTES[news]);
-  if (news === "plays" || !tour.isOn()) {
+  if (news === "plays" || news === "is-stopped" || !tour.isOn()) {
     return;
   }
   const film = cameraView.getCamera();
@@ -452,7 +455,7 @@ async function startCameras() {
     dots: createCameraDots(globe, cameras, color, earth.uniforms.uSun.value),
   });
   const pictures = await loadCameras();
-  const maySee = (camera) => !isFilm(camera) || hasYoutubeYes();
+  const maySee = (camera) => !isFromYoutube(camera) || hasYoutubeYes();
   kinds.all = addDots(createCameras([...FILMS, ...pictures.all], maySee));
   kinds.pictures = addDots(pictures);
   kinds.films = addDots(createCameras(FILMS));
