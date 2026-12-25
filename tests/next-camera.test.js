@@ -34,7 +34,17 @@ async function press(next, isTour) {
   return here;
 }
 
+// The same mix of the cameras each time. By chance 6 empty ones can follow each other, and then the last one shows, as it should.
+function mixTheSame() {
+  let number = 1;
+  vi.spyOn(Math, "random").mockImplementation(() => {
+    number = (number * 16807) % 2147483647;
+    return number / 2147483647;
+  });
+}
+
 beforeEach(() => {
+  vi.restoreAllMocks();
   vi.clearAllMocks();
   here = null;
   isEmpty = () => false;
@@ -46,6 +56,7 @@ beforeEach(() => {
 const isOdd = ({ id }) => Number(id.split("-")[1]) % 2 === 1;
 
 test("a camera with an empty picture is passed by, and each picture is asked once", async () => {
+  mixTheSame();
   isEmpty = isOdd;
   const next = create();
   next.prepare();
@@ -60,6 +71,7 @@ test("a camera with an empty picture is passed by, and each picture is asked onc
 });
 
 test("a full picture that is empty is passed by too, when there is no small one", async () => {
+  mixTheSame();
   isEmpty = isOdd;
   pictures.getSmallPicture.mockRejectedValue(new Error("This camera has no small picture"));
   const next = create();
@@ -106,6 +118,7 @@ test("a camera that is down stays the next one", async () => {
 });
 
 test("the tour loads the full picture only of a camera that shows something", async () => {
+  mixTheSame();
   isEmpty = isOdd;
   const next = create();
   for (let i = 0; i < 8; i++) {
