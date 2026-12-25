@@ -5,7 +5,7 @@ import { CAMERAS_OF_FINLAND } from "../src/cameras/finland/finland.js";
 import { CAMERAS_OF_JAPAN } from "../src/cameras/japan/japan.js";
 import { createCameras } from "../src/cameras/cameras.js";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
-import { CAMERAS_OF_THE_ALPS } from "../src/cameras/world/alps.js";
+import { CAMERAS_OF_THE_ALPS } from "../src/cameras/alps/alps.js";
 import { CAMERAS_OF_GALICIA } from "../src/cameras/world/galicia.js";
 import { createSavedList } from "../src/saved/saved-list.js";
 
