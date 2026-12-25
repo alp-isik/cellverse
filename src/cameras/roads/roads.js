@@ -30,7 +30,7 @@ const COUNTRIES = {
     },
     getPictures: (id) => ({
       // A black strip with the road, the place and the time.
-      crop: { top: 5 },
+      crop: { top: 7 },
       smallPicture: null,
       fullPicture: `https://kamera.atlas.vegvesen.no/api/images/${id}`,
       isImageOnly: true,
