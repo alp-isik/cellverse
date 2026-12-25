@@ -2,7 +2,6 @@
 // So the buttons of the browser and a shared link work as on any page.
 import { createCameraView } from "./cameras/camera-view.js";
 import { loadCameras } from "./cameras/cameras.js";
-import { describeCount } from "./cameras/count.js";
 import { getFullPicture, getSmallPicture } from "./data/camera-pictures.js";
 import { createCameraDots } from "./globe/camera-dots.js";
 import { createEarth } from "./globe/earth.js";
@@ -16,6 +15,7 @@ import { createNames } from "./places/names.js";
 import { loadPlaces } from "./places/places.js";
 import { showGlobeCredit } from "./screen/credits.js";
 import { getLabelBox, updateLabel } from "./screen/place-label.js";
+import { onKey } from "./screen/keys.js";
 import { createPointing } from "./screen/pointing.js";
 import { createQuietScreen } from "./screen/quiet-screen.js";
 import { createSearch } from "./screen/search.js";
@@ -219,6 +219,8 @@ function goToNextOfTour() {
 randomButton.addEventListener("click", goToRandom);
 randomButton.addEventListener("pointerenter", loadNextFully);
 randomButton.addEventListener("focus", loadNextFully);
+onKey("r", () => randomButton.click());
+onKey("t", () => document.getElementById("tour").click());
 
 addEventListener("pointerdown", cameraView.skip);
 addEventListener("keydown", (event) => {
@@ -272,13 +274,18 @@ async function startCameras() {
   lists.dots = createCameraDots(globe, lists.cameras, color, earth.uniforms.uSun.value);
   followAddress();
   addEventListener("hashchange", followAddress);
+  const count = document.getElementById("camera-count");
+  count.querySelector("span").textContent = `${lists.cameras.all.length} live cameras`;
+  count.classList.add("is-ready");
 }
 
 async function startPlaces() {
   lists.places = await loadPlaces();
   search.listsHaveCome();
   await document.fonts.ready;
-  const getFixedBoxes = followFixedBoxes(document.querySelectorAll("#words, #controls, #corner"));
+  const getFixedBoxes = followFixedBoxes(
+    document.querySelectorAll("#words, #controls, #corner, #camera-count"),
+  );
   createNames(document.getElementById("names"), globe, lists.places, () =>
     [...getFixedBoxes(), getLabelBox()].filter((box) => box !== null),
   );
@@ -297,9 +304,5 @@ performance.mark("globe-first");
 await Promise.all([hasCamera || goOn(startCameras()), goOn(startPlaces()), goOn(earth.showFine())]);
 performance.mark("globe-fine");
 hasNext();
-if (lists.cameras !== null && lists.places !== null) {
-  const count = describeCount(lists.cameras.all, lists.places.all);
-  document.getElementById("camera-count").textContent = count;
-}
 // Without the clouds of NASA the clean Earth stays.
 earth.showClouds().then(showGlobeCredit, () => showGlobeCredit(null));
