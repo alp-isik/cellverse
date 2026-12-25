@@ -4,6 +4,13 @@
 
 ## Now
 
+**First, the second round on the globe page:**
+- The dots: another color, and each one exactly on its place on the Earth.
+- The Earth turns as the real one does, with its tilt, and the page says where the sun stands. Watched is the example.
+- The plus only over the globe. Beside it, the normal mouse.
+- Nothing jumps between the globe, a place and a camera: the name, the facts, the search and the buttons keep one spot, on the left. The globe stands on the right.
+- More cameras, on more continents.
+
 1. **More cameras of the world.** Eleven stand outside of Finland. Africa and Asia have none, and South America has one. One camera is one entry in `src/cameras/world.js`. A source with many cameras gets its own folder, as Finland has.
 2. **Going online:** the address. Before that, try it on a real phone, in Safari and in Firefox.
 
