@@ -28,8 +28,12 @@
     "izana.aemet.es": "teide",
     "camera.mics.kaiho.mlit.go.jp": "raoul-island",
     "gml.noaa.gov": "south-pole",
+    "www.nps.gov": "vermilion-cliffs",
     "app.projecte4estacions.com": "vall-de-nuria",
     "www.ctio.noirlab.edu": "paranal",
+    "www.meteogalicia.gal": "teide",
+    "meteo.arso.gov.si": "vall-de-nuria",
+    "dadesobertes.fgc.cat": "vall-de-nuria",
   };
   // A volcano without a saved picture shows Redoubt.
   const VOLCANOES = ["kilauea-v1-cam", "kilauea-kw-cam", "shishaldin_brpk", "redoubt", "ys-lake"];
@@ -78,6 +82,10 @@
       const size = picture === "current-medium.jpg" ? "-small" : "";
       const name = VOLCANOES.includes(camera) ? camera : "redoubt";
       return { file: `cameras/${name}${size}.jpg`, part: "pictures" };
+    }
+    if (hostname === "usgs-nims-images.s3.amazonaws.com") {
+      const size = pathname.startsWith("/thumbnail/") ? "-small" : "";
+      return { file: `cameras/lees-ferry${size}.jpg`, part: "pictures" };
     }
     if (hostname === "opendata.dwd.de") {
       const size = pathname.endsWith("_400.jpg") ? "-small" : "";
