@@ -1,6 +1,7 @@
 // The camera on the whole screen. The small picture shows first, soft and blurred, and the full one takes its place. The globe flies
 // to the camera behind it, so the way there hides the loading. Nobody waits for the flight: a picture that is here shows.
 import { getFullPicture, getNewPicture, getSmallPicture } from "../data/camera-pictures.js";
+import { showPictureLink } from "../screen/picture-link.js";
 import {
   nameHere,
   showCameraWords,
@@ -13,10 +14,11 @@ const layer = document.getElementById("camera");
 const title = document.getElementById("title");
 const globeCanvas = document.getElementById("globe");
 const DISTANCE = 1.6;
-const RENEW_AGE_MS = 11 * 60 * 1000;
-const RENEW_WAIT_MS = 5 * 60 * 1000;
+const MINUTE_MS = 60 * 1000;
+const RENEW_AGE_MS = 11 * MINUTE_MS;
+const RENEW_WAIT_MS = 5 * MINUTE_MS;
 // A camera that failed gets a new question so often.
-const RETRY_MS = 60 * 1000;
+const RETRY_MS = MINUTE_MS;
 // Who sees no picture for so long gets a word about it.
 const LATE_MS = 1500;
 const FADE_MS = 400;
@@ -77,8 +79,10 @@ export function createCameraView(globe, isCalm) {
     picture.alt = isBlurred ? "" : `The view of the camera ${nameHere(camera)}: ${camera.spot}`;
     setFrame(picture);
     picture.classList.toggle("is-blurred", isBlurred);
+    picture.classList.toggle("is-whole", camera.isWhole === true);
     layer.append(picture);
     layer.dataset.shows = isBlurred ? "small" : "full";
+    showPictureLink(camera, picture.naturalWidth / picture.naturalHeight);
     showNote("");
     setTimeout(() => old.forEach((one) => one.remove()), FADE_MS);
   }
@@ -90,6 +94,7 @@ export function createCameraView(globe, isCalm) {
       setTimeout(() => picture.remove(), FADE_MS);
     }
     delete layer.dataset.shows;
+    showPictureLink(null);
   }
 
   async function open(nextCamera, { headMs, flightMs }) {
@@ -175,7 +180,8 @@ export function createCameraView(globe, isCalm) {
     if (hasFailed) {
       return now - askedAtMs >= RETRY_MS;
     }
-    const isOld = shown !== null && now - getTime(shown) >= RENEW_AGE_MS;
+    const renewAgeMs = Math.max(RENEW_AGE_MS, (camera.everyMinutes ?? 0) * MINUTE_MS);
+    const isOld = shown !== null && now - getTime(shown) >= renewAgeMs;
     return isOld && now - askedAtMs >= RENEW_WAIT_MS;
   }
 

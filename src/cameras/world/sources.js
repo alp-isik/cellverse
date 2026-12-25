@@ -54,6 +54,12 @@ export const GALICIAN_WEATHER = {
   license: "CC BY-SA 4.0",
   licenseLink: "https://creativecommons.org/licenses/by-sa/4.0/",
 };
+export const FOTO_WEBCAM = {
+  name: "www.foto-webcam.eu",
+  link: "https://www.foto-webcam.eu/",
+  license: "free to show with a link",
+  licenseLink: "https://www.foto-webcam.eu/page/webcam-infos.html",
+};
 export const SLOVENIAN_WEATHER = {
   name: "Slovene Public Information, EARS - meteo.si",
   link: "https://meteo.arso.gov.si/",

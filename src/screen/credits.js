@@ -12,9 +12,10 @@ function setLink(element, text, address) {
   element.href = address;
 }
 
-// Names the source of a camera, and says it when the app does not show the whole picture: the license asks for that.
-export function showCameraCredit({ source, crop }) {
-  setLink(get("picture-source"), source.name, source.link);
+// Names the source of a camera, and says it when the app does not show the whole picture: the license asks for that. The link goes to
+// the page of the camera itself when the source asks for that.
+export function showCameraCredit({ source, page, crop }) {
+  setLink(get("picture-source"), source.name, page ?? source.link);
   setLink(get("picture-license"), source.license, source.licenseLink);
   get("picture-crop").textContent = crop === undefined ? "" : ", cropped";
 }

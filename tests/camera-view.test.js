@@ -9,12 +9,14 @@ const words = vi.hoisted(() => ({
   showNote: vi.fn(),
   showPictureTime: vi.fn(),
 }));
+const pictureLink = vi.hoisted(() => ({ showPictureLink: vi.fn() }));
 const pictures = vi.hoisted(() => ({
   getFullPicture: vi.fn(),
   getSmallPicture: vi.fn(),
   getNewPicture: vi.fn(),
 }));
 vi.mock("../src/screen/words.js", () => words);
+vi.mock("../src/screen/picture-link.js", () => pictureLink);
 vi.mock("../src/data/camera-pictures.js", () => pictures);
 
 const CAMERA = { id: "hanko", latitude: 59.9, longitude: 23 };
@@ -145,4 +147,34 @@ test("a camera that is still on its way is not asked twice", async () => {
   await vi.advanceTimersByTimeAsync(600_000);
   await cameraView.renew();
   expect(pictures.getNewPicture).not.toHaveBeenCalled();
+});
+
+test("a camera with a new picture every 30 minutes is asked again only after 30 minutes", async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("Image", ReadyImage);
+  pictures.getFullPicture.mockResolvedValue({
+    address: "https://a.example/now.jpg",
+    takenAtMs: null,
+    loadedAtMs: Date.now(),
+  });
+  cameraView.open({ ...CAMERA, everyMinutes: 30 }, AT_ONCE);
+  await vi.advanceTimersByTimeAsync(29 * 60_000);
+  await cameraView.renew();
+  expect(pictures.getNewPicture).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(60_000);
+  cameraView.renew();
+  expect(pictures.getNewPicture).toHaveBeenCalledTimes(1);
+});
+
+test("the link over a picture comes with the picture, and goes with it", async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("Image", ReadyImage);
+  pictures.getFullPicture.mockResolvedValue({ address: "a.jpg", takenAtMs: 0, loadedAtMs: 0 });
+  const camera = { ...CAMERA, page: "https://a.example/hanko/" };
+  cameraView.open(camera, AT_ONCE);
+  expect(pictureLink.showPictureLink).toHaveBeenLastCalledWith(null);
+  await vi.advanceTimersByTimeAsync(1_000);
+  expect(pictureLink.showPictureLink).toHaveBeenLastCalledWith(camera, 1280 / 720);
+  cameraView.close();
+  expect(pictureLink.showPictureLink).toHaveBeenLastCalledWith(null);
 });

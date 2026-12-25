@@ -2,8 +2,11 @@
 // (about 150 KB). A picture is { address, takenAtMs, loadedAtMs }: address shows it without a second load, and takenAtMs is null
 // when nobody can say when it was taken.
 const ANSWER_MS = 20000;
+const MINUTE_MS = 60 * 1000;
+// A new picture is on the server this long after it was taken, at the latest.
+const ARRIVE_MS = 5 * MINUTE_MS;
 // A picture that was loaded before it was needed may wait so long.
-const KEEP_MS = 3 * 60 * 1000;
+const KEEP_MS = 3 * MINUTE_MS;
 
 // { atMs, picture } by web address.
 const kept = new Map();
@@ -34,11 +37,19 @@ async function loadFromPage(page) {
   return load(new URL(newest, page).href);
 }
 
+// The browser keeps a picture by its address. Without a new one the page would get the old picture again. A source with a new picture
+// every 30 minutes gets a new address as often, so it does not send the same picture twice.
+function getNumberNow(everyMinutes) {
+  if (everyMinutes === undefined) {
+    return Date.now();
+  }
+  return Math.floor((Date.now() - ARRIVE_MS) / (everyMinutes * MINUTE_MS));
+}
+
 // For a source that lets other pages show its pictures, but not read them: so nothing is known but the picture.
-async function loadAsImage(address) {
+async function loadAsImage(address, everyMinutes) {
   const newest = new URL(address);
-  // The browser keeps a picture by its address. Without a new one the page would get the old picture again.
-  newest.searchParams.set("at", Date.now());
+  newest.searchParams.set("at", getNumberNow(everyMinutes));
   const image = new Image();
   image.src = newest.href;
   await new Promise((resolve, reject) => {
@@ -80,11 +91,11 @@ function loadOnce(address, loadIt) {
 }
 
 // How the full picture of a camera comes.
-function chooseLoader({ isImageOnly, isNamedInPage }) {
+function chooseLoader({ isImageOnly, isNamedInPage, everyMinutes }) {
   if (isNamedInPage) {
     return loadFromPage;
   }
-  return isImageOnly ? loadAsImage : load;
+  return isImageOnly ? (address) => loadAsImage(address, everyMinutes) : load;
 }
 
 export async function getSmallPicture({ smallPicture, isImageOnly }) {

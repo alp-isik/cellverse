@@ -5,7 +5,9 @@ import { createRestClock } from "./rest-clock.js";
 const STEP_MS = 500;
 // A mouse on a table that shakes is nobody.
 const MOVE_PIXELS = 4;
-const CONTROLS = "a, button, input, [role=option]";
+// The link over a camera picture is no button that someone looks for: the mouse may rest on it.
+const PICTURE_LINK = "#picture-link";
+const CONTROLS = `a:not(${PICTURE_LINK}), button, input, [role=option]`;
 
 const { body } = document;
 const searchText = document.getElementById("search-text");
@@ -76,9 +78,9 @@ export function createQuietScreen({ isTour, isLoading, onRest }) {
       event.stopPropagation();
     }
   });
-  // The first press only brings the screen back: nobody presses what they cannot see.
+  // The first press only brings the screen back: nobody presses what they cannot see. A picture is in view, so its link always works.
   listen("pointerdown", (event) => {
-    isClickOff = clock.isResting();
+    isClickOff = clock.isResting() && !event.target.matches(PICTURE_LINK);
     if (isClickOff) {
       event.stopPropagation();
     }

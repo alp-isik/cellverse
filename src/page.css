@@ -225,6 +225,7 @@ body:not(.is-in-camera) #camera::before {
 
 #camera {
   container-type: size;
+  transition: background-color 400ms;
 }
 
 /* The picture fills the window. camera-view.js gives the parts to cut off (0 to 1), the ratio of the rest, and its focus. */
@@ -244,6 +245,39 @@ body:not(.is-in-camera) #camera::before {
       calc(var(--left) * 100%)
   );
   animation: come 400ms ease-out;
+}
+
+/* Some sources ask that their picture always shows whole. It is as large as it can be over the words, on the dark of space, and no
+   shade lies on it. */
+#camera img.is-whole {
+  --room: calc(100cqh - var(--row-bottom));
+  --shown-width: min(100cqw, var(--room) * var(--ratio));
+
+  top: calc((var(--room) - var(--shown-height)) / 2);
+  left: calc((100cqw - var(--shown-width)) / 2);
+}
+
+#camera:has(.is-whole) {
+  background: var(--space);
+}
+
+.is-in-camera #camera:has(.is-whole)::after {
+  opacity: 0;
+}
+
+/* It lies on that picture, edge on edge. */
+#picture-link {
+  --room: calc(100dvh - var(--row-bottom));
+
+  position: fixed;
+  inset: 0 0 var(--row-bottom);
+  width: min(100vw, var(--room) * var(--ratio));
+  height: min(var(--room), 100vw / var(--ratio));
+  margin: auto;
+}
+
+#picture-link:focus-visible {
+  outline-offset: -6px;
 }
 
 #camera .is-blurred {
