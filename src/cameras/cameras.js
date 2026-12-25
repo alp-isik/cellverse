@@ -22,6 +22,8 @@ function shuffle(list) {
 
 export function createCameras(all) {
   const points = toPoints(all);
+  const good = all.filter(({ isGood }) => isGood);
+  const goodPoints = toPoints(good);
   const byAddress = new Map(all.map((camera) => [camera.id, camera]));
   let row = [];
 
@@ -31,19 +33,29 @@ export function createCameras(all) {
   // The next one of the good cameras, in a mixed order, each one once before one comes back. In the dark: only the ones with light.
   function getNextGood(date) {
     if (!row.some((camera) => isWorthALook(camera, date))) {
-      row = shuffle(all.filter(({ isGood }) => isGood));
+      row = shuffle(good);
     }
     const at = row.findIndex((camera) => isWorthALook(camera, date));
     return row.splice(at, 1)[0];
   }
 
   return {
+    all,
     points,
     getNextGood,
     findByAddress: (id) => byAddress.get(id) ?? null,
     findNearest(place) {
       const { index, km } = findNearest(points, place);
       return { camera: all[index], km };
+    },
+    // The camera to show for a town: a good one when one is so near, else the nearest one, or null.
+    findInTown(place, mostKm) {
+      const best = findNearest(goodPoints, place);
+      const nearest = findNearest(points, place);
+      if (best.km < mostKm) {
+        return good[best.index];
+      }
+      return nearest.km < mostKm ? all[nearest.index] : null;
     },
   };
 }

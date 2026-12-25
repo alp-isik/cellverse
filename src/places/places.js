@@ -56,6 +56,12 @@ export function createPlaces(big, loadSmall) {
   return places;
 }
 
+// "80 km", and further away "1,900 km".
+export function formatKm(km) {
+  const step = km < 100 ? 10 : 100;
+  return `${(Math.round(km / step) * step).toLocaleString("en")} km`;
+}
+
 // "Oslo", "Near Oslo" or "1,900 km from Honolulu".
 export function describeWay({ name }, km) {
   if (km <= IN_KM) {
@@ -64,7 +70,7 @@ export function describeWay({ name }, km) {
   if (km <= NEAR_KM) {
     return `Near ${name}`;
   }
-  return `${(Math.round(km / 100) * 100).toLocaleString("en")} km from ${name}`;
+  return `${formatKm(km)} from ${name}`;
 }
 
 export async function loadPlaces() {

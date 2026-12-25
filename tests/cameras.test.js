@@ -38,6 +38,13 @@ test("the camera nearest to the polar circle north of Rovaniemi is the one that 
   expect(km).toBeLessThan(2);
 });
 
+test("a town shows its good camera, and a town without a camera shows none", () => {
+  const rovaniemi = { latitude: 66.5, longitude: 25.72 };
+  const bergen = { latitude: 60.39, longitude: 5.32 };
+  expect(cameras.findInTown(rovaniemi, 25).id).toBe("rovaniemi-napapiiri");
+  expect(cameras.findInTown(bergen, 25)).toBeNull();
+});
+
 test("by day the row goes through all 12 good cameras before one comes back", () => {
   const { getNextGood } = createCameras(CAMERAS_OF_FINLAND);
   const row = Array.from({ length: 12 }, () => getNextGood(NOON).id);

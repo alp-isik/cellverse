@@ -40,11 +40,43 @@
         <span>Back to the globe</span>
       </a>
 
+      <search id="search">
+        <button
+          id="search-open"
+          class="button"
+          type="button"
+          aria-label="Search"
+          title="Search ( / )"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M16 16l4.5 4.5M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0z" />
+          </svg>
+        </button>
+        <div id="search-line" hidden>
+          <input
+            id="search-text"
+            type="text"
+            role="combobox"
+            aria-label="Search a place, a country or a camera"
+            aria-controls="search-results"
+            aria-expanded="false"
+            aria-autocomplete="list"
+            placeholder="A city, a country, a camera"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            enterkeyhint="go"
+          />
+          <ul id="search-results" role="listbox" aria-label="What the search found" hidden></ul>
+          <p id="search-message" role="status"></p>
+        </div>
+      </search>
+
       <section id="words">
         <h1 id="title" tabindex="-1">Meanwhile</h1>
         <p id="hint" class="for-globe">The Earth right now. Each <i></i> is a live camera.</p>
-        <p id="facts" class="for-camera"><span id="clock"></span><span id="weather"></span></p>
-        <p id="picture-facts" class="for-camera"><span id="spot"></span><span id="age"></span></p>
+        <p id="facts" class="for-place"><span id="clock"></span><span id="weather"></span></p>
+        <p id="picture-facts" class="for-place"><span id="spot"></span><span id="age"></span></p>
         <p id="note" role="status"></p>
       </section>
 
@@ -66,7 +98,7 @@
         </button>
       </div>
 
-      <p class="credits for-globe">
+      <p id="globe-credit" class="credits for-globe">
         Earth<span id="cloud-day"></span>: <a href="https://earthdata.nasa.gov/gibs">NASA GIBS</a>.
         Places: <a href="https://www.geonames.org/">GeoNames</a>. Weather:
         <a href="https://open-meteo.com/">Open-Meteo</a>.

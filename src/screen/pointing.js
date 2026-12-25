@@ -4,7 +4,7 @@ import { DEGREES } from "../globe/sphere.js";
 import { getFullPicture, getSmallPicture } from "../data/camera-pictures.js";
 import { describeWay } from "../places/places.js";
 import { hideLabel, showLabel } from "./place-label.js";
-import { showNote } from "./words.js";
+import { showGlobeWords, showNote } from "./words.js";
 
 const EARTH_KM = 6371;
 // The plus is on a dot when it is so near on the screen.
@@ -85,6 +85,7 @@ export function createPointing(globe, { getLists, plus, openCamera, isCalm }) {
     const distance = Math.min(globe.view.distance, CLOSER);
     globe.flyTo({ ...place, distance }, isCalm() ? 0 : FLIGHT_MS);
     const near = places === null ? "here" : `near ${places.findNearest(place).place.name}`;
+    showGlobeWords();
     showNote(`There is no open camera ${near} yet.`);
   }
 

@@ -12,12 +12,13 @@ import { createPlus } from "./globe/plus.js";
 import { createSpace } from "./globe/space.js";
 import { createNames } from "./places/names.js";
 import { loadPlaces } from "./places/places.js";
-import { showCloudDay } from "./screen/credits.js";
+import { showGlobeCredit } from "./screen/credits.js";
 import { getLabelBox } from "./screen/place-label.js";
 import { createPointing } from "./screen/pointing.js";
+import { createSearch } from "./screen/search.js";
 import { followFixedBoxes } from "./screen/fixed-boxes.js";
 import { createTour } from "./screen/tour.js";
-import { showNote, updateWords } from "./screen/words.js";
+import { showGlobeWords, showNote, showPlaceWords, updateWords } from "./screen/words.js";
 
 // From so near, the globe has room for the names of small places too.
 const NEAR_DISTANCE = 3;
@@ -27,6 +28,10 @@ const MINUTE_MS = 60 * SECOND_MS;
 const FROM_CLICK = { headMs: 120, flightMs: 900 };
 const FROM_FAR = { headMs: 1100, flightMs: 1700 };
 const AT_ONCE = { headMs: 0, flightMs: 0 };
+// A place that someone searched has a camera of its own when one is so near.
+const SAME_PLACE_KM = 25;
+const PLACE_DISTANCE = 1.9;
+const COUNTRY_DISTANCE = 2.6;
 
 const canvas = document.getElementById("globe");
 const randomButton = document.getElementById("random");
@@ -39,10 +44,11 @@ const lists = { cameras: null, places: null, dots: null };
 const globe = createGlobe(canvas, getFirstView(new Date(), location.search));
 const earth = createEarth(globe);
 const space = createSpace(globe, earth.uniforms.uSun);
+const plus = createPlus(globe);
 const cameraView = createCameraView(globe, isCalm);
 const pointing = createPointing(globe, {
   getLists: () => lists,
-  plus: createPlus(globe),
+  plus,
   openCamera: (camera) => goTo(camera, FROM_CLICK),
   isCalm,
 });
@@ -53,6 +59,8 @@ addHands(canvas, globe, pointing, isCalm);
 
 let howToGo = AT_ONCE;
 let isTourStep = false;
+// A place that shows as soon as the camera is closed.
+let placeAfter = null;
 
 function followAddress() {
   if (!isTourStep) {
@@ -67,7 +75,11 @@ function followAddress() {
   } else {
     cameraView.close();
     showNote(id === "" ? "" : "There is no camera at this address.");
+    if (placeAfter !== null) {
+      showPlace(placeAfter);
+    }
   }
+  placeAfter = null;
   howToGo = FROM_CLICK;
 }
 
@@ -75,6 +87,34 @@ function goTo(camera, how) {
   howToGo = how;
   location.hash = camera.id;
 }
+
+// ---------- The search ----------
+
+function showPlace({ place, spot, isCountry }) {
+  const distance = isCountry ? COUNTRY_DISTANCE : PLACE_DISTANCE;
+  globe.flyTo({ ...place, distance }, isCalm() ? 0 : FROM_FAR.flightMs);
+  plus.putOn(place);
+  showPlaceWords(place, spot, lists.cameras.findNearest(place));
+  document.getElementById("title").focus();
+}
+
+function goToPlace(entry) {
+  const camera = entry.isCountry ? null : lists.cameras.findInTown(entry.place, SAME_PLACE_KM);
+  if (camera !== null) {
+    goTo(camera, FROM_FAR);
+  } else if (cameraView.getCamera() === null) {
+    showPlace(entry);
+  } else {
+    placeAfter = entry;
+    location.hash = "";
+  }
+}
+
+createSearch({
+  getLists: () => lists,
+  goToCamera: (camera) => goTo(camera, FROM_FAR),
+  goToPlace,
+});
 
 // ---------- The next camera, loaded before it is needed ----------
 
@@ -123,7 +163,12 @@ randomButton.addEventListener("focus", loadNextFully);
 addEventListener("pointerdown", cameraView.skip);
 addEventListener("keydown", (event) => {
   cameraView.skip();
-  if (event.key === "Escape" && cameraView.getCamera() !== null) {
+  if (event.key !== "Escape") {
+    return;
+  }
+  if (cameraView.getCamera() === null) {
+    showGlobeWords();
+  } else {
     location.hash = "";
   }
 });
@@ -184,4 +229,4 @@ await Promise.all([hasCamera || startCameras(), startPlaces(), earth.showFine()]
 performance.mark("globe-fine");
 chooseNext();
 // Without the clouds of NASA the clean Earth stays.
-earth.showClouds().then(showCloudDay, () => {});
+earth.showClouds().then(showGlobeCredit, () => showGlobeCredit(null));

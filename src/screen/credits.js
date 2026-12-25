@@ -1,11 +1,15 @@
 // The line that says who made what is on the screen.
 const get = (id) => document.getElementById(id);
 
-// Names the day of the clouds, once they are there.
-export function showCloudDay(day) {
+function nameDay(day) {
   const date = new Date(`${day}T12:00:00Z`);
-  const text = date.toLocaleDateString("en", { day: "numeric", month: "long", timeZone: "UTC" });
-  get("cloud-day").textContent = ` and clouds of ${text}`;
+  return date.toLocaleDateString("en", { day: "numeric", month: "long", timeZone: "UTC" });
+}
+
+// The line waits until it is known if there are clouds, and of which day, so it does not jump. day: null without clouds.
+export function showGlobeCredit(day) {
+  get("cloud-day").textContent = day === null ? "" : ` and clouds of ${nameDay(day)}`;
+  get("globe-credit").classList.add("is-ready");
 }
 
 function setLink(element, text, address) {
