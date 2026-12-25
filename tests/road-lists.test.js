@@ -7,6 +7,9 @@ import finland from "../src/cameras/roads/finland.json";
 import iceland from "../src/cameras/roads/iceland.json";
 import iowa from "../src/cameras/roads/iowa.json";
 import california from "../src/cameras/roads/california.json";
+import taiwan from "../src/cameras/roads/taiwan.json";
+import toronto from "../src/cameras/roads/toronto.json";
+import newfoundland from "../src/cameras/roads/newfoundland.json";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { CAMERAS_OF_ICELAND } from "../src/cameras/world/iceland.js";
 import { findNearest, toSpherePoint } from "../src/globe/sphere.js";
@@ -86,6 +89,42 @@ describe.each([
     north: 42.1,
     west: -124.5,
     east: -114.1,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Taiwan",
+    rows: taiwan,
+    apartKm: APART_IN_TOWN_KM,
+    id: /^0[1-8]\/[\w+()-]+$/,
+    road: /^(Highway|Freeway) \d+[A-G]?, km \d+$/,
+    south: 21.8,
+    north: 25.4,
+    west: 119.9,
+    east: 122.1,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Toronto",
+    rows: toronto,
+    apartKm: APART_IN_TOWN_KM,
+    id: /^\d{4}$/,
+    road: / at /,
+    south: 43.5,
+    north: 43.9,
+    west: -79.7,
+    east: -79.1,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Newfoundland and Labrador",
+    rows: newfoundland,
+    least: 40,
+    id: /^[a-z]+(_amec)?$/,
+    road: /^(highway camera|Trans-Labrador Highway)$/,
+    south: 46.6,
+    north: 53.7,
+    west: -66.9,
+    east: -52.6,
     chosen: CAMERAS_OF_THE_WORLD,
   },
 ])("the road cameras of $country", ({ rows, least = 100, apartKm = APART_KM, ...rest }) => {

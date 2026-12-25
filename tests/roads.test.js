@@ -75,6 +75,9 @@ test("only the country of a place is near it", () => {
   expect(near(41.26, -95.94)).toEqual(["iowa"]);
   expect(near(30.27, -97.74)).toEqual(["austin"]);
   expect(near(37.77, -122.42)).toEqual(["california"]);
+  expect(near(25.04, 121.56)).toEqual(["taiwan"]);
+  expect(near(43.65, -79.38)).toEqual(["toronto"]);
+  expect(near(47.56, -52.71)).toEqual(["newfoundland"]);
   expect(near(38.7, -9.1)).toEqual([]);
   expect(near(61, 9, 550)).toEqual(["norway"]);
 });
@@ -111,6 +114,26 @@ test("a road camera of California has its picture, and a live video when its sou
         /^https:\/\/wzmedia\.dot\.ca\.gov\/D\d+\/[^/]+\.stream\/playlist\.m3u8$/,
       );
     }
+  }
+});
+
+test("a road camera of Taiwan is asked at most once in a minute, as its source wants", () => {
+  const list = lists[ROAD_COUNTRY_NAMES.indexOf("taiwan")];
+  for (const { id, fullPicture, everyMinutes } of list) {
+    expect(id).toMatch(/^road-taiwan-0\d-[tc]\d/);
+    expect(fullPicture).toMatch(/^https:\/\/cctv-ss0\d\.thb\.gov\.tw\/[TC]\d[^/]+\/snapshot$/);
+    expect(everyMinutes).toEqual({ day: 1, night: 1 });
+  }
+});
+
+test("Labrador has the time of the Atlantic, and the island and the south coast have their own", () => {
+  const list = lists[ROAD_COUNTRY_NAMES.indexOf("newfoundland")];
+  const getZone = (name) => list.find((camera) => camera.name === name).zone;
+  for (const name of ["Happy Valley-Goose Bay", "Wabush", "Churchill Falls"]) {
+    expect(getZone(name)).toBe("America/Goose_Bay");
+  }
+  for (const name of ["Gander", "St. Anthony", "L'Anse Au Loup"]) {
+    expect(getZone(name)).toBe("America/St_Johns");
   }
 });
 
