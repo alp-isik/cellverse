@@ -171,4 +171,15 @@ export const EUROPE = [
     by: "Vision-Environnement",
     isGoodAtNight: false,
   },
+  {
+    id: "live-bran",
+    name: "Bran",
+    spot: "The castle on its rock, Romania",
+    latitude: 45.52,
+    longitude: 25.37,
+    zone: "Europe/Bucharest",
+    youtube: "8hgQsI1CfsY",
+    by: "See Transylvania",
+    isGoodAtNight: false,
+  },
 ];

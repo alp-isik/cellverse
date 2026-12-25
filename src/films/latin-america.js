@@ -175,4 +175,15 @@ export const LATIN_AMERICA = [
     by: "Villa del Palmar Loreto",
     isGoodAtNight: false,
   },
+  {
+    id: "live-frederiksted",
+    name: "Frederiksted",
+    spot: "The beach of Saint Croix, US Virgin Islands",
+    latitude: 17.7,
+    longitude: -64.89,
+    zone: "America/Puerto_Rico",
+    youtube: "qbwmX0KPhMk",
+    by: "VisitStCroix.com",
+    isGoodAtNight: false,
+  },
 ];

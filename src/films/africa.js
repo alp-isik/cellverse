@@ -97,4 +97,15 @@ export const AFRICA = [
     by: "SA Webcams",
     isGoodAtNight: false,
   },
+  {
+    id: "live-knysna",
+    name: "Knysna",
+    spot: "The Heads, where the lagoon meets the sea, South Africa",
+    latitude: -34.08,
+    longitude: 23.06,
+    zone: "Africa/Johannesburg",
+    youtube: "ljRIiZitl3s",
+    by: "TCS Live",
+    isGoodAtNight: false,
+  },
 ];
