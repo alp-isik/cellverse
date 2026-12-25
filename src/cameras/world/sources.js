@@ -48,6 +48,18 @@ export const ICELANDIC_ROADS = {
   link: "https://www.vegagerdin.is/",
   ...CC_BY,
 };
+export const GALICIAN_WEATHER = {
+  name: "MeteoGalicia, Xunta de Galicia",
+  link: "https://abertos.xunta.gal/catalogo/medio-abiente/-/dataset/0385/json-camaras-meteogalicia",
+  license: "CC BY-SA 4.0",
+  licenseLink: "https://creativecommons.org/licenses/by-sa/4.0/",
+};
+export const SLOVENIAN_WEATHER = {
+  name: "Slovene Public Information, EARS - meteo.si",
+  link: "https://meteo.arso.gov.si/",
+  license: "free reuse with credit",
+  licenseLink: "https://meteo.arso.gov.si/uploads/meteo/help/en/notice.html",
+};
 
 // The plants and seasons of the world: science stations send their pictures to this network.
 export const PHENOCAM = { name: "PhenoCam Network", link: "https://phenocam.nau.edu/", ...CC_BY };
