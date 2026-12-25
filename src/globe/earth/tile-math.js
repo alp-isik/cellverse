@@ -10,7 +10,7 @@ const makeNasaLevel = (source, zoom) => {
   return { source, zoom, columns: 360 / degrees, rows: 180 / degrees, isMercator: false };
 };
 
-// The map from Sentinel-2 is a square of the Mercator projection.
+// The map from Sentinel-2 is a square of the Mercator projection. Four of its small pictures, of the next zoom, are one part.
 const makeDeepLevel = (zoom) => ({
   source: "deep",
   zoom,

@@ -24,8 +24,8 @@ const WAIT_MS = 2000;
 // In each frame parts go to the graphics card for so many ms, or so many of them.
 const BRING_MS = 4;
 const BRING_MOST = 6;
-// The service of the finest land gets so many questions at a time.
-const DEEP_AT_ONCE = 6;
+// So many parts of the finest land load at a time, four pictures each. The rest waits, and is never asked when the view goes on.
+const DEEP_AT_ONCE = 16;
 // A part that did not come is asked again after so long, and then each minute.
 const ASK_AGAIN_MS = [1000, 3000, 9000, 60000];
 const LEAST_ROOM = 64;
