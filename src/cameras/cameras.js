@@ -29,7 +29,8 @@ function shuffle(list) {
   return list.map(() => left.splice(Math.floor(Math.random() * left.length), 1)[0]);
 }
 
-export function createCameras(all) {
+// mayShow(camera): random and the tour pass by a camera that may not show yet.
+export function createCameras(all, mayShow = () => true) {
   const points = toPoints(all);
   const good = all.filter(({ isGood }) => isGood);
   const goodPoints = toPoints(good);
@@ -38,7 +39,7 @@ export function createCameras(all) {
   let last = null;
 
   const isWorthALook = (camera, date) =>
-    camera.isGoodAtNight || getSunHeight(date, camera) > DUSK_DEGREES;
+    mayShow(camera) && (camera.isGoodAtNight || getSunHeight(date, camera) > DUSK_DEGREES);
 
   // A few of each source, so no country fills the tour.
   function takeAFew(list) {

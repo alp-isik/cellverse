@@ -23,8 +23,11 @@ function keep(key, value) {
 let hasYes = read(KEY) === "yes";
 export const hasYoutubeYes = () => hasYes;
 
-// "pictures" or "films": what the visitor chose the last time.
-export const readKind = () => (hasYes && read(KIND_KEY) === "films" ? "films" : "pictures");
+// "all", "pictures" or "films": what the visitor chose the last time.
+export function readKind() {
+  const kind = read(KIND_KEY);
+  return kind === "pictures" || (kind === "films" && hasYes) ? kind : "all";
+}
 export const keepKind = (kind) => keep(KIND_KEY, kind);
 
 // Gives true when the visitor said yes, now or before.

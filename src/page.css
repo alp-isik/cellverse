@@ -788,19 +788,73 @@ button:focus-visible .tip {
   display: none;
 }
 
+/* One frame with three parts, and the chosen one is lit. */
 #kinds {
   display: flex;
-  gap: 0.5rem;
+  box-sizing: border-box;
+  height: var(--row);
+  padding: 0.1875rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--button);
+}
+
+#kinds button {
+  display: flex;
+  align-items: center;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--quiet);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+#kinds b {
+  margin-left: 0.375rem;
+  font-weight: inherit;
+  opacity: 0.75;
+}
+
+#kinds [aria-pressed="true"] {
+  background: rgb(90 180 255 / 0.2);
+  color: var(--text);
+  cursor: default;
+}
+
+@media (hover: hover) {
+  #kinds button:hover {
+    color: var(--text);
+  }
+}
+
+/* It stands in the corner in place of all the rest, while nobody does anything. */
+#live-count {
+  position: absolute;
+  top: calc((var(--row) - 1.25rem) / 2);
+  right: 0;
+  opacity: 0;
+  white-space: nowrap;
+}
+
+#live-count::before {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--camera-dot);
+  vertical-align: 0.06em;
+  content: "";
 }
 
 #yours .button {
   position: relative;
   padding: 0 0.75rem;
   pointer-events: auto;
-}
-
-#yours b {
-  font-weight: inherit;
 }
 
 /* It stands at the top of the window, so its name comes under it. */
@@ -817,35 +871,13 @@ button:focus-visible .tip {
   translate: none;
 }
 
-/* The one that shows has the blue dot, the other one an empty ring of the same size, so nothing moves. */
-#kinds i {
-  box-sizing: border-box;
-  width: 0.5rem;
-  height: 0.5rem;
-  border: 1px solid var(--quiet);
-  border-radius: 50%;
-}
-
-#kinds [aria-pressed="false"] {
-  color: var(--quiet);
-}
-
-#kinds [aria-pressed="true"] {
-  cursor: default;
-}
-
-#kinds [aria-pressed="true"] i {
-  border-color: var(--camera-dot);
-  background: var(--camera-dot);
-}
-
-#kinds [aria-pressed="true"] .tip {
-  display: none;
-}
-
 @media (width <= 40rem) {
   .for-wide {
     display: none;
+  }
+
+  #kinds button {
+    padding: 0 0.625rem;
   }
 }
 
@@ -1012,12 +1044,12 @@ html:not(.shows-deep-land) .for-deep-land,
 #corner > p,
 #saved,
 #yours.is-ready,
-#kinds button {
+#kinds,
+#live-count {
   transition: opacity 150ms;
 }
 
 #words,
-#kinds button,
 #corner > #utc {
   transition-property: opacity, translate;
 }
@@ -1027,15 +1059,13 @@ html:not(.shows-deep-land) .for-deep-land,
 }
 
 /* The credit of a picture and of the finest land stays with it: their licenses ask for that. */
-.is-resting
-  :is(#words, #corner > #utc, #corner > .credits.for-camera, #kinds [aria-pressed="true"]),
+.is-resting :is(#words, #corner > #utc, #corner > .credits.for-camera, #live-count),
 .shows-deep-land .is-resting #corner #globe-credit.is-ready {
   opacity: 0.85;
   transition-duration: 1200ms;
 }
 
-.is-resting :is(#controls, #top, #saved, #corner #sun-place, #corner #globe-credit),
-.is-resting #kinds [aria-pressed="false"],
+.is-resting :is(#controls, #top, #kinds, #saved, #corner #sun-place, #corner #globe-credit),
 .is-resting.is-in-camera #yours,
 .is-resting #globe.is-ready ~ #names {
   opacity: 0;
@@ -1051,11 +1081,6 @@ html:not(.shows-deep-land) .for-deep-land,
 .is-resting.is-in-camera #utc,
 .shows-deep-land .is-resting #utc {
   translate: 0 1.125rem;
-}
-
-/* The count that stays glides to the edge for the same reason (kind-switch.js). */
-.is-resting #kinds [aria-pressed="true"] {
-  translate: var(--way-to-edge) 0;
 }
 
 /* On a small window the words lie over the corner, so they glide down too. The globe has no third line. */
@@ -1096,12 +1121,13 @@ html:not(.shows-deep-land) .for-deep-land,
   #words,
   #saved,
   #yours,
-  #kinds button,
+  #kinds,
+  #live-count,
   #corner > p {
     transition: none !important;
   }
 
-  .is-resting:not(.is-in-camera) :is(#words, #utc, #kinds [aria-pressed="true"]) {
+  .is-resting:not(.is-in-camera) :is(#words, #utc, #live-count) {
     animation: come 400ms;
   }
 }

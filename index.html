@@ -51,26 +51,16 @@
       </div>
 
       <div id="yours">
+        <p id="live-count" class="for-globe" aria-hidden="true"></p>
         <div id="kinds" class="for-globe" role="group" aria-label="What the dots show">
-          <button
-            id="show-pictures"
-            class="button"
-            type="button"
-            aria-pressed="true"
-            aria-keyshortcuts="V"
-          >
-            <i></i><span><b></b> cameras</span>
-            <span class="tip" aria-hidden="true">Key <kbd>V</kbd></span>
+          <button id="show-all" type="button" aria-pressed="true" aria-keyshortcuts="V">
+            All <b></b>
           </button>
-          <button
-            id="show-films"
-            class="button"
-            type="button"
-            aria-pressed="false"
-            aria-keyshortcuts="V"
-          >
-            <i></i><span><b></b> live<span class="for-wide"> videos</span></span>
-            <span class="tip" aria-hidden="true">Key <kbd>V</kbd></span>
+          <button id="show-pictures" type="button" aria-pressed="false" aria-keyshortcuts="V">
+            Cameras <b></b>
+          </button>
+          <button id="show-films" type="button" aria-pressed="false" aria-keyshortcuts="V">
+            Live<span class="for-wide"> videos</span> <b></b>
           </button>
         </div>
         <div id="saved" class="for-globe">

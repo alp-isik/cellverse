@@ -1,41 +1,40 @@
-// The two counts at the top right: "872 cameras" and "13 live videos". They are the switch between pictures and live video, and the one
-// that shows is bright, with the blue dot.
+// The filter at the top right: "All 944", "Cameras 931", "Live videos 13". It says what the dots, the search, random and the tour know.
+// The quiet screen shows only the count of the chosen one, with the blue dot.
 import { onKey } from "./keys.js";
 
 const line = document.getElementById("yours");
-const buttons = {
-  pictures: document.getElementById("show-pictures"),
-  films: document.getElementById("show-films"),
-};
+const liveCount = document.getElementById("live-count");
+const KINDS = ["all", "pictures", "films"];
+const NAMES = { all: "live cameras", pictures: "live cameras", films: "live videos" };
+const buttons = Object.fromEntries(
+  KINDS.map((kind) => [kind, document.getElementById(`show-${kind}`)]),
+);
 
-// choose(kind): the visitor wants "pictures" or "films".
+// choose(kind): the visitor wants to see "all", only the "pictures" of the cameras, or only the "films".
 export function createKindSwitch(choose) {
-  let shown = "pictures";
+  let shown = KINDS[0];
+  let counts = {};
 
-  for (const [kind, button] of Object.entries(buttons)) {
-    button.addEventListener("click", () => choose(kind));
+  for (const kind of KINDS) {
+    buttons[kind].addEventListener("click", () => choose(kind));
   }
-  onKey("v", () => choose(shown === "films" ? "pictures" : "films"));
+  onKey("v", () => choose(KINDS[(KINDS.indexOf(shown) + 1) % KINDS.length]));
 
   return {
-    // counts: { pictures: 872, films: 13 }
-    showCounts(counts) {
-      for (const [kind, button] of Object.entries(buttons)) {
-        button.querySelector("b").textContent = counts[kind];
+    // nextCounts: { all: 944, pictures: 931, films: 13 }
+    showCounts(nextCounts) {
+      counts = nextCounts;
+      for (const kind of KINDS) {
+        buttons[kind].querySelector("b").textContent = counts[kind];
       }
       line.classList.add("is-ready");
     },
     show(kind) {
       shown = kind;
-      for (const [name, button] of Object.entries(buttons)) {
-        button.setAttribute("aria-pressed", name === kind);
+      for (const name of KINDS) {
+        buttons[name].setAttribute("aria-pressed", name === kind);
       }
-    },
-    // On the quiet screen the count that stays glides to the edge, and does not hang beside an empty room.
-    measureWayToEdge() {
-      const count = buttons[shown];
-      const way = line.offsetWidth - count.offsetLeft - count.offsetWidth;
-      line.style.setProperty("--way-to-edge", `${way}px`);
+      liveCount.textContent = `${counts[kind]} ${NAMES[kind]}`;
     },
   };
 }

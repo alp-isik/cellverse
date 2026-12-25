@@ -55,7 +55,7 @@ const SAME_PLACE_KM = 25;
 const PLACE_DISTANCE = 1.9;
 const COUNTRY_DISTANCE = 2.6;
 // How long the tour stays at one place.
-const STAY_MS = { pictures: 14 * SECOND_MS, films: 2 * MINUTE_MS };
+const STAY_MS = { picture: 14 * SECOND_MS, film: 2 * MINUTE_MS };
 // In the tour the line about a film that does not play can be read for so long.
 const DEAD_FILM_MS = 3 * SECOND_MS;
 
@@ -74,15 +74,14 @@ function startGlobe() {
   }
 }
 
-// What has loaded so far. The globe works before the lists are here. cameras and dots: of the kind that shows, pictures or films.
+// What has loaded so far. The globe works before the lists are here. cameras and dots: of the kind that shows.
 const lists = { cameras: null, places: null, dots: null };
-// { cameras, dots } of both kinds.
-const kinds = { pictures: null, films: null };
-let kind = "pictures";
+// { cameras, dots } of each kind.
+const kinds = { all: null, pictures: null, films: null };
+let kind = "all";
 
 // The camera or the film with this address, or null.
-const findCamera = (id) =>
-  kinds.films.cameras.findByAddress(id) ?? kinds.pictures.cameras.findByAddress(id);
+const findCamera = (id) => kinds.all.cameras.findByAddress(id);
 
 const globe = startGlobe();
 const earth = createEarth(globe);
@@ -107,7 +106,7 @@ const savedList = createSavedList({
   findCamera,
 });
 const star = createStar(savedList, cameraView.getCamera);
-const tour = createTour(document.getElementById("tour"), goToNextOfTour, () => STAY_MS[kind]);
+const tour = createTour(document.getElementById("tour"), goToNextOfTour, getStayMs);
 const turn = createTurn(globe, mayTurn);
 // Someone asked for the sun or the moon: the Earth waits, or it would turn them out of the window.
 let isAtSky = false;
@@ -135,7 +134,6 @@ const quietScreen = createQuietScreen({
   isLoading: () => cameraView.isWaiting() || !canvas.classList.contains("is-ready"),
   onRest() {
     pointing.leave();
-    kindSwitch.measureWayToEdge();
   },
 });
 
@@ -159,7 +157,10 @@ function followAddress() {
     return;
   }
   if (camera !== null) {
-    showKind(isFilm(camera) ? "films" : "pictures");
+    // A link, or a saved one, may lead out of the kind that shows.
+    if (lists.cameras.findByAddress(id) === null) {
+      showKind(isFilm(camera) ? "films" : "pictures");
+    }
     pointing.leave();
     mark.putOn(null);
     savedPanel.close();
@@ -182,7 +183,7 @@ function goTo(camera, how) {
   location.hash = camera.id;
 }
 
-// ---------- Pictures or live video ----------
+// ---------- All, pictures or live video ----------
 
 function showKind(nextKind) {
   kind = nextKind;
@@ -296,6 +297,11 @@ const about = createAbout({
 // ---------- The next camera, loaded before it is needed ----------
 
 let next = null;
+
+function getStayMs() {
+  const camera = cameraView.getCamera();
+  return camera !== null && isFilm(camera) ? STAY_MS.film : STAY_MS.picture;
+}
 
 function chooseNext() {
   next = lists.cameras.getNextGood(new Date());
@@ -445,12 +451,16 @@ async function startCameras() {
     cameras,
     dots: createCameraDots(globe, cameras, color, earth.uniforms.uSun.value),
   });
-  kinds.pictures = addDots(await loadCameras());
+  const pictures = await loadCameras();
+  const maySee = (camera) => !isFilm(camera) || hasYoutubeYes();
+  kinds.all = addDots(createCameras([...FILMS, ...pictures.all], maySee));
+  kinds.pictures = addDots(pictures);
   kinds.films = addDots(createCameras(FILMS));
-  kindSwitch.showCounts({
-    pictures: kinds.pictures.cameras.all.length,
-    films: kinds.films.cameras.all.length,
-  });
+  kindSwitch.showCounts(
+    Object.fromEntries(
+      Object.entries(kinds).map(([name, { cameras }]) => [name, cameras.all.length]),
+    ),
+  );
   showKind(readKind());
   search.listsHaveCome();
   savedPanel.listsHaveCome();

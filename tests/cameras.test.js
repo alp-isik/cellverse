@@ -169,3 +169,19 @@ test("two chosen cameras with the same name show another view of the place", () 
   const spots = CHOSEN.map(({ name, spot }) => `${name}, ${spot}`);
   expect(new Set(spots).size).toBe(spots.length);
 });
+
+test("random and the tour pass by a camera that may not show yet", () => {
+  const lit = ALL.map((camera) => ({ ...camera, isGoodAtNight: true }));
+  let mayShowAll = false;
+  const hidden = lit.find(({ isGood }) => isGood);
+  const { getNextGood, isStillNext, findByAddress } = createCameras(
+    lit,
+    (camera) => mayShowAll || camera !== hidden,
+  );
+  const date = new Date();
+  expect(Array.from({ length: 500 }, () => getNextGood(date))).not.toContain(hidden);
+  expect(findByAddress(hidden.id)).toBe(hidden);
+  expect(isStillNext(hidden, null, date)).toBe(false);
+  mayShowAll = true;
+  expect(isStillNext(hidden, null, date)).toBe(true);
+});
