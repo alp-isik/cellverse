@@ -43,10 +43,14 @@ export function createAbout({ getCameras, showSun, showMoon }) {
     get("about-no-clouds").textContent = cloudDay === undefined ? CLOUDS_COMING : NO_CLOUDS;
   }
 
-  function open() {
+  function showCameras() {
     const cameras = getCameras();
     get("about-count").textContent = cameras.length === 0 ? "" : `, ${cameras.length} in all`;
     get("about-sources").replaceChildren(...listSources(cameras).map(makeSource));
+  }
+
+  function open() {
+    showCameras();
     showClouds();
     showSunPlace();
     timer = setInterval(showSunPlace, SECOND_MS);
@@ -76,6 +80,8 @@ export function createAbout({ getCameras, showSun, showMoon }) {
     setCloudDay(day) {
       cloudDay = day;
       showClouds();
+      // The cameras are here by now, also for who opened the window before them.
+      showCameras();
     },
   };
 }
