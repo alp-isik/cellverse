@@ -80,6 +80,7 @@ const OTHER_WAYS = {
   Iisalmeen: "Iisalmi",
   Kaskisiin: "Kaskinen",
   Kempeleelle: "Kempele",
+  Lahteen: "Lahti",
   Kuopiooon: "Kuopio",
   Kuortaneelle: "Kuortane",
   Lentokentälle: "the airport",
@@ -113,11 +114,11 @@ function getSpot(name, town) {
     .replace(/\d/g, "")
     .split(/[,;.()]/);
   const spot = parts
-    .map((part) => part.replace(new RegExp(`(^| )${town}(?= |$)`), "").trim())
+    .map((part) => part.replace(new RegExp(`(^| )${town}(?=[ A-ZÄÖÅ]|$)`), "").trim())
     .filter((part) => part !== "")
     .map((part) => part.replace(/[a-zäöå]+/gi, (word) => WORDS[word.toLowerCase()] ?? word))
     .join(", ");
-  return /^(west|east|north|south)$/.test(spot) ? "" : spot;
+  return /^(west|east|north|south)$/i.test(spot) ? "" : spot;
 }
 
 // "Tie 4 Lahteen" gives " towards Lahti", and a name that is no way gives "".
