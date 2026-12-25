@@ -2,11 +2,12 @@
 
 A calm window on the entire world, like a screensaver: clean live camera views, a clock and the weather, and nothing in the way.
 
-![The globe of Meanwhile: the Earth with its clouds, day and night, and a mint dot for each camera](docs/globe.webp)
+![The globe of Meanwhile: the Earth with its clouds, day and night, and green dots for the cameras](docs/globe.webp)
 
 - The globe shows the Earth as it is now: day and night, the city lights, the snow of the month and the latest clouds.
-- Each mint dot is a live camera. Click it, or anywhere near it. They stand at volcanoes in Hawaii and Alaska, in Yellowstone, on Svalbard, in Iceland, the Pyrenees, the Atacama Desert, by the Baltic Sea and on an island in the Pacific, and on every main road of Finland. More follow.
-- The search (the button, or the `/` key) finds every country and 65,000 places. A place without a camera shows its clock and its weather.
+- Each green dot is a live camera, and more dots show as you come closer. Click it, or anywhere near it. They stand at volcanoes in Hawaii and Alaska, in Yellowstone, on Svalbard, in Iceland, the Pyrenees, the Atacama Desert, by the Baltic Sea and on an island in the Pacific, and on every main road of Finland. More follow.
+- Drag the globe or throw it, and zoom with the wheel or two fingers.
+- The search (the `/` key works everywhere) finds every country and 65,000 places. A place without a camera shows its clock and its weather.
 - **Random camera** and **Play tour** go to the best views. Nothing starts by itself.
 - Keyboard: the arrow keys turn, `+` and `-` zoom, Enter opens the camera in the middle, Escape goes back.
 

@@ -681,6 +681,13 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   }
 }
 
+/* Here the line about the nearest camera and the credits do not fit next to each other. */
+@media (width > 60rem) and (width < 80rem) {
+  .is-at-place #words {
+    bottom: calc(var(--bottom) + 1.75rem);
+  }
+}
+
 /* The age of a picture comes later than its spot. On a line of its own it moves nothing. */
 @media (max-width: 60rem) {
   #picture-facts {
