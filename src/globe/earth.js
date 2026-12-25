@@ -14,6 +14,7 @@ import {
 } from "three";
 import { loadEarthPhoto } from "../data/earth-photo.js";
 import { EARTH_FRAGMENT, EARTH_VERTEX } from "./earth-shader.js";
+import { createSharpGround } from "./sharp-ground.js";
 import { toSpherePoint } from "./sphere.js";
 import { getSunPoint } from "./sun.js";
 
@@ -51,6 +52,9 @@ export function createEarth(globe) {
     uPhotoShare: { value: 0 },
     uSun: { value: new Vector3() },
     uMonth: { value: 0 },
+    uGround: { value: null },
+    uLamps: { value: null },
+    uTable: { value: null },
   };
   const material = new ShaderMaterial({
     glslVersion: GLSL3,
@@ -59,6 +63,7 @@ export function createEarth(globe) {
     uniforms,
   });
   const mesh = new Mesh(new SphereGeometry(1, 192, 96), material);
+  const sharp = createSharpGround(globe, uniforms);
 
   function setTime(date) {
     const sun = getSunPoint(date);
@@ -101,9 +106,14 @@ export function createEarth(globe) {
 
   return {
     uniforms,
+    // True as soon as there is a map to show.
+    isHere: () => uniforms.uEarth.value !== null,
     setTime,
     showFirst: () => showMaps("/globe/first/", "high"),
-    showFine: () => showMaps("/globe/", "low"),
+    async showFine() {
+      await showMaps("/globe/", "low");
+      sharp.start();
+    },
     showClouds: () => showClouds(CLOUDS_FADE_MS),
   };
 }

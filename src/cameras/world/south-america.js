@@ -1,21 +1,7 @@
-// Cameras: from Brazil to Cape Horn.
-import { ESO, NOIRLAB, PHENOCAM, getPhenoCamPictures } from "./sources.js";
+// Cameras: South America.
+import { ESO, NOIRLAB } from "./sources.js";
 
 export const CAMERAS_OF_SOUTH_AMERICA = [
-  {
-    id: "mata-atlantica",
-    name: "Mata Atlântica",
-    spot: "The Atlantic Forest in the state of São Paulo, Brazil",
-    latitude: -23.061,
-    longitude: -48.6463,
-    zone: "America/Sao_Paulo",
-    ...getPhenoCamPictures("mataflux"),
-    source: PHENOCAM,
-    crop: { top: 9 },
-    focus: 0.5,
-    isGood: true,
-    isGoodAtNight: false,
-  },
   {
     id: "paranal",
     before: "at",
@@ -62,35 +48,6 @@ export const CAMERAS_OF_SOUTH_AMERICA = [
     source: NOIRLAB,
     crop: { top: 3 },
     focus: 0.5,
-    isGood: true,
-    isGoodAtNight: false,
-  },
-  {
-    id: "alerce-costero",
-    name: "Alerce Costero",
-    spot: "The rainforest by the coast of Chile",
-    latitude: -40.1726,
-    longitude: -73.4439,
-    zone: "America/Santiago",
-    ...getPhenoCamPictures("alercecosteroforest"),
-    source: PHENOCAM,
-    crop: { top: 9 },
-    focus: 0.5,
-    isGood: true,
-    isGoodAtNight: false,
-  },
-  {
-    id: "navarino",
-    before: "on",
-    name: "Navarino Island",
-    spot: "A peatland in the Cape Horn reserve, Chile",
-    latitude: -54.9394,
-    longitude: -67.6418,
-    zone: "America/Punta_Arenas",
-    ...getPhenoCamPictures("omorapeatland"),
-    source: PHENOCAM,
-    crop: { top: 9 },
-    focus: 0.6,
     isGood: true,
     isGoodAtNight: false,
   },

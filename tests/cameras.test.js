@@ -2,11 +2,12 @@
 import { expect, test } from "vitest";
 import { CAMERAS_OF_AMERICA } from "../src/cameras/america/america.js";
 import { CAMERAS_OF_FINLAND } from "../src/cameras/finland/finland.js";
+import { CAMERAS_OF_JAPAN } from "../src/cameras/japan/japan.js";
 import { createCameras } from "../src/cameras/cameras.js";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 
 // Picked by eye, one by one.
-const CHOSEN = [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_AMERICA];
+const CHOSEN = [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_AMERICA, ...CAMERAS_OF_JAPAN];
 const ALL = [...CHOSEN, ...CAMERAS_OF_FINLAND];
 const cameras = createCameras(ALL);
 const NOON = new Date("2026-06-21T10:00:00Z");

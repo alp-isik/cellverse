@@ -26,10 +26,14 @@
     "www.vegagerdin.is": "reynisfjall",
     "phenocam.nau.edu": "vermilion-cliffs",
     "izana.aemet.es": "teide",
+    "camera.mics.kaiho.mlit.go.jp": "raoul-island",
     "gml.noaa.gov": "south-pole",
     "www.nps.gov": "vermilion-cliffs",
     "app.projecte4estacions.com": "vall-de-nuria",
     "www.ctio.noirlab.edu": "paranal",
+    "www.meteogalicia.gal": "teide",
+    "meteo.arso.gov.si": "vall-de-nuria",
+    "dadesobertes.fgc.cat": "vall-de-nuria",
   };
   // A volcano without a saved picture shows Redoubt.
   const VOLCANOES = ["kilauea-v1-cam", "kilauea-kw-cam", "shishaldin_brpk", "redoubt", "ys-lake"];
@@ -57,8 +61,14 @@
   // Which file answers an address, and with which part of ?broken= it goes down.
   function findAnswer({ hostname, pathname, searchParams }) {
     if (hostname === "gibs.earthdata.nasa.gov") {
-      const [row, column] = pathname.match(/(\d)\/(\d)\.jpg$/).slice(1);
-      return { file: `nasa/${row}-${column}.jpg`, part: "clouds" };
+      const [level, row, column] = pathname.match(/(\d+)\/(\d+)\/(\d+)\.jpg$/).slice(1);
+      // The photo of the whole Earth is level 2, and the finer ones are from near.
+      const name = level === "2" ? `${row}-${column}` : `near/${level}-${row}-${column}`;
+      return { file: `nasa/${name}.jpg`, part: "clouds" };
+    }
+    if (hostname === "tiles.maps.eox.at") {
+      const name = pathname.split("/").slice(-3).join("-");
+      return { file: `deep/${name}`, part: "deep" };
     }
     if (hostname === "weathercam.digitraffic.fi") {
       const view = pathname.slice(1, -4);
@@ -80,6 +90,10 @@
     if (hostname === "opendata.dwd.de") {
       const size = pathname.endsWith("_400.jpg") ? "-small" : "";
       return { file: `cameras/warnemunde${size}.jpg`, part: "pictures" };
+    }
+    if (hostname === "www.data.jma.go.jp") {
+      const file = pathname.endsWith(".jpg") ? "fuji.jpg" : "japan-page.html";
+      return { file: `cameras/${file}`, part: "pictures" };
     }
     if (hostname in FILE_BY_HOST) {
       return { file: `cameras/${FILE_BY_HOST[hostname]}.jpg`, part: "pictures" };
@@ -130,7 +144,12 @@
     if (answer === null || wanted.get("broken") === answer.part) {
       throw new TypeError(`${url.hostname} is blocked here`);
     }
-    const file = await (await realFetch(`/tests/saved/${answer.file}`)).blob();
+    const saved = await realFetch(`/tests/saved/${answer.file}`);
+    const file = await saved.blob();
+    // Only a few of the many parts of the Earth are saved. For the others the server gives its page.
+    if (file.type === "text/html") {
+      return new Response(null, { status: 404 });
+    }
     if (line !== null) {
       await wait(LATENCY_MS[line] + file.size / BYTES_PER_MS[line]);
     }

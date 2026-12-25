@@ -10,11 +10,14 @@ import { createGlobe } from "./globe/globe.js";
 import { addHands } from "./globe/hands.js";
 import { createPlus } from "./globe/plus.js";
 import { createSpace } from "./globe/space.js";
+import { createTurn } from "./globe/turn.js";
 import { createNames } from "./places/names.js";
 import { loadPlaces } from "./places/places.js";
 import { showGlobeCredit } from "./screen/credits.js";
 import { getLabelBox, updateLabel } from "./screen/place-label.js";
+import { onKey } from "./screen/keys.js";
 import { createPointing } from "./screen/pointing.js";
+import { createQuietScreen } from "./screen/quiet-screen.js";
 import { createSearch } from "./screen/search.js";
 import { startSunLine } from "./screen/sun-line.js";
 import { followFixedBoxes } from "./screen/fixed-boxes.js";
@@ -60,7 +63,7 @@ const lists = { cameras: null, places: null, dots: null };
 
 const globe = startGlobe();
 const earth = createEarth(globe);
-const space = createSpace(globe, earth.uniforms.uSun);
+const space = createSpace(globe, earth);
 const plus = createPlus(globe);
 // A second one, for a place that someone searched.
 const mark = createPlus(globe);
@@ -73,7 +76,30 @@ const pointing = createPointing(globe, {
   isCalm,
 });
 const tour = createTour(document.getElementById("tour"), goToNextOfTour);
-addHands(canvas, globe, pointing, isCalm);
+const turn = createTurn(globe, mayTurn);
+addHands(canvas, globe, pointing, isCalm, turn.isTurning);
+for (const type of ["pointerdown", "wheel", "keydown", "input"]) {
+  addEventListener(type, turn.wait, { passive: true });
+}
+canvas.addEventListener("pointermove", ({ clientX, clientY }) => {
+  if (globe.pick(clientX, clientY) !== null) {
+    turn.wait();
+  }
+});
+
+// The Earth turns by itself only while its own words show, and nobody types or looks at a dot.
+function mayTurn() {
+  const { classList } = document.body;
+  const hasOwnWords = classList.contains("is-in-camera") || classList.contains("is-at-place");
+  const isTyping = document.activeElement?.id === "search-text";
+  return !isCalm() && !hasOwnWords && !isTyping && !pointing.isOnDot();
+}
+
+createQuietScreen({
+  isTour: tour.isOn,
+  isLoading: () => cameraView.isWaiting() || !canvas.classList.contains("is-ready"),
+  onRest: pointing.leave,
+});
 
 // ---------- Where we are ----------
 
@@ -193,6 +219,8 @@ function goToNextOfTour() {
 randomButton.addEventListener("click", goToRandom);
 randomButton.addEventListener("pointerenter", loadNextFully);
 randomButton.addEventListener("focus", loadNextFully);
+onKey("r", () => randomButton.click());
+onKey("t", () => document.getElementById("tour").click());
 
 addEventListener("pointerdown", cameraView.skip);
 addEventListener("keydown", (event) => {
@@ -246,6 +274,9 @@ async function startCameras() {
   lists.dots = createCameraDots(globe, lists.cameras, color, earth.uniforms.uSun.value);
   followAddress();
   addEventListener("hashchange", followAddress);
+  const count = document.getElementById("camera-count");
+  count.querySelector("span").textContent = `${lists.cameras.all.length} live cameras`;
+  count.classList.add("is-ready");
 }
 
 async function startPlaces() {
@@ -253,7 +284,7 @@ async function startPlaces() {
   search.listsHaveCome();
   await document.fonts.ready;
   const getFixedBoxes = followFixedBoxes(
-    document.querySelectorAll("#words, #controls, #corner, .credits"),
+    document.querySelectorAll("#words, #controls, #corner, #camera-count"),
   );
   createNames(document.getElementById("names"), globe, lists.places, () =>
     [...getFixedBoxes(), getLabelBox()].filter((box) => box !== null),
@@ -268,6 +299,7 @@ if (hasCamera) {
   await goOn(startCameras());
 }
 await goOn(earth.showFirst());
+canvas.classList.add("is-ready");
 performance.mark("globe-first");
 await Promise.all([hasCamera || goOn(startCameras()), goOn(startPlaces()), goOn(earth.showFine())]);
 performance.mark("globe-fine");

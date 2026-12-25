@@ -48,6 +48,18 @@ export const ICELANDIC_ROADS = {
   link: "https://www.vegagerdin.is/",
   ...CC_BY,
 };
+export const GALICIAN_WEATHER = {
+  name: "MeteoGalicia, Xunta de Galicia",
+  link: "https://abertos.xunta.gal/catalogo/medio-abiente/-/dataset/0385/json-camaras-meteogalicia",
+  license: "CC BY-SA 4.0",
+  licenseLink: "https://creativecommons.org/licenses/by-sa/4.0/",
+};
+export const SLOVENIAN_WEATHER = {
+  name: "Slovene Public Information, EARS - meteo.si",
+  link: "https://meteo.arso.gov.si/",
+  license: "free reuse with credit",
+  licenseLink: "https://meteo.arso.gov.si/uploads/meteo/help/en/notice.html",
+};
 
 // The plants and seasons of the world: science stations send their pictures to this network.
 export const PHENOCAM = { name: "PhenoCam Network", link: "https://phenocam.nau.edu/", ...CC_BY };
@@ -69,6 +81,13 @@ export const SPANISH_WEATHER = {
   licenseLink: "https://www.aemet.es/es/nota_legal",
 };
 
+export const COAST_GUARD = {
+  name: "Japan Coast Guard",
+  link: "https://www6.kaiho.mlit.go.jp/livecamera.html",
+  license: "PDL 1.0",
+  licenseLink: "https://www.digital.go.jp/en/resources/open_data/public_data_license_v1.0",
+};
+
 // The volcano cameras of the U.S. Geological Survey, each in three sizes.
 export function getVolcanoPictures(camera) {
   const folder = `https://volcview.wr.usgs.gov/ashcam-api/images/webcams/${camera}`;
@@ -80,6 +99,15 @@ export function getPhenoCamPictures(station) {
   return {
     smallPicture: null,
     fullPicture: `https://phenocam.nau.edu/data/latest/${station}.jpg`,
+    isImageOnly: true,
+  };
+}
+
+// The lighthouses of Japan, a new picture every 10 minutes. Visitors of the source can turn some of these cameras.
+export function getCoastGuardPictures(camera) {
+  return {
+    smallPicture: null,
+    fullPicture: `https://camera.mics.kaiho.mlit.go.jp/thumbnail/${camera}.jpg`,
     isImageOnly: true,
   };
 }

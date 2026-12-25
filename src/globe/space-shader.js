@@ -1,10 +1,10 @@
 // The colors around the Earth. Each pixel follows its line of sight out of the camera.
-import { NOISE } from "./shader-tools.js";
+import { NOISE, ON_PICTURE, SKY_COLOR } from "./shader-tools.js";
 
 export const SPACE_VERTEX = `
 out vec3 vWay;
 void main() {
-  vWay = position - cameraPosition;
+  vWay = (modelMatrix * vec4(position, 1.0)).xyz - cameraPosition;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
 
@@ -30,6 +30,10 @@ void main() {
   tint = mix(tint, vec3(1.0, 0.66, 0.42), 0.8 * low * exp(-high / 0.9));
   vec3 night = vec3(0.09, 0.17, 0.36) * 0.4 * exp(-high / 1.8);
   vec3 c = night + tint * (0.5 * exp(-high / 1.5) + 0.17 * exp(-high / 6.0)) * day;
+  // Near the sun the lowest air burns in a thin bright line: the first light of a sunrise, seen from space.
+  float nearSun = acos(clamp(dot(way, uSun), -1.0, 1.0));
+  float line = exp(-pow(high / 1.1, 2.0));
+  c += line * (vec3(1.0, 0.93, 0.8) * 1.6 * exp(-nearSun / 0.045) + vec3(1.0, 0.6, 0.32) * 0.6 * exp(-nearSun / 0.12));
   color = vec4(unband(c), 1.0);
 }`;
 
@@ -38,8 +42,8 @@ in vec3 vWay;
 out vec4 color;
 uniform vec3 uSun;
 // How far the stars are turned against the Earth, in radians.
-uniform float uStarTurn, uPixelsPerRadian;
-${NOISE}
+uniform float uStarTurn, uPixelsPerRadian, uSunRadius;
+${NOISE}${ON_PICTURE}
 // From the Earth to the stars: x points to where the sun stands in spring, z to the pole of the sky.
 vec3 toStars(vec3 way) {
   float turn = atan(way.x, way.z) + uStarTurn;
@@ -72,10 +76,39 @@ vec3 milkyWayAt(vec3 way) {
 
 void main() {
   vec3 way = normalize(vWay), stars = toStars(way);
-  vec3 c = vec3(0.012, 0.016, 0.042) + milkyWayAt(stars) * 0.4;
+  vec3 c = ${SKY_COLOR} + milkyWayAt(stars) * 0.4;
   c += starsAt(stars, 90.0, 0.3, 0.12, 0.6, 1.6) + starsAt(stars, 34.0, 0.1, 0.4, 1.0, 2.4);
-  float away = acos(clamp(dot(way, uSun), -1.0, 1.0));
-  c += vec3(1.0, 0.86, 0.62) * (0.6 * exp(-away / 0.022) + 0.22 * exp(-away / 0.1) + 0.06 * exp(-away / 0.35));
-  c = mix(c, vec3(1.0, 0.98, 0.92), 1.0 - smoothstep(0.012, 0.019, away));
+  // The sun is a white disc. Low over the edge of the Earth its light comes through the air: there it is orange.
+  float away = length(onPicture(way) - onPicture(uSun));
+  float high = length(cameraPosition - way * dot(cameraPosition, way)) - 1.0;
+  vec3 sun = mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.99, 0.96), smoothstep(0.0, 0.02, high));
+  float soft = 1.0 / uPixelsPerRadian;
+  c = mix(c, sun, step(0.0, dot(way, uSun)) * (1.0 - smoothstep(uSunRadius - soft, uSunRadius + soft, away)));
   color = vec4(unband(c), 1.0);
+}`;
+
+// The light that spreads in the eye: strong next to the sun and soon weak, with many fine rays that are hard to see one by one.
+export const GLARE_FRAGMENT = `
+in vec3 vWay;
+out vec4 color;
+// The middle of the part of the sun that shows, and how much of the sun that is.
+uniform vec3 uMiddle;
+uniform float uShown, uSunRadius;
+${NOISE}${ON_PICTURE}
+void main() {
+  vec3 way = normalize(vWay);
+  vec2 fromSun = onPicture(way) - onPicture(uMiddle);
+  float away = length(fromSun);
+  // 1 at the edge of what shows, and 1 more for each radius of the sun.
+  float far = 1.0 + max(0.0, away / uSunRadius - uShown);
+  // Which way from the sun, as a point on a circle, so the rays have no seam.
+  vec3 side = vec3(normalize(fromSun + 1e-6), 0.0);
+  float rays = 0.6 * noise(side * 6.0 + 3.0) + 0.4 * noise(side * 30.0 + 60.0);
+  float corona = exp(-(far - 1.0) / (0.55 + 0.3 * rays));
+  float veil = (0.85 + 0.3 * rays) / (far * far);
+  // The square ends where the glare is gone.
+  float end = 1.0 - smoothstep(0.4, 1.0, away / REACH);
+  vec3 c = vec3(1.0, 0.95, 0.86) * 0.6 * corona + vec3(1.0, 0.9, 0.78) * 0.36 * veil + vec3(0.8, 0.87, 1.0) * 0.06 / far;
+  // The first small piece of the sun is already very bright.
+  color = vec4(unband(c * end * sqrt(uShown)), 1.0);
 }`;

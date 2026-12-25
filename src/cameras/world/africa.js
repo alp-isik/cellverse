@@ -1,5 +1,5 @@
 // Cameras: the mainland of Africa, and the islands by its coast.
-import { SPANISH_WEATHER, PHENOCAM, getPhenoCamPictures } from "./sources.js";
+import { SPANISH_WEATHER } from "./sources.js";
 
 export const CAMERAS_OF_AFRICA = [
   {
@@ -20,16 +20,18 @@ export const CAMERAS_OF_AFRICA = [
     isGoodAtNight: false,
   },
   {
-    id: "ileret",
-    name: "Ileret",
-    spot: "The dry land by Lake Turkana, Kenya",
-    latitude: 4.2888,
-    longitude: 36.2611,
-    zone: "Africa/Nairobi",
-    ...getPhenoCamPictures("ileret"),
-    source: PHENOCAM,
-    crop: { top: 3.3 },
-    focus: 0.3,
+    id: "anaga",
+    before: "at",
+    name: "Izaña",
+    spot: "The ridge of Tenerife towards Anaga, above the clouds, Canary Islands",
+    latitude: 28.309,
+    longitude: -16.499,
+    zone: "Atlantic/Canary",
+    smallPicture: null,
+    fullPicture: "https://izana.aemet.es/wp-content/rtime/camaras/anaga.jpg",
+    isImageOnly: true,
+    source: SPANISH_WEATHER,
+    focus: 0.4,
     isGood: true,
     isGoodAtNight: false,
   },

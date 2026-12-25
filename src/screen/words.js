@@ -4,19 +4,23 @@ import { KEEP_MS, getWeather } from "../data/weather.js";
 import { formatKm } from "../places/places.js";
 import { formatAge, formatTime } from "./clock.js";
 import { showCameraCredit } from "./credits.js";
-import { showTitle } from "./title.js";
 
 const get = (id) => document.getElementById(id);
-const [clock, weather, spot, age, note] = ["clock", "weather", "spot", "age", "note"].map(get);
+const [title, spot, facts, note] = ["title", "spot", "facts", "note"].map(get);
 
 const HOUR_MS = 60 * 60 * 1000;
 // Some cameras take a picture each hour.
 const OLD_MS = 2 * HOUR_MS;
+const FADE_MS = 260;
+// So long the age of the picture waits for the weather, which stands before it.
+const WAIT_MS = 1500;
 
 // The camera or the place that the words tell about, or null for the whole globe.
 let here = null;
 // { takenAtMs, loadedAtMs } of the picture on the screen.
 let picture = null;
+// "14 °C mostly clear", or null as long as there is no answer.
+let weather = null;
 let weatherAskedAtMs = 0;
 
 // "in Rovaniemi", or "at Kilauea" for a camera that has its own word.
@@ -28,35 +32,51 @@ function setText(element, text) {
   }
 }
 
-function getAgeText(now) {
-  if (picture === null) {
-    return "";
+// The new words come softly, all of them together.
+function showTitle(name, titleOfPage) {
+  if (document.title !== titleOfPage) {
+    title.textContent = name;
+    document.title = titleOfPage;
+    get("words").animate({ opacity: [0, 1] }, FADE_MS);
   }
-  const { takenAtMs, loadedAtMs } = picture;
-  if (takenAtMs === null) {
-    return `Loaded ${formatAge(now - loadedAtMs)}. Time taken: unknown.`;
-  }
-  const old = now - takenAtMs > OLD_MS ? "This picture is old. It was taken" : "Taken";
-  return `${old} ${formatAge(now - takenAtMs)}`;
 }
 
-async function showWeather() {
+function getAgeText(now) {
+  const { takenAtMs, loadedAtMs } = picture;
+  if (takenAtMs === null) {
+    return `loaded ${formatAge(now - loadedAtMs)}, age unknown`;
+  }
+  const isOld = now - takenAtMs > OLD_MS;
+  return `${isOld ? "an old picture, " : ""}taken ${formatAge(now - takenAtMs)}`;
+}
+
+// "07:13, 14 °C mostly clear, taken 2 minutes ago". The age waits a bit for the weather, so it does not move.
+function showFacts() {
+  const now = new Date();
+  const parts = [formatTime(now, here.zone), weather];
+  const isWaiting = weather === null && now.getTime() - weatherAskedAtMs < WAIT_MS;
+  if (picture !== null && !isWaiting) {
+    parts.push(getAgeText(now.getTime()));
+  }
+  setText(facts, parts.filter(Boolean).join(", "));
+}
+
+async function askWeather() {
   const place = here;
   weatherAskedAtMs = Date.now();
   const answer = await getWeather(place);
   if (here === place) {
-    setText(weather, answer === null ? "" : `${answer.temperature} ${answer.words}`);
+    weather = answer === null ? "" : `${answer.temperature} ${answer.words}`;
+    showFacts();
   }
 }
 
 // Runs each second. Who stays for hours sees the weather of now too.
 export function updateWords() {
   if (here !== null) {
-    const now = new Date();
-    setText(clock, formatTime(now, here.zone));
-    setText(age, getAgeText(now.getTime()));
-    if (!document.hidden && now.getTime() - weatherAskedAtMs >= KEEP_MS) {
-      showWeather();
+    showFacts();
+    if (!document.hidden && Date.now() - weatherAskedAtMs >= KEEP_MS) {
+      askWeather();
     }
   }
 }
@@ -68,7 +88,7 @@ export function showNote(text) {
 export function showGlobeWords() {
   here = null;
   document.body.classList.remove("is-at-place");
-  showTitle("Meanwhile");
+  showTitle("Meanwhile", "Meanwhile");
   showNote("");
 }
 
@@ -84,12 +104,13 @@ export function showNoGlobe() {
 function showHere(place, spotText) {
   here = place;
   picture = null;
-  showTitle(`Meanwhile ${nameHere(place)}`);
+  weather = null;
+  // A country is "the Netherlands" in a sentence.
+  showTitle(place.name.replace(/^the /, "The "), `Meanwhile ${nameHere(place)}`);
   setText(spot, spotText);
-  setText(weather, "");
   showNote("");
-  showWeather();
-  updateWords();
+  askWeather();
+  showFacts();
 }
 
 export function showCameraWords(camera) {
@@ -98,18 +119,14 @@ export function showCameraWords(camera) {
   showHere(camera, camera.spot);
 }
 
-// A place without a camera of its own, and the way to the nearest one: "The nearest camera is in Hanko, 1,900 km away."
+// A place without a camera of its own, and the way to the nearest one: "Nearest camera: Hanko, 1,900 km away."
 export function showPlaceWords(place, spotText, { camera, km }) {
   document.body.classList.add("is-at-place");
   showHere(place, spotText);
   const link = document.createElement("a");
   link.href = `#${camera.id}`;
   link.textContent = camera.name;
-  note.replaceChildren(
-    `The nearest camera is ${camera.before ?? "in"} `,
-    link,
-    `, ${formatKm(km)} away.`,
-  );
+  note.replaceChildren("Nearest camera: ", link, `, ${formatKm(km)} away.`);
 }
 
 export function showPictureTime(nextPicture) {

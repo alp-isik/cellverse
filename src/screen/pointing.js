@@ -66,6 +66,9 @@ export function createPointing(globe, { getLists, plus, mark, openCamera, isCalm
   // The globe turns under a mouse that rests: the plus stays with the mouse, and no names rush by.
   function follow(x, y) {
     leave();
+    if (document.body.classList.contains("is-resting")) {
+      return;
+    }
     showPlus(pick(x, y));
   }
 
@@ -118,5 +121,8 @@ export function createPointing(globe, { getLists, plus, mark, openCamera, isCalm
     showNote(`There is no open camera ${near} yet.`);
   }
 
-  return { point, follow, pointWithKey, leave, press };
+  // True while the mouse rests on a dot.
+  const isOnDot = () => restsOn !== null;
+
+  return { isOnDot, point, follow, pointWithKey, leave, press };
 }

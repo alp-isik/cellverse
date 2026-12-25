@@ -5,28 +5,33 @@ import { DEGREES, toHalfTurn } from "./sphere.js";
 const J2000_NOON = Date.UTC(2000, 0, 1, 12);
 const MS_PER_DAY = 86400000;
 
-const getDays = (date) => (date.getTime() - J2000_NOON) / MS_PER_DAY;
+export const getDays = (date) => (date.getTime() - J2000_NOON) / MS_PER_DAY;
 
 // How far the Earth has turned under the stars, in degrees: the star at this angle of the sky stands over Greenwich.
 export function getStarTurn(date) {
   return (280.46061837 + 360.98564736629 * getDays(date)) % 360;
 }
 
-// Returns { latitude, longitude } in degrees, north and east positive.
+// The point of the Earth under something in the sky. along: degrees on the yearly path of the sun, from where it stands in spring.
+// above: degrees north of that path. Returns { latitude, longitude } in degrees, north and east positive.
+export function getPointUnder(date, along, above) {
+  const tilt = (23.439 - 0.0000004 * getDays(date)) * DEGREES;
+  const [a, b] = [along * DEGREES, above * DEGREES];
+  const x = Math.cos(b) * Math.cos(a);
+  const y = Math.cos(b) * Math.sin(a) * Math.cos(tilt) - Math.sin(b) * Math.sin(tilt);
+  const north = Math.cos(b) * Math.sin(a) * Math.sin(tilt) + Math.sin(b) * Math.cos(tilt);
+  return {
+    latitude: Math.asin(north) / DEGREES,
+    longitude: toHalfTurn(Math.atan2(y, x) / DEGREES - getStarTurn(date)),
+  };
+}
+
 export function getSunPoint(date) {
   const days = getDays(date);
   const meanLongitude = 280.46 + 0.9856474 * days;
   const anomaly = (357.528 + 0.9856003 * days) * DEGREES;
-  const longitude =
-    (meanLongitude + 1.915 * Math.sin(anomaly) + 0.02 * Math.sin(2 * anomaly)) * DEGREES;
-  const tilt = (23.439 - 0.0000004 * days) * DEGREES;
-
-  const rightAscension =
-    Math.atan2(Math.cos(tilt) * Math.sin(longitude), Math.cos(longitude)) / DEGREES;
-  return {
-    latitude: Math.asin(Math.sin(tilt) * Math.sin(longitude)) / DEGREES,
-    longitude: toHalfTurn(rightAscension - getStarTurn(date)),
-  };
+  const along = meanLongitude + 1.915 * Math.sin(anomaly) + 0.02 * Math.sin(2 * anomaly);
+  return getPointUnder(date, along, 0);
 }
 
 // How high the sun stands over a place, in degrees, and below 0 under the horizon.

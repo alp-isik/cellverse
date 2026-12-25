@@ -6,6 +6,7 @@
 //   latitude, longitude, zone: where it is, and its time zone.
 //   smallPicture, fullPicture: the web addresses of the latest picture. smallPicture is null when there is none.
 //   isImageOnly: true when the source lets a page show its pictures, but not read them or their time.
+//   isNamedInPage: true when each picture has a new address. Then fullPicture is the page that names the newest one first.
 //   source: { name, link, license, licenseLink }, for the credit line.
 //   crop: most cameras have none. { top, right, bottom, left }, each one optional, in percent of the picture: this edge lies outside
 //     of the screen. Only for a loud bar or badge, and at most 10, so little of the picture is lost.
@@ -97,11 +98,21 @@ export function createCameras(all) {
 }
 
 export async function loadCameras() {
-  const [{ CAMERAS_OF_THE_WORLD }, { CAMERAS_OF_AMERICA }, { CAMERAS_OF_FINLAND }] =
-    await Promise.all([
-      import("./world.js"),
-      import("./america/america.js"),
-      import("./finland/finland.js"),
-    ]);
-  return createCameras([...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_AMERICA, ...CAMERAS_OF_FINLAND]);
+  const [
+    { CAMERAS_OF_THE_WORLD },
+    { CAMERAS_OF_AMERICA },
+    { CAMERAS_OF_FINLAND },
+    { CAMERAS_OF_JAPAN },
+  ] = await Promise.all([
+    import("./world.js"),
+    import("./america/america.js"),
+    import("./finland/finland.js"),
+    import("./japan/japan.js"),
+  ]);
+  return createCameras([
+    ...CAMERAS_OF_THE_WORLD,
+    ...CAMERAS_OF_AMERICA,
+    ...CAMERAS_OF_FINLAND,
+    ...CAMERAS_OF_JAPAN,
+  ]);
 }

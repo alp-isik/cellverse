@@ -2,6 +2,7 @@
 // types, the best one nearest to the line. The arrow keys choose one, Enter goes there, Escape closes it, and "/" begins.
 import { toCameraEntry, toCountryEntries, toPlaceEntry } from "../search/entries.js";
 import { findBest } from "../search/match.js";
+import { onKey } from "./keys.js";
 
 const MOST_RESULTS = 7;
 // The small places are many: so many at a time, so the page can draw and take keys in between.
@@ -165,13 +166,7 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
       close();
     }
   });
-  addEventListener("keydown", (event) => {
-    const isTyping = document.activeElement === text;
-    if (event.key === "/" && !isTyping && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      event.preventDefault();
-      text.focus();
-    }
-  });
+  onKey("/", () => text.focus());
 
   return {
     // For who opened the search before the lists were here.
