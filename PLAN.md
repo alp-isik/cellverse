@@ -9,7 +9,7 @@
 - The Earth turns as the real one does, with its tilt, and the page says where the sun stands. Watched is the example.
 - "How this works", as on Watched: a short panel that says what the globe shows and where it all comes from.
 
-1. **More cameras of the world.** 146 stand outside of Finland, most of them in North America. Asia has none: the volcano cameras of Japan are open, but the address of each picture holds its time. Africa has one on the mainland. Big cities have two. One camera is one entry in a file of `src/cameras/world/`. A source with many cameras gets its own folder, as Finland has.
+1. **More cameras of the world.** 140 stand outside of Finland, most of them in North America. Asia has none: the volcano cameras of Japan are open, but the address of each picture holds its time. Africa has one on the mainland. Big cities have two. One camera is one entry in a file of `src/cameras/world/`. A source with many cameras gets its own folder, as Finland has.
 2. **Going online:** the address. Before that, try it on a real phone, in Safari and in Firefox.
 
 ## Next

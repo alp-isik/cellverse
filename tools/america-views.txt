@@ -31,17 +31,13 @@ ND_Little_Missouri_River_at_Medora | Medora | The Little Missouri River in the b
 ND_Missouri_River_at_Bismarck | Bismarck | The Missouri River, North Dakota, United States |
 NE_Platte_River_near_Schuyler | Platte River | The wide river of the plains by Schuyler, Nebraska, United States | good, bottom 4
 NJ_Passaic_River_abv_Beatties_Dam_at_Little_Falls | Little Falls | The Passaic River, New Jersey, United States | good, focus 0.4
-NV_S_Fk_Humboldt_Rv_Abv_Tenmile_Ck_nr_Elko | South Fork Humboldt River | The high desert by Elko, Nevada, United States
 NV_Truckee_Rv_at_Vista | Truckee River | The desert hills by Reno, Nevada, United States | good
 NY_Hudson_River_below_Poughkeepsie | Poughkeepsie | The Hudson River, New York, United States | good, focus 0.6
 OH_Muskingum_River_at_McConnelsville | Muskingum River | The hills of McConnelsville, Ohio, United States | good, focus 0.7
 OK_Illinois_River_near_Moodys | Illinois River | The Ozark hills by Moodys, Oklahoma, United States | good
 OR_North_Santiam_River_at_Piety_Island_in_Detroit_Lake | Detroit Lake | A lake in the Cascade Range, Oregon, United States | good, bottom 6
 OR_Sprague_River_near_Chiloquin | Sprague River | The forest by Chiloquin, Oregon, United States | good
-SD_Cheyenne_River_at_Red_Shirt | Red Shirt | The Cheyenne River by the badlands, South Dakota, United States | good
 TX_Medina_Lake_near_San_Antonio | Medina Lake | The hill country by San Antonio, Texas, United States | good
-TX_Trinity_Rv_at_Dallas | Dallas | The skyline from the park on the Trinity River, Texas, United States | in, focus 0.4
-UT_Colorado_River_near_Cisco | Cisco | The Colorado River in the red desert, Utah, United States | good
 UT_San_Juan_River_near_Bluff | Mexican Hat | The bridge over the San Juan River, Utah, United States | good
 WI_Chippewa_River_at_Durand | Chippewa River | The hills by Durand, Wisconsin, United States | good, focus 0.4
 WI_Devils_Lake_near_Baraboo | Devil's Lake | The cliffs by Baraboo, Wisconsin, United States | good
@@ -57,7 +53,6 @@ lacclair | Lac Clair | The hills of Quebec, Canada | good, top 9, focus 0.6
 laclaflamme | Lac Laflamme | A lake in the northern forest of Quebec, Canada | good, top 9
 norriepoint | Norrie Point | The Hudson River, New York, United States | good, top 9
 sagehen | Sagehen Creek | The forest by Lake Tahoe, California, United States | good, top 9
-sendadarwinforest | Senda Darwin | The rainforest on the island of Chiloé, Chile | top 9
 snodgrass1 | Snodgrass Mountain | The aspens by Crested Butte, Colorado, United States | good, on, top 9
 vallesponderosapine | Valles Caldera | The pines in an old volcano, New Mexico, United States | good, in, top 4
 windriverunderstory | Wind River | Under the old trees of the Cascade Range, Washington, United States | good, top 9
@@ -73,7 +68,6 @@ katmai_kabu | Katmai Pass | Volcanoes and ash, Alaska | in, top 3
 pavlof_ps1a | Pavlof | Two volcanoes side by side, Alaska | good, top 5, zone America/Anchorage
 shishaldin_wtug2 | Shishaldin | The perfect cone, seen from the west, Alaska | good, top 3
 rainier-puyallup-drainage | Mount Rainier | The volcano and its valleys, Washington, United States | good
-msh-edifice | Mount St. Helens | The crater from Johnston Ridge, Washington, United States | good
 msh-westwall | Mount St. Helens | The wall of the crater, Washington, United States | at 46.2155,-122.1763
 threesis-blackbutte | Black Butte | A lake and the Three Sisters, Oregon, United States | good
 kilauea-v2-cam | Kilauea | Hawaii, camera V2 | good, at 19.4163,-155.2709
