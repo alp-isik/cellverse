@@ -31,7 +31,13 @@ beforeEach(() => {
     onFrame: (next) => (frame = next),
     moveTo: flights.moveTo,
   };
-  addHands(canvas, globe, events, () => isCalm);
+  addHands(
+    canvas,
+    globe,
+    events,
+    () => isCalm,
+    () => false,
+  );
 });
 
 function send(type, pointerId, clientX, clientY = 0, atMs = 0) {

@@ -32,7 +32,8 @@ const KEYS = {
 
 // events: point(x, y) when the mouse looks at a point of the window, follow(x, y) while the globe turns under a mouse that rests,
 // pointWithKey(x, y) for a key, leave() when none does any more, press(x, y) for a click, a tap or Enter.
-export function addHands(canvas, globe, events, isCalm) {
+// isTurning: true while the globe turns by itself.
+export function addHands(canvas, globe, events, isCalm, isTurning) {
   const { view } = globe;
   const fingers = new Map();
   let start = null;
@@ -226,7 +227,7 @@ export function addHands(canvas, globe, events, isCalm) {
     if (isMoved && zoom === null) {
       isFollowing = true;
       events.follow(mouse.x, mouse.y);
-    } else if (isMoved || isFollowing) {
+    } else if (isMoved || (isFollowing && !isTurning())) {
       isFollowing = false;
       events.point(mouse.x, mouse.y);
     }
@@ -257,6 +258,6 @@ export function addHands(canvas, globe, events, isCalm) {
       }
     }
     followView();
-    return isGliding || zoom !== null || isFollowing;
+    return isGliding || zoom !== null || (isFollowing && !isTurning());
   });
 }

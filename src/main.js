@@ -10,6 +10,7 @@ import { createGlobe } from "./globe/globe.js";
 import { addHands } from "./globe/hands.js";
 import { createPlus } from "./globe/plus.js";
 import { createSpace } from "./globe/space.js";
+import { createTurn } from "./globe/turn.js";
 import { createNames } from "./places/names.js";
 import { loadPlaces } from "./places/places.js";
 import { showGlobeCredit } from "./screen/credits.js";
@@ -73,7 +74,24 @@ const pointing = createPointing(globe, {
   isCalm,
 });
 const tour = createTour(document.getElementById("tour"), goToNextOfTour);
-addHands(canvas, globe, pointing, isCalm);
+const turn = createTurn(globe, mayTurn);
+addHands(canvas, globe, pointing, isCalm, turn.isTurning);
+for (const type of ["pointerdown", "wheel", "keydown", "input"]) {
+  addEventListener(type, turn.wait, { passive: true });
+}
+canvas.addEventListener("pointermove", ({ clientX, clientY }) => {
+  if (globe.pick(clientX, clientY) !== null) {
+    turn.wait();
+  }
+});
+
+// The Earth turns by itself only while its own words show, and nobody types or looks at a dot.
+function mayTurn() {
+  const { classList } = document.body;
+  const hasOwnWords = classList.contains("is-in-camera") || classList.contains("is-at-place");
+  const isTyping = document.activeElement?.id === "search-text";
+  return !isCalm() && !hasOwnWords && !isTyping && !pointing.isOnDot();
+}
 
 // ---------- Where we are ----------
 

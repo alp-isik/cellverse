@@ -66,7 +66,8 @@ export function createGlobe(canvas, start) {
   }
 
   function draw(nowMs) {
-    isAsked = false;
+    // What a part asks for in its frame is in this drawing already.
+    isAsked = true;
     let isMoving = flights.step(nowMs);
     placeCamera();
     for (const frame of frames) {
@@ -76,6 +77,7 @@ export function createGlobe(canvas, start) {
       renderer.setPixelRatio(pixels.getRatio());
     }
     renderer.render(scene, camera);
+    isAsked = false;
     if (isMoving) {
       requestDraw();
     }

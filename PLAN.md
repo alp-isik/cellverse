@@ -6,7 +6,6 @@
 
 **First, the second round on the globe page:**
 
-- The Earth turns as the real one does, with its tilt, and the page says where the sun stands. Watched is the example.
 - "How this works", as on Watched: a short panel that says what the globe shows and where it all comes from.
 
 1. **More cameras of the world.** 54 stand outside of Finland. Asia has none: the volcano cameras of Japan are open, but the address of each picture holds its time. Africa has one on the mainland. Big cities have two. One camera is one entry in a file of `src/cameras/world/`. A source with many cameras gets its own folder, as Finland has.
@@ -27,11 +26,11 @@
 - **The app names each source that asks for it.** Natural Earth is public domain and stands only in the README. Why: the line on the screen must stay short. The build writes the license of three.js to `licenses.md`.
 - **A camera that failed is asked again each minute** while someone stays on it and the page is in view. Why: most of them are back soon, and more often would be a load for the source.
 - **Without WebGL the page says why, and shows no buttons.** Why: every part stands on the globe.
-- **The app draws only when something moves.** Why: a globe that stands still costs no battery.
+- **The app draws only when something moves,** and 30 times a second while the Earth only turns by itself. Why: a globe that stands still costs no battery, and so slow a turn looks the same with half the drawings.
 - **Limits for the speed**, measured with saved answers on the built app. Why: a page that waits or stutters breaks the calm.
   - The globe stands in 0.3 seconds on a normal line, and in 2 seconds on a slow phone line (slow 4G, a processor 4 times slower).
   - After a click something of the camera shows in 0.2 seconds, and on slow 4G in 0.7. A picture that was loaded before shows in 0.2 seconds on every line. Most cameras outside of Finland and the volcanoes have no small picture (Ny-Ålesund is 1.2 MB): on a slow line they take longer, and after 1.5 seconds a line says that the picture is on its way.
-  - 60 frames a second while the globe turns, with all dots and names. No frame at all while nothing moves.
+  - 60 frames a second while the globe turns, with all dots and names. No frame at all while the globe waits.
 - **What makes it fast:** a small Earth first, then the fine one, then the clouds. The small picture of a camera first, soft, and the full one in its place. The picture of a dot loads when the mouse rests on it (one camera, never more), and the next camera of random and the tour waits ready. The flight hides the loading and never makes a ready picture wait.
 - **A camera is plain data, the same for every source** (`src/cameras/cameras.js`): its place, its two pictures, its credit, and an optional crop. Why: the camera view needs no special case for a source.
 - **Every picture fills the screen, also a small one.** The crop takes away only a loud bar or badge at the edge, a tenth of the picture at most, and the credit then says "cropped". A small, quiet logo or date stays. Nothing inside a picture is painted over. Why: it must stay real, and keep its detail.
@@ -61,7 +60,9 @@
 - **three.js** draws the globe (MIT). Why: the light, the textures, the camera and the hit test under the mouse are solved there, so our own code stays small.
 - **No server.** The browser asks the open services itself. Why: nothing to pay, nothing to look after. When a source needs a secret key, this is decided again.
 - **Only cameras that their owner publishes for reuse.** Never a list of found private cameras.
-- **Nothing starts by itself:** no sound, no film, no jump to another place. The visitor starts everything, and stops it with the same button. Why: a page that starts something takes the control away.
+- **The Earth turns by itself,** to the east, one turn in 10 minutes, as on Watched. It stops at once when someone drags, zooms, types, uses the keyboard or points at a dot, and goes on softly after 5 quiet seconds. Not from near, not at a place or in a camera, not in a hidden tab, not with reduced motion. Why: the Earth should feel alive, and a slow turn takes nothing away from the visitor. It changes the older "nothing starts by itself" for this one thing.
+- **The first view has the sun 45 degrees to one side,** seen from 20 degrees north, on the side nearer to Europe. Why: the line between day and night always lies in view, and most cameras too.
+- **Nothing else starts by itself:** no sound, no film, no jump to another place. The visitor starts everything, and stops it with the same button. Why: a page that starts something takes the control away.
 - **Few things on the screen:** quiet dots that belong to the Earth, no cards, no small windows, and never more than the search and two buttons.
 - **Google Earth is out:** its satellite tiles are blocked for new accounts in the EEA, and nothing may be stored.
 - **Tests and tools never ask a live service.** They use saved answers.

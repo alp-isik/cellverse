@@ -118,5 +118,8 @@ export function createPointing(globe, { getLists, plus, mark, openCamera, isCalm
     showNote(`There is no open camera ${near} yet.`);
   }
 
-  return { point, follow, pointWithKey, leave, press };
+  // True while the mouse rests on a dot.
+  const isOnDot = () => restsOn !== null;
+
+  return { isOnDot, point, follow, pointWithKey, leave, press };
 }
