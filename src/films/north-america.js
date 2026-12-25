@@ -266,4 +266,15 @@ export const NORTH_AMERICA = [
     by: "Ozolio Plus",
     isGoodAtNight: false,
   },
+  {
+    id: "live-charlevoix",
+    name: "Charlevoix",
+    spot: "The red lighthouse at the channel, Lake Michigan",
+    latitude: 45.32,
+    longitude: -85.26,
+    zone: "America/Detroit",
+    youtube: "HeZbPbqO-6M",
+    by: "CharlevoixCam",
+    isGoodAtNight: true,
+  },
 ];

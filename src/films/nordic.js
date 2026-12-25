@@ -1,4 +1,4 @@
-// The live films of Norway and the other Nordic countries. The parts of a film: films.js.
+// The live films of Norway, the other Nordic countries and Greenland. The parts of a film: films.js.
 export const NORDIC = [
   {
     id: "live-stavanger",
@@ -137,5 +137,38 @@ export const NORDIC = [
     youtube: "6U3WSsDAtEY",
     by: "Akureyrarbær",
     isGoodAtNight: true,
+  },
+  {
+    id: "live-nordfjordeid",
+    name: "Nordfjordeid",
+    spot: "The harbor between the mountains, Norway",
+    latitude: 61.91,
+    longitude: 6.0,
+    zone: "Europe/Oslo",
+    youtube: "0V59F4M3o88",
+    by: "Live Norway",
+    isGoodAtNight: false,
+  },
+  {
+    id: "live-hjorundfjorden",
+    name: "Hjørundfjorden",
+    spot: "The fjord under steep peaks, Norway",
+    latitude: 62.2,
+    longitude: 6.5,
+    zone: "Europe/Oslo",
+    youtube: "NKaFizWO6w0",
+    by: "Live Norway",
+    isGoodAtNight: false,
+  },
+  {
+    id: "live-nanortalik",
+    name: "Nanortalik",
+    spot: "The heliport among the mountains, Greenland",
+    latitude: 60.14,
+    longitude: -45.23,
+    zone: "America/Nuuk",
+    youtube: "WhAxvAqJBqg",
+    by: "Greenland Airports Live: Heliports",
+    isGoodAtNight: false,
   },
 ];
