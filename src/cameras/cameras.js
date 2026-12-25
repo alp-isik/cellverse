@@ -10,6 +10,7 @@
 //   source: { name, link, license, licenseLink }, for the credit line.
 //   crop: most cameras have none. { top, right, bottom, left }, each one optional, in percent of the picture: this edge lies outside
 //     of the screen. Only for a loud bar or badge, and at most 10, so little of the picture is lost.
+//   isNeverCropped: true when the license asks for the whole picture. Then a small tile shows all of it too.
 //   focus: where the best part of the picture is, from 0 (left) to 1 (right), for a phone held upright.
 //   isGood, isGoodAtNight: random and the tour go there, and also in the dark.
 import { findNearest, toPoints } from "../globe/sphere.js";
