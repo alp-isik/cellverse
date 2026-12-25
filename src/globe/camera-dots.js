@@ -1,6 +1,6 @@
-// A dot for each camera, flat on the Earth: small and half see-through, so many of them in one place melt into a soft haze. All
-// dots are drawn in one go. The good cameras are larger and clearer from far, so one alone in the sea still shows. The dots near
-// the plus grow a little.
+// A dot for each camera: small, round and sharp, and as large on the screen from far as from near. Where many cameras stand close,
+// only some of them have a dot from far, and the others come as someone gets closer. The good cameras come first and are larger. The
+// dots near the plus grow a little. All dots are drawn in one go.
 import {
   Color,
   GLSL3,
@@ -9,50 +9,59 @@ import {
   Mesh,
   PlaneGeometry,
   ShaderMaterial,
+  Vector2,
   Vector3,
 } from "three";
+import { getGaps } from "./dot-gaps.js";
 import { DEGREES, toSpherePoint } from "./sphere.js";
 import { NEAREST } from "./view.js";
 
-// The radius of a dot: on the Earth when the whole Earth shows, and in pixels of the screen from the nearest view.
-const FAR_RADIUS = 0.0029;
-const NEAR_PIXELS = 3.4;
-// How much larger a good camera is from far, and its smallest radius on a small screen.
-const GOOD_SIZE = 2.2;
-const GOOD_PIXELS = 2.2;
+// All in pixels of the page. The radius of a dot when the whole Earth shows, and from the nearest view.
+const FAR_RADIUS = 2.1;
+const NEAR_RADIUS = 3.4;
+const GOOD_SIZE = 1.35;
+// So far apart are the dots at least.
+const FAR_GAP = 11;
+const NEAR_GAP = 6;
 // The plus reaches the dots so many pixels around it.
-const REACH_PIXELS = 26;
+const REACH = 26;
 
 const VERTEX = `
 in vec3 place;
-in float good;
+in float good, gap;
 out vec2 vAt;
-out float vGrown, vGood;
-uniform float uSize, uReach, uGoodSize;
+out float vRadius;
+uniform float uRadius, uReach, uGap;
+uniform vec2 uWindow;
 // Where the plus lies. Far away from every dot when it is hidden.
 uniform vec3 uPlus;
+const float EDGE = 1.5;
 void main() {
-  vAt = position.xy;
-  vGood = good;
-  vGrown = 1.0 - smoothstep(0.0, uReach, distance(place, uPlus));
-  vec3 east = normalize(vec3(place.z, 0.0, -place.x));
-  vec3 north = cross(place, east);
-  vec3 spot = place * 1.0008 + (east * position.x + north * position.y) *
-    uSize * mix(1.0, uGoodSize, good) * (1.0 + 0.9 * vGrown);
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(spot, 1.0);
+  float grown = 1.0 - smoothstep(0.0, uReach, distance(place, uPlus));
+  float room = smoothstep(uGap, uGap * 1.12, gap);
+  // Smaller towards the edge of the Earth, and gone behind it.
+  float facing = smoothstep(0.0, 0.12, dot(place, normalize(cameraPosition - place)));
+  vRadius = uRadius * mix(1.0, ${GOOD_SIZE}, good) * (1.0 + 0.6 * grown) * room * facing;
+  vAt = position.xy * (vRadius + EDGE);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(place, 1.0);
+  gl_Position.xy += vAt * 2.0 / uWindow * gl_Position.w;
+  if (vRadius < 0.3) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  }
 }`;
 
+// A thin dark ring around the color, so a dot stays clear on white clouds.
 const FRAGMENT = `
 in vec2 vAt;
-in float vGrown, vGood;
+in float vRadius;
 out vec4 color;
 uniform vec3 uColor;
-uniform float uStrength;
+uniform float uPixel;
 void main() {
   float away = length(vAt);
-  float soft = max(0.35, fwidth(away));
-  float disc = 1.0 - smoothstep(1.0 - soft, 1.0, away);
-  color = vec4(uColor, disc * mix(max(uStrength, 0.9 * vGood), 1.0, vGrown));
+  float disc = 1.0 - smoothstep(vRadius - 0.5 * uPixel, vRadius + 0.5 * uPixel, away);
+  float ring = 0.45 * (1.0 - smoothstep(vRadius, vRadius + 1.5, away));
+  color = vec4(uColor * disc, max(disc, ring));
 }`;
 
 export function createCameraDots(globe, { all, points }, dotColor) {
@@ -63,15 +72,17 @@ export function createCameraDots(globe, { all, points }, dotColor) {
   geometry.setAttribute("place", new InstancedBufferAttribute(points, 3));
   const good = Float32Array.from(all, ({ isGood }) => (isGood ? 1 : 0));
   geometry.setAttribute("good", new InstancedBufferAttribute(good, 1));
+  const gaps = getGaps(points, good);
+  geometry.setAttribute("gap", new InstancedBufferAttribute(gaps, 1));
 
-  const color = new Color(dotColor).convertLinearToSRGB();
   const uniforms = {
-    uSize: { value: 0 },
+    uRadius: { value: 0 },
     uReach: { value: 0 },
-    uGoodSize: { value: 1 },
+    uGap: { value: 0 },
+    uPixel: { value: 1 },
+    uWindow: { value: new Vector2(1, 1) },
     uPlus: { value: new Vector3(9, 9, 9) },
-    uColor: { value: color },
-    uStrength: { value: 0 },
+    uColor: { value: new Color(dotColor).convertLinearToSRGB() },
   };
   const material = new ShaderMaterial({
     glslVersion: GLSL3,
@@ -79,6 +90,8 @@ export function createCameraDots(globe, { all, points }, dotColor) {
     fragmentShader: FRAGMENT,
     uniforms,
     transparent: true,
+    premultipliedAlpha: true,
+    depthTest: false,
     depthWrite: false,
   });
   const mesh = new Mesh(geometry, material);
@@ -90,17 +103,17 @@ export function createCameraDots(globe, { all, points }, dotColor) {
     const radians = globe.getDegreesPerPixel() * DEGREES;
     const height = (globe.view.distance - NEAREST) / (globe.getHomeDistance() - NEAREST);
     const near = (1 - Math.min(1, height)) ** 2;
-    uniforms.uSize.value = FAR_RADIUS + (NEAR_PIXELS * radians - FAR_RADIUS) * near;
-    uniforms.uGoodSize.value = Math.max(
-      GOOD_SIZE + (1 - GOOD_SIZE) * near,
-      (GOOD_PIXELS * radians) / uniforms.uSize.value,
-    );
-    uniforms.uReach.value = REACH_PIXELS * radians;
-    uniforms.uStrength.value = 0.3 + 0.45 * near;
+    uniforms.uRadius.value = FAR_RADIUS + (NEAR_RADIUS - FAR_RADIUS) * near;
+    uniforms.uGap.value = (FAR_GAP + (NEAR_GAP - FAR_GAP) * near) * radians;
+    uniforms.uReach.value = REACH * radians;
+    uniforms.uPixel.value = 1 / globe.renderer.getPixelRatio();
+    uniforms.uWindow.value.set(globe.size.width, globe.size.height);
   });
   globe.requestDraw();
 
   return {
+    // If the camera with this number in the list has a dot, from where we look now.
+    isShown: (index) => gaps[index] > uniforms.uGap.value,
     // The place that the plus lies on, or null when it is hidden.
     growNear(place) {
       if (place === null) {

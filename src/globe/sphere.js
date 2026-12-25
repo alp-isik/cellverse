@@ -21,14 +21,15 @@ export function toHalfTurn(degrees) {
   return ((((degrees + 180) % 360) + 360) % 360) - 180;
 }
 
-// The place in a list that is nearest to one: { index, km }. points: x, y and z of each place, one after the other.
-export function findNearest(points, { latitude, longitude }) {
+// The place in a list that is nearest to one: { index, km }. points: x, y and z of each place, one after the other. isAsked: gets an
+// index, and says if that place counts.
+export function findNearest(points, { latitude, longitude }, isAsked = () => true) {
   const [x, y, z] = toSpherePoint(latitude, longitude);
   let index = 0;
   let closest = -Infinity;
   for (let i = 0; i < points.length; i += 3) {
     const closeness = points[i] * x + points[i + 1] * y + points[i + 2] * z;
-    if (closeness > closest) {
+    if (closeness > closest && isAsked(i / 3)) {
       closest = closeness;
       index = i / 3;
     }

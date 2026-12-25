@@ -77,8 +77,9 @@ export function createCameras(all) {
     getNextGood,
     isStillNext,
     findByAddress: (id) => byAddress.get(id) ?? null,
-    findNearest(place) {
-      const { index, km } = findNearest(points, place);
+    // isAsked: gets the number of a camera in the list, and says if it counts.
+    findNearest(place, isAsked) {
+      const { index, km } = findNearest(points, place, isAsked);
       return { camera: all[index], km };
     },
     // The camera to show for a town: a good one when one is so near, else the nearest one, or null.

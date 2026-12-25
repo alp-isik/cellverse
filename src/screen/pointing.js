@@ -21,10 +21,12 @@ export function createPointing(globe, { getLists, plus, openCamera, isCalm }) {
   let restTimer;
   let restsOn = null;
 
-  function findDot(place, cameras) {
-    const { camera, km } = cameras.findNearest(place);
+  // The nearest camera that has a dot now: { camera, km, isUnderPlus }.
+  function findDot(place) {
+    const { cameras, dots } = getLists();
+    const { camera, km } = cameras.findNearest(place, dots?.isShown);
     const pixels = km / (globe.getDegreesPerPixel() * DEGREES * EARTH_KM);
-    return pixels < DOT_PIXELS ? camera : null;
+    return { camera, km, isUnderPlus: pixels < DOT_PIXELS };
   }
 
   function loadWhenResting(camera) {
@@ -57,7 +59,8 @@ export function createPointing(globe, { getLists, plus, openCamera, isCalm }) {
     const { cameras, places, dots } = getLists();
     plus.putOn(place);
     dots?.growNear(place);
-    const camera = cameras === null ? null : findDot(place, cameras);
+    const dot = cameras === null ? null : findDot(place);
+    const camera = dot?.isUnderPlus ? dot.camera : null;
     loadWhenResting(camera);
     if (camera !== null) {
       showLabel(camera, camera.name, { x, y }, globe.size.width);
@@ -74,8 +77,8 @@ export function createPointing(globe, { getLists, plus, openCamera, isCalm }) {
     if (place === null || cameras === null) {
       return;
     }
-    const { camera, km } = cameras.findNearest(place);
-    if (findDot(place, cameras) === camera || km < NEAR_KM) {
+    const { camera, km, isUnderPlus } = findDot(place);
+    if (isUnderPlus || km < NEAR_KM) {
       leave();
       openCamera(camera);
       return;

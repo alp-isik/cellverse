@@ -4,6 +4,12 @@
 
 ## Now
 
+**First, the look of the globe page:**
+- The dots: sharp and calm from far, as on Radio Garden, in a better color.
+- The plus stays flat on the screen, as on Watched. It does not bend with the Earth, and it does not go away beside the globe.
+- The globe can be thrown: it turns on after the hand lets go, and comes to rest softly.
+- The globe on the left, the words of the page on the right.
+
 1. **More cameras of the world.** Eleven stand outside of Finland. Africa and Asia have none, and South America has one. One camera is one entry in `src/cameras/world.js`. A source with many cameras gets its own folder, as Finland has.
 2. **Going online:** the address. Before that, try it on a real phone, in Safari and in Firefox.
 
