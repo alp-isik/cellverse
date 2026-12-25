@@ -28,7 +28,7 @@
   --button: rgb(8 14 28 / 0.55);
   --button-hover: rgb(30 42 66 / 0.75);
   --panel: rgb(8 14 28 / 0.98);
-  --camera-dot: #f07ad8;
+  --camera-dot: #7382d6;
   --side: max(1.25rem, env(safe-area-inset-left));
   --bottom: max(1.25rem, env(safe-area-inset-bottom));
   color-scheme: dark;

@@ -1,5 +1,4 @@
-// A dot for each camera, lying on the ground: thinner towards the edge of the Earth, a color by day and a small lamp by night. It has
-// the same size from far as from near. Where many cameras stand close, only some of them have a dot from far, and the others come as
+// A dot for each camera, lying on the ground: thinner towards the edge of the Earth. It has the same size from far as from near. Where many cameras stand close, only some of them have a dot from far, and the others come as
 // someone gets closer. The good cameras come first and are larger. The dots near the plus grow a little. All are drawn in one go.
 import {
   Color,
@@ -12,20 +11,18 @@ import {
   ShaderMaterial,
   Vector3,
 } from "three";
-import { createRooms, getGaps } from "./dot-gaps.js";
+import { getGaps } from "./dot-gaps.js";
 import { DOT_STYLE, SPREAD } from "./dot-style.js";
 import { DEGREES, toSpherePoint } from "./sphere.js";
 import { NEAREST } from "./view.js";
 
 // All in pixels of the page. The radius of a dot when the whole Earth shows, and from the nearest view.
 const FAR_RADIUS = 2.2;
-const NEAR_RADIUS = 3.4;
+const NEAR_RADIUS = 2.6;
 const GOOD_SIZE = 1.3;
 // So far apart are the dots at least.
 const FAR_GAP = 11;
-const NEAR_GAP = 7;
-// A dot with so much room around it glows fully. With less room the glow is smaller and weaker, so the ground shows between them.
-const FULL_GLOW_GAP = 44;
+const NEAR_GAP = 9;
 // The mouse reaches the dots so many pixels around it.
 const REACH = 26;
 // How long a dot takes to come or to go.
@@ -33,9 +30,9 @@ const COME_MS = 180;
 
 const VERTEX = `
 in vec3 place;
-in float good, share, glow;
+in float good, share;
 out vec2 vAt;
-out float vRadius, vDay, vShare, vGlow;
+out float vRadius, vDay, vShare;
 uniform float uRadius, uReach, uPixel;
 // Where the mouse lies. Far away from every dot when it is not on the Earth.
 uniform vec3 uMouse, uSun;
@@ -44,7 +41,6 @@ void main() {
   vec3 toEye = normalize(cameraPosition - place);
   vRadius = uRadius * mix(1.0, ${GOOD_SIZE}, good) * (1.0 + 0.5 * grown);
   vShare = share * smoothstep(0.02, 0.2, dot(place, toEye));
-  vGlow = glow;
   vDay = smoothstep(-0.1, 0.16, dot(place, uSun));
   // Flat on the ground, and a bit up towards us, so a dot at the edge of the Earth does not get lost.
   vec3 up = normalize(place + 0.3 * toEye);
@@ -59,13 +55,13 @@ void main() {
 
 const FRAGMENT = `
 in vec2 vAt;
-in float vRadius, vDay, vShare, vGlow;
+in float vRadius, vDay, vShare;
 out vec4 color;
 uniform vec3 uColor;
 ${DOT_STYLE}
 void main() {
   float away = length(vAt);
-  color = dotAt(away / vRadius, fwidth(away) / vRadius, vDay, vGlow, uColor) * vShare;
+  color = dotAt(away / vRadius, fwidth(away) / vRadius, vDay, uColor) * vShare;
 }`;
 
 // sun: the direction of the sun, from earth.js.
@@ -82,10 +78,6 @@ export function createCameraDots(globe, { all, points }, dotColor, sun) {
   const shares = new InstancedBufferAttribute(new Float32Array(all.length), 1);
   shares.setUsage(DynamicDrawUsage);
   geometry.setAttribute("share", shares);
-  const getRoom = createRooms(points, gaps);
-  const glows = new InstancedBufferAttribute(new Float32Array(all.length), 1);
-  glows.setUsage(DynamicDrawUsage);
-  geometry.setAttribute("glow", glows);
   let leastGap = 0;
   let lastMs = 0;
 
@@ -113,30 +105,19 @@ export function createCameraDots(globe, { all, points }, dotColor, sun) {
   mesh.renderOrder = 1;
   globe.scene.add(mesh);
 
-  // Gives true when the value was not there yet.
-  function stepTo(attribute, i, target, step) {
-    const before = attribute.array[i];
-    const next = before + Math.min(step, Math.max(-step, target - before));
-    if (next === before) {
-      return false;
-    }
-    attribute.array[i] = next;
-    attribute.needsUpdate = true;
-    return true;
-  }
-
-  // Gives true while a dot comes or goes, or its glow changes.
-  function stepDots(ms, pixel) {
-    const step = ms / COME_MS;
+  // Gives true while a dot comes or goes.
+  function stepShares(ms) {
     let isMoving = false;
     gaps.forEach((gap, i) => {
-      const isShown = gap > leastGap;
-      isMoving = stepTo(shares, i, isShown ? 1 : 0, step) || isMoving;
-      if (isShown) {
-        const glow = Math.fround(Math.min(1, getRoom(i, leastGap) / pixel / FULL_GLOW_GAP));
-        isMoving = stepTo(glows, i, glow, step) || isMoving;
+      const share = shares.array[i];
+      const next =
+        gap > leastGap ? Math.min(1, share + ms / COME_MS) : Math.max(0, share - ms / COME_MS);
+      if (next !== share) {
+        shares.array[i] = next;
+        isMoving = true;
       }
     });
+    shares.needsUpdate ||= isMoving;
     return isMoving;
   }
 
@@ -150,7 +131,7 @@ export function createCameraDots(globe, { all, points }, dotColor, sun) {
     leastGap = (FAR_GAP + (NEAR_GAP - FAR_GAP) * near) * pixel;
     const ms = Math.min(50, nowMs - lastMs);
     lastMs = nowMs;
-    return stepDots(ms, pixel);
+    return stepShares(ms);
   });
   globe.requestDraw();
 
