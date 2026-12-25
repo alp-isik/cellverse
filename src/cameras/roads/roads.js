@@ -88,6 +88,8 @@ const COUNTRIES = {
     },
     // id: with its folder and its ending, such as "metro/80tv010hd.jpeg".
     getPictures: (id) => ({
+      // A white strip with the road, the place and the time.
+      crop: { top: 7 },
       smallPicture: null,
       fullPicture: `https://atmsqf.iowadot.gov/snapshots/public/${id}`,
       isImageOnly: true,

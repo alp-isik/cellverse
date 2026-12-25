@@ -17,7 +17,7 @@
 - Live video with no YouTube on it: look for cameras with an open stream of their own (HLS or MP4) that a page may play. Then the picture is plain, and one press can stop it and start it again.
 - Live video: the space station (`1NnJYU17ulc`). It has no fixed place, so it needs a dot that moves.
 
-1. **More cameras of the world.** 291 stand outside of Finland, 97 of them from foto-webcam.eu, 19 in Japan and many in North America. The mainland of Africa has none. A camera comes in only when a person would look at it for a minute: no field, no wall of leaves, no pole in the way, no road. Big cities have two. One camera is one entry in a file of `src/cameras/world/`. A source with many cameras gets its own folder, as Finland and foto-webcam.eu have.
+1. **More cameras of the world.** 297 stand outside of Finland, 97 of them from foto-webcam.eu, 19 in Japan and many in North America. The mainland of Africa has none. A camera comes in only when a person would look at it for a minute: no field, no wall of leaves, no pole in the way, no road. Big cities have two. One camera is one entry in a file of `src/cameras/world/`. A source with many cameras gets its own folder, as Finland and foto-webcam.eu have.
 2. **Now that it is online:** a real phone, Safari and Firefox.
 
 ## Next
@@ -80,9 +80,11 @@
   - They show as smaller, quieter dots, nearer than the distance 1.5, or around a searched place. They give way to every other dot. Each country has dots of its own, that come one after the other: all at once took more than one frame of 50 ms on a weak laptop. Only a saved one shows from far too, when it has room.
   - A town opens its road camera only when no other camera stands within 25 km.
   - They are not in random, the tour, "Nearest camera", the lines of the search or the numbers of the filter. Why: a number that jumps from 300 to thousands would promise views, and most of them are roads. "About" says that they are there.
-  - Each country is one list of short rows, and it loads only when someone comes near, opens the search, or has a link or a saved one. The address holds the number of the source (`#road-norway-0329002-1`), so it stays when the list is made again.
-  - Norway: 711 of 928, Finland: 641 of 811 stations, Iceland: 152 of 166. One for each site, and 1.5 km apart.
-  - A camera of Norway that is down sends a notice as its picture, so the app asks the open list about this one camera (1 KB) and shows its own line (`downSign`). When the list does not answer, the picture shows as it is.
+  - Each country, or a part of one, is one list of short rows. It loads only when the window shows a part of its box (`box` in `roads.js`) from near, when someone searches a town in it, or for a link or a saved one. Why: all six lists together are too much for who looks at one of them. The address holds the number of the source (`#road-norway-0329002-1`), so it stays when the list is made again.
+  - Norway: 711 of 928, Finland: 641 of 811 stations, Iceland: 152 of 166, British Columbia: 401 of 1,045, Iowa: 369 of 1,236, Austin: 106 of 1,011. One for each site, and 1.5 km apart.
+  - A camera of Norway that is down sends a notice as its picture, so the app asks the open list about this one camera (1 KB) and shows its own line (`downSign`). When the list does not answer, the picture shows as it is. British Columbia sends a black picture, so its pictures are looked at (`isBlackWhenDown`): only black counts, a dark night with one lamp or fog shows. Austin sends a small card (`cardWidth`).
+  - British Columbia does not send the time of a picture as other sources do, but its `expires` header holds it. So an old picture says its age.
+  - The southeast of British Columbia has the time of Alberta. The line between the two is a rule in `roads.js`, checked against the towns.
 - **One place has one dot.** Two cameras of Finland or of the Alps stand 1.5 km or more from each other (checked by a test).
 - **The dots are sky blue, `#5ab4ff`: final (2026-12-25).** One value, `--camera-dot` in `page.css`, and a sharp core with a small soft light (`dot-style.js`). Its middle is lighter only in the night: on a white cloud it would look like a ring. Why: friendly, a window to look out of. No to red (it feels like spying), pink, mint, green, white and amber (they mix with the city lights or the land), matte paint and a strong glow.
 - **On the Earth the mouse is a plus that bends with the ground** (`plus.js`, approved: keep it as it is). Beside the Earth it is the normal arrow, and while someone drags the hand that holds. Always one of them, never two and never none. A second plus marks a place that someone searched.

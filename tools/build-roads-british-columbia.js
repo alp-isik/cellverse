@@ -45,6 +45,16 @@ function readCsv(text) {
   );
 }
 
+// The nearest town can lie on the other side of the border, or of the water north of Vancouver.
+function nameTownHere(spot) {
+  const town = nameTown(spot);
+  if (town === "Blaine") {
+    return "Surrey";
+  }
+  const isSouthOfWater = /^(West|North) Vancouver$/.test(town) && spot.latitude < 49.3;
+  return isSouthOfWater ? "Vancouver" : town;
+}
+
 // "Hwy 17 at Saanich Road 1 - S" gives "Highway 17 at Saanich Road 1", and the way comes from the caption.
 const nameSpot = (name) =>
   name
@@ -57,8 +67,7 @@ function toRow({ id, camName, caption, highway_number: highway, orientation, ...
     Number(Number(degrees).toFixed(4)),
   );
   const place = nameSpot(camName);
-  // Blaine is on the other side of the border.
-  const town = nameTown({ latitude, longitude })?.replace("Blaine", "Surrey") ?? place;
+  const town = nameTownHere({ latitude, longitude }) ?? place;
   const road = /^\d+\w?$/.test(highway) ? `highway ${highway}` : highway.replace(/ Rd$/, " Road");
   const way = /looking (?:at|toward)/i.test(caption) ? "" : ` looking ${WAYS[orientation]}`;
   const isSaid = place === town || place.toLowerCase().includes(road.toLowerCase());
