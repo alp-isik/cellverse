@@ -114,7 +114,12 @@ function getSpot(name, town) {
     .replace(/\d/g, "")
     .split(/[,;.()]/);
   const spot = parts
-    .map((part) => part.replace(new RegExp(`(^| )${town}(?=[ A-ZÄÖÅ]|$)`), "").trim())
+    .map((part) =>
+      part
+        .replace(new RegExp(`(^| )${town}(?=[ A-ZÄÖÅ]|$)`), "")
+        .replace(/ +/g, " ")
+        .trim(),
+    )
     .filter((part) => part !== "")
     .map((part) => part.replace(/[a-zäöå]+/gi, (word) => WORDS[word.toLowerCase()] ?? word))
     .join(", ");
