@@ -52,7 +52,7 @@ export function addHands(canvas, globe, events, isCalm, isTurning) {
   // Where the mouse rests over the globe, or null.
   let mouse = null;
   let isFollowing = false;
-  let seen = { ...view };
+  let seen = globe.getStand();
 
   // Where the globe turns when it follows the hand for so many pixels.
   function getTurned({ x, y }) {
@@ -170,7 +170,7 @@ export function addHands(canvas, globe, events, isCalm, isTurning) {
     }
     if (start === null && mouse !== null) {
       isFollowing = isGliding;
-      seen = { ...view };
+      seen = globe.getStand();
       events[isGliding ? "follow" : "point"](mouse.x, mouse.y);
     }
     start = null;
@@ -223,9 +223,9 @@ export function addHands(canvas, globe, events, isCalm, isTurning) {
 
   // The mouse that rests stays on the Earth, or beside it, while the globe turns under it. After it the mouse points again.
   function followView() {
-    const isTurned = view.latitude !== seen.latitude || view.longitude !== seen.longitude;
-    const isMoved = isTurned || view.distance !== seen.distance;
-    seen = { ...view };
+    const stand = globe.getStand();
+    const isMoved = Object.keys(stand).some((name) => stand[name] !== seen[name]);
+    seen = stand;
     if (mouse === null || canvas.inert) {
       return;
     }

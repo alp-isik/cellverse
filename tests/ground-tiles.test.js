@@ -69,6 +69,13 @@ test("a picture that came cut off is asked again at once, past the memory of the
   expect(kinds).toEqual(["default", "default", "default", "default", "reload"]);
 });
 
+test("a list of the land that came broken is asked again", async () => {
+  vi.stubGlobal("fetch", async () => new Response('{"6":["1'));
+  await expect(loadTile(SEA, signal)).rejects.toThrow();
+  vi.stubGlobal("fetch", async () => new Response('{"6":["11","01"]}'));
+  expect(await loadTile(SEA, signal)).toBeNull();
+});
+
 test("a worker that stops is an error for all that waits, and the next question starts a new one", async () => {
   const workers = [];
   class SilentWorker extends EventTarget {

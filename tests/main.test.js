@@ -6,7 +6,13 @@ const parts = vi.hoisted(() => ({ canLoadCameras: true }));
 const nothing = () => {};
 
 vi.mock("../src/globe/globe.js", () => ({
-  createGlobe: () => ({ flyTo: parts.flyTo, onFrame() {}, pick: () => null, view: {} }),
+  createGlobe: () => ({
+    flyTo: parts.flyTo,
+    getHomeDistance: () => 4,
+    onFrame() {},
+    pick: () => null,
+    view: {},
+  }),
 }));
 vi.mock("../src/globe/earth/earth.js", () => ({
   createEarth: () => ({
@@ -57,22 +63,39 @@ vi.mock("../src/globe/dots/camera-dots.js", () => ({
 }));
 vi.mock("../src/globe/sky/space.js", () => ({ createSpace: () => ({ setTime() {} }) }));
 vi.mock("../src/globe/plus.js", () => ({ createPlus: () => ({ putOn() {} }) }));
-vi.mock("../src/globe/turn.js", () => ({ createTurn: () => ({ wait() {}, isTurning() {} }) }));
+vi.mock("../src/globe/turn.js", () => ({
+  createTurn(_, mayTurn) {
+    parts.mayTurn = mayTurn;
+    return { wait() {}, isTurning() {} };
+  },
+}));
 vi.mock("../src/globe/hands.js", () => ({ addHands() {} }));
 vi.mock("../src/places/names.js", () => ({ createNames() {} }));
 vi.mock("../src/places/places.js", () => ({ loadPlaces: async () => ({ all: [] }) }));
-vi.mock("../src/films/film-screen.js", () => ({ createFilmScreen() {} }));
+vi.mock("../src/films/film-screen.js", () => ({
+  createFilmScreen: (options) => (parts.film = options),
+}));
 vi.mock("../src/saved/star.js", () => ({ createStar: () => ({ show() {} }) }));
 vi.mock("../src/saved/saved-panel.js", () => ({
   createSavedPanel: () => ({ close() {}, listsHaveCome() {}, update() {} }),
 }));
 vi.mock("../src/screen/about/about.js", () => ({
-  createAbout: () => ({ isOpen: () => false, setCloudDay() {} }),
+  createAbout({ lookAt }) {
+    parts.lookAt = lookAt;
+    return {
+      isOpen: () => parts.isAboutOpen,
+      close: () => (parts.isAboutOpen = false),
+      setCloudDay() {},
+    };
+  },
 }));
 vi.mock("../src/screen/credits.js", () => ({ startGlobeCredit: () => () => {} }));
 vi.mock("../src/screen/place-label.js", () => ({ getLabelBox: () => null, updateLabel() {} }));
 vi.mock("../src/screen/kind-switch.js", () => ({
-  createKindSwitch: () => ({ show() {}, showCounts() {} }),
+  createKindSwitch(chooseKind) {
+    parts.chooseKind = chooseKind;
+    return { show: (kind) => (parts.kind = kind), showCounts() {} };
+  },
 }));
 vi.mock("../src/screen/pointing.js", () => ({
   createPointing: () => ({ leave() {}, isOnDot: () => false }),
@@ -81,7 +104,15 @@ vi.mock("../src/screen/quiet-screen.js", () => ({ createQuietScreen: () => ({ wa
 vi.mock("../src/screen/sun-line.js", () => ({ startSunLine() {} }));
 vi.mock("../src/screen/fixed-boxes.js", () => ({ followFixedBoxes: () => () => [] }));
 vi.mock("../src/screen/tour.js", () => ({
-  createTour: () => ({ stop() {}, isOn: () => false, play() {}, skip() {} }),
+  createTour(_, goToNext) {
+    parts.goToNext = goToNext;
+    return {
+      stop: () => (parts.isTourOn = false),
+      isOn: () => parts.isTourOn,
+      play() {},
+      skip() {},
+    };
+  },
 }));
 
 const CAMERA = {
@@ -134,7 +165,8 @@ function makeElement() {
     open: false,
     returnValue: "",
     classList: { add() {}, remove() {}, contains: () => true },
-    focus() {},
+    focus: vi.fn(),
+    contains: (other) => other === element,
     showModal() {
       element.open = true;
     },
@@ -159,7 +191,14 @@ async function answer(value) {
 
 beforeEach(async () => {
   vi.resetModules();
-  Object.assign(parts, { canLoadCameras: true, shown: null, placeWords: null, flyTo: vi.fn() });
+  Object.assign(parts, {
+    canLoadCameras: true,
+    shown: null,
+    placeWords: null,
+    flyTo: vi.fn(),
+    isAboutOpen: false,
+    isTourOn: false,
+  });
   elements = new Map();
   page = new EventTarget();
   makeHistory();
@@ -215,6 +254,41 @@ test("after a yes the film shows", async () => {
   await answer("yes");
   expect(parts.shown.id).toBe("live-kilauea");
   expect(location.hash).toBe(FILM);
+});
+
+test("the question about live videos stays open while the tour plays: the tour stops for it", async () => {
+  await import("../src/main.js");
+  location.hash = "teide";
+  parts.isTourOn = true;
+  parts.chooseKind("films");
+  expect(getQuestion().open).toBe(true);
+  expect(parts.isTourOn).toBe(false);
+  await answer("yes");
+  expect(parts.kind).toBe("films");
+});
+
+test('"About" closes when a film comes on the screen, and the title gets the keyboard', async () => {
+  await import("../src/main.js");
+  parts.isAboutOpen = true;
+  parts.film.onShow();
+  expect(parts.isAboutOpen).toBe(false);
+  expect(elements.get("title").focus).toHaveBeenCalled();
+});
+
+test('the Earth stays at the sun of "About" when a press closes the window, until someone presses the globe', async () => {
+  await import("../src/main.js");
+  document.body.classList.contains = () => false;
+  const press = (target) => {
+    const event = new Event("pointerdown");
+    Object.defineProperty(event, "target", { value: target });
+    page.dispatchEvent(event);
+  };
+  expect(parts.mayTurn()).toBe(true);
+  parts.lookAt("day");
+  press(document.getElementById("about"));
+  expect(parts.mayTurn()).toBe(false);
+  press(document.getElementById("globe"));
+  expect(parts.mayTurn()).toBe(true);
 });
 
 test("the globe turns to a searched place, also without the list of the cameras", async () => {

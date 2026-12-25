@@ -80,9 +80,22 @@ function unpack(file) {
   });
 }
 
+// A file that cannot be read must not stay in memory, or each new try would read it again.
+async function readFile(address, signal, read) {
+  const file = await getFile(address, signal);
+  try {
+    return await read(file);
+  } catch (error) {
+    files.delete(address);
+    throw error;
+  }
+}
+
+const readList = async (file) => JSON.parse(await file.text());
+
 // The parts with land. The others are open sea, and there is nothing to load.
 async function hasLand({ level, row, column }) {
-  landList ??= getFile(`${LAND}tiles.json`).then(async (file) => JSON.parse(await file.text()));
+  landList ??= readFile(`${LAND}tiles.json`, undefined, readList);
   try {
     return (await landList)[level.zoom][row][column] === "1";
   } catch (error) {
@@ -96,8 +109,8 @@ async function loadLand(tile, signal) {
     return null;
   }
   const { level, row, column } = tile;
-  const file = await getFile(`${LAND}${level.zoom}/${row}-${column}.webp`, signal);
-  const [picture, lights] = await unpack(file);
+  const address = `${LAND}${level.zoom}/${row}-${column}.webp`;
+  const [picture, lights] = await readFile(address, signal, unpack);
   return { pictures: [{ picture, x: 0, y: 0 }], lights };
 }
 

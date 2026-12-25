@@ -2,6 +2,7 @@
 // once. The fine maps take its place, and then the clouds of yesterday fade in.
 import {
   CanvasTexture,
+  DataTexture,
   GLSL3,
   LinearFilter,
   LinearMipmapLinearFilter,
@@ -19,8 +20,8 @@ import { toSpherePoint } from "../sphere.js";
 import { getSunPoint } from "../sky/sun.js";
 
 const MAPS = { uEarth: "earth", uLights: "lights", uSeasons: "seasons" };
-// Only the sharp land needs it, so the first small maps have none.
-const TONE = { uTone: "tone" };
+// A tone that changes nothing: the middle of each color.
+const EVEN_TONE = new Uint8Array([128, 128, 128, 255]);
 const CLOUDS_FADE_MS = 1500;
 
 // The maps have the north in their first row, so nothing is turned over.
@@ -97,6 +98,18 @@ export function createEarth(globe) {
     }
   }
 
+  // Only the finest land needs it. Without it that land keeps its own tone.
+  async function loadTone() {
+    try {
+      uniforms.uTone.value = await loadMap("./globe/", "tone", { sharpness, priority: "low" });
+    } catch (error) {
+      console.error(error);
+      const even = new DataTexture(EVEN_TONE, 1, 1);
+      even.needsUpdate = true;
+      uniforms.uTone.value = even;
+    }
+  }
+
   async function showClouds(fadeMs) {
     const { day, picture } = await loadEarthPhoto(Date.now());
     uniforms.uPhoto.value = setUp(new CanvasTexture(picture), { hasSmallCopies: true, sharpness });
@@ -117,7 +130,7 @@ export function createEarth(globe) {
     setTime,
     showFirst: () => showMaps("./globe/first/", MAPS, "high"),
     async showFine() {
-      await showMaps("./globe/", { ...MAPS, ...TONE }, "low");
+      await Promise.all([showMaps("./globe/", MAPS, "low"), loadTone()]);
       sharp.start();
     },
     showClouds: () => showClouds(CLOUDS_FADE_MS),

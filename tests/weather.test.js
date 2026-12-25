@@ -18,10 +18,14 @@ function answerWith(body, status = 200) {
 beforeEach(async () => {
   asked = [];
   vi.resetModules();
+  vi.stubGlobal("addEventListener", () => {});
   weather = await import("../src/data/weather.js");
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 test("many places take one question, and the answers keep their order", async () => {
   answerWith([now(-3.4, 71), now(12, 0)]);
@@ -35,6 +39,23 @@ test("many places take one question, and the answers keep their order", async ()
 });
 
 test("one place gets an answer that is no list", async () => {
+  answerWith(now(7, 3));
+  expect(await weather.getWeatherOfAll([HANKO])).toEqual([{ degrees: 7, words: "cloudy" }]);
+});
+
+test("a service that is down rests, however many places the mouse visits, and then works again", async () => {
+  vi.useFakeTimers();
+  answerWith({}, 500);
+  const visit = (count) =>
+    Promise.all(
+      Array.from({ length: count }, (_, i) =>
+        weather.getWeatherOfAll([{ latitude: i, longitude: Math.random() * 90 }]),
+      ),
+    );
+  await visit(8);
+  await visit(50);
+  expect(asked).toHaveLength(8);
+  await vi.advanceTimersByTimeAsync(5000);
   answerWith(now(7, 3));
   expect(await weather.getWeatherOfAll([HANKO])).toEqual([{ degrees: 7, words: "cloudy" }]);
 });

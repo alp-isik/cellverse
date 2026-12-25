@@ -100,7 +100,11 @@ const mark = createPlus(globe);
 const cameraView = createCameraView(
   globe,
   isCalm,
-  createFilmScreen({ onNews: hearFilm, onTouch: () => quietScreen.wake() }),
+  createFilmScreen({
+    onNews: hearFilm,
+    onTouch: () => quietScreen.wake(),
+    onShow: uncoverFilm,
+  }),
 );
 const pointing = createPointing(globe, {
   getLists: () => lists,
@@ -121,13 +125,20 @@ let isAtLook = false;
 addHands(canvas, globe, pointing, isCalm, turn.isTurning);
 for (const type of ["pointerdown", "wheel", "keydown", "input"]) {
   addEventListener(type, turn.wait, { passive: true });
-  addEventListener(type, () => (isAtLook = false), { passive: true });
+  addEventListener(type, leaveLook, { passive: true });
 }
 canvas.addEventListener("pointermove", ({ clientX, clientY }) => {
   if (globe.pick(clientX, clientY) !== null) {
     turn.wait();
   }
 });
+
+// A press in the window itself, such as on its cross, moves no Earth.
+function leaveLook({ target }) {
+  if (!document.getElementById("about").contains(target)) {
+    isAtLook = false;
+  }
+}
 
 // The Earth turns by itself only while its own words show, and nobody reads "About", types or looks at a dot.
 function mayTurn() {
@@ -230,11 +241,12 @@ async function chooseKind(nextKind) {
   if (lists.cameras === null || nextKind === kind) {
     return;
   }
+  // Its next step would close the question.
+  tour.stop();
   if (nextKind === "films" && !(await askForYoutube())) {
     return;
   }
   keepKind(nextKind);
-  tour.stop();
   showKind(nextKind);
   if (cameraView.getCamera() === null) {
     mark.putOn(null);
@@ -261,6 +273,15 @@ function hearFilm(news) {
       tour.skip();
     }
   }, DEAD_FILM_MS);
+}
+
+// Nothing may lie over the player. The tour goes to a film with no event of the address, and "About" can open on the way to one.
+function uncoverFilm() {
+  if (about.isOpen()) {
+    about.close();
+    // The link that opened the window is away in a film.
+    document.getElementById("title").focus();
+  }
 }
 
 const kindSwitch = createKindSwitch(chooseKind);

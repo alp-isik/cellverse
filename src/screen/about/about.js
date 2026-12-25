@@ -138,6 +138,7 @@ export function createAbout({ getCameras, lookAt, setCover }) {
 
   return {
     isOpen: () => dialog.open,
+    close,
     // day: the day of the photo of the clouds, or null without one.
     setCloudDay(day) {
       cloudDay = day;

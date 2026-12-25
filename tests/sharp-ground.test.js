@@ -14,6 +14,10 @@ const DEGREES_PER_PIXEL = 0.001;
 let isDown;
 let asked;
 let page;
+let frame;
+// The own land: "sea", "comes" or "is-down".
+let land;
+let landAsked;
 
 function startGround() {
   const camera = new PerspectiveCamera(40, 16 / 9, 0.01, 10);
@@ -29,24 +33,33 @@ function startGround() {
     getTarget: () => null,
     getMiddle: () => ({ x: 640, y: 360 }),
     getDegreesPerPixel: () => DEGREES_PER_PIXEL,
-    onFrame() {},
+    getStand: () => ({ ...VIEW, x: camera.view?.offsetX, y: camera.view?.offsetY }),
+    onFrame: (next) => (frame = next),
     requestDraw() {},
   };
   createSharpGround(globe, { uGround: {}, uLamps: {}, uTable: {} }).start();
+  return globe;
 }
 
 beforeEach(() => {
   vi.useFakeTimers();
   isDown = false;
   asked = [];
+  land = "sea";
+  landAsked = 0;
   page = new EventTarget();
   page.hidden = false;
+  page.documentElement = { classList: { toggle() {} } };
   vi.stubGlobal("document", page);
   vi.stubGlobal("window", new EventTarget());
   vi.stubGlobal("addEventListener", window.addEventListener.bind(window));
   loadTile.mockImplementation(async ({ key, level }) => {
     if (level.source !== "deep") {
-      return null;
+      landAsked += 1;
+      if (land === "is-down") {
+        throw new Error("No line");
+      }
+      return land === "sea" ? null : { pictures: [], lights: null };
     }
     asked.push(key);
     if (isDown) {
@@ -94,6 +107,37 @@ test("the land gets sharp again as soon as one part comes", async () => {
   asked = [];
   await vi.advanceTimersByTimeAsync(5 * 60 * 1000 + 100);
   expect(new Set(asked)).toEqual(all);
+});
+
+test("our own land is asked less and less too, and all of it comes back", async () => {
+  land = "comes";
+  startGround();
+  await vi.advanceTimersByTimeAsync(200);
+  const all = landAsked;
+  expect(all).toBeGreaterThan(1);
+
+  land = "is-down";
+  startGround();
+  await vi.advanceTimersByTimeAsync(HOUR_MS);
+  landAsked = 0;
+  await vi.advanceTimersByTimeAsync(HOUR_MS);
+  expect(landAsked).toBeLessThanOrEqual(13);
+
+  land = "comes";
+  landAsked = 0;
+  await vi.advanceTimersByTimeAsync(6 * 60 * 1000);
+  expect(landAsked).toBe(all);
+});
+
+test("when the Earth moves aside, the land that comes into the window gets sharp too", async () => {
+  const { camera, size } = startGround();
+  await vi.advanceTimersByTimeAsync(200);
+  camera.setViewOffset(size.width, size.height, 600, 0, size.width, size.height);
+  camera.updateProjectionMatrix();
+  asked = [];
+  frame(0);
+  await vi.advanceTimersByTimeAsync(200);
+  expect(asked.length).toBeGreaterThan(0);
 });
 
 test("a browser that is online again asks at once", async () => {
