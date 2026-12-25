@@ -1,1 +1,27 @@
-[]
+[
+  {
+    "name": "Globe",
+    "path": "",
+    "note": "The Earth as it is now, at its most beautiful side. Drag, zoom, rest on a mint dot, click. The magnifier or the / key searches."
+  },
+  {
+    "name": "The night side",
+    "path": "?view=night",
+    "note": "The lights of the cities under the clouds."
+  },
+  {
+    "name": "The cameras of Finland",
+    "path": "?view=62,26,1.9",
+    "note": "811 dots, one for each road camera station. More names show from near."
+  },
+  {
+    "name": "Ruka",
+    "path": "#kuusamo-ruka",
+    "note": "A ski hill in the north. The picture is a few minutes old, dark in the night there."
+  },
+  {
+    "name": "Rovaniemi",
+    "path": "#rovaniemi-napapiiri",
+    "note": "A road in a snowy forest on the Arctic Circle, with light by day and by night."
+  }
+]
