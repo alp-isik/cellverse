@@ -1,4 +1,4 @@
-// The live films of Spain, Italy, Croatia, Albania and Greece. The parts of a film: films.js.
+// The live films of Spain, Italy, Croatia and Greece. The parts of a film: films.js.
 export const SOUTH_EUROPE = [
   {
     id: "live-etna",
