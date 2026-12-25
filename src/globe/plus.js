@@ -1,10 +1,11 @@
-// The plus that marks one place on the Earth: what a press of Enter would open, or a place that someone searched. It faces the
-// screen and keeps its size. The mouse has a plus of its own, in page.css.
-import { CanvasTexture, Sprite, SpriteMaterial, Vector3 } from "three";
+// The fine plus that lies on the Earth where the mouse is. It keeps its size on the screen.
+import { CanvasTexture, DoubleSide, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3 } from "three";
 import { DEGREES, toSpherePoint } from "./sphere.js";
 
-const SIZE_PIXELS = 24;
+const SIZE_PIXELS = 30;
 const DRAWN_PIXELS = 120;
+// A bit over the ground, so the Earth does not cut through it.
+const HEIGHT = 1.0015;
 
 // White lines with a soft dark edge, so the plus shows on clouds and on the night.
 function drawPlus() {
@@ -32,32 +33,31 @@ function drawPlus() {
 }
 
 export function createPlus(globe) {
-  const material = new SpriteMaterial({
+  const material = new MeshBasicMaterial({
     map: drawPlus(),
-    depthTest: false,
+    transparent: true,
     depthWrite: false,
+    side: DoubleSide,
     toneMapped: false,
   });
-  const sprite = new Sprite(material);
-  sprite.visible = false;
-  sprite.renderOrder = 2;
-  globe.scene.add(sprite);
-  const point = new Vector3();
-  let isOn = false;
+  const mesh = new Mesh(new PlaneGeometry(1, 1), material);
+  mesh.visible = false;
+  mesh.renderOrder = 2;
+  globe.scene.add(mesh);
+  const outward = new Vector3();
 
   globe.onFrame(() => {
-    // Behind the edge of the Earth nobody sees the place.
-    sprite.visible = isOn && point.dot(globe.camera.position) > 1;
-    sprite.scale.setScalar(SIZE_PIXELS * globe.getDegreesPerPixel() * DEGREES);
+    mesh.scale.setScalar(SIZE_PIXELS * globe.getDegreesPerPixel() * DEGREES);
   });
 
   return {
-    // The place to mark, or null for none.
+    // The place that the plus lies on, or null to hide it.
     putOn(place) {
-      isOn = place !== null;
-      if (isOn) {
-        point.set(...toSpherePoint(place.latitude, place.longitude));
-        sprite.position.copy(point);
+      mesh.visible = place !== null;
+      if (place !== null) {
+        outward.set(...toSpherePoint(place.latitude, place.longitude));
+        mesh.position.copy(outward).multiplyScalar(HEIGHT);
+        mesh.lookAt(outward.multiplyScalar(2));
       }
       globe.requestDraw();
     },

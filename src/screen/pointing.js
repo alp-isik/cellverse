@@ -15,13 +15,13 @@ const NEAR_KM = 100;
 const REST_MS = 120;
 const CLOSER = 2.4;
 const FLIGHT_MS = 900;
+// Closer to the edge of the Earth the plus lies so flat that nobody sees it, so there the mouse is an arrow already. 1 is the middle.
+const FLATTEST = 0.12;
 
 // getLists: gives { cameras, places } as far as they have come, else null.
-export function createPointing(globe, { getLists, plus, openCamera, isCalm }) {
+export function createPointing(globe, { getLists, plus, mark, openCamera, isCalm }) {
   let restTimer;
   let restsOn = null;
-  // The keyboard has no mouse to show where it looks, so the plus marks it. The mouse takes it away.
-  let isKeyMarked = false;
 
   // The nearest camera that has a dot now: { camera, km, isUnderPlus }.
   function findDot(place) {
@@ -45,27 +45,38 @@ export function createPointing(globe, { getLists, plus, openCamera, isCalm }) {
     }
   }
 
-  function forgetKeyMark() {
-    if (isKeyMarked) {
-      plus.putOn(null);
-      isKeyMarked = false;
-    }
+  // The plus is the mouse on the Earth, and beside it the arrow comes back. Always one of the two.
+  function showPlus(place, isMouse = true) {
+    plus.putOn(place);
+    globe.canvas.classList.toggle("is-on-earth", isMouse && place !== null);
+  }
+
+  // The place on the Earth under a point, or null beside it.
+  function pick(x, y) {
+    const place = globe.pick(x, y);
+    return place !== null && globe.getSteepness(place) > FLATTEST ? place : null;
   }
 
   function leave() {
-    forgetKeyMark();
+    showPlus(null);
     getLists().dots?.growNear(null);
     loadWhenResting(null);
     hideLabel();
   }
 
+  // The globe turns under a mouse that rests: the plus stays with the mouse, and no names rush by.
+  function follow(x, y) {
+    leave();
+    showPlus(pick(x, y));
+  }
+
   function point(x, y) {
-    forgetKeyMark();
-    const place = globe.pick(x, y);
+    const place = pick(x, y);
     if (place === null) {
       leave();
       return;
     }
+    showPlus(place);
     const { cameras, places, dots } = getLists();
     dots?.growNear(place);
     const dot = cameras === null ? null : findDot(place);
@@ -80,14 +91,14 @@ export function createPointing(globe, { getLists, plus, openCamera, isCalm }) {
     }
   }
 
+  // The mouse rests somewhere else, and keeps its arrow.
   function pointWithKey(x, y) {
     point(x, y);
-    plus.putOn(globe.pick(x, y));
-    isKeyMarked = true;
+    showPlus(pick(x, y), false);
   }
 
   function press(x, y) {
-    plus.putOn(null);
+    mark.putOn(null);
     const place = globe.pick(x, y);
     const { cameras, places } = getLists();
     if (place === null || cameras === null) {
@@ -108,5 +119,5 @@ export function createPointing(globe, { getLists, plus, openCamera, isCalm }) {
     showNote(`There is no open camera ${near} yet.`);
   }
 
-  return { point, pointWithKey, leave, press };
+  return { point, follow, pointWithKey, leave, press };
 }

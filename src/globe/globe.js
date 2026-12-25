@@ -119,6 +119,13 @@ export function createGlobe(canvas, start) {
     return ray.intersectSphere(EARTH, hit) === null ? null : toPlace(hit.toArray());
   }
 
+  // How much of a place we see from above: 1 in the middle of the Earth, 0 at its edge.
+  const toEye = new Vector3();
+  function getSteepness(place) {
+    hit.set(...toSpherePoint(place.latitude, place.longitude));
+    return toEye.copy(camera.position).sub(hit).normalize().dot(hit);
+  }
+
   // How many degrees of the Earth lie under one pixel, in the middle of the window.
   const getDegreesPerPixel = () =>
     ((view.distance - 1) * 2 * Math.tan((VIEW_DEGREES / 2) * DEGREES)) / size.height / DEGREES;
@@ -130,6 +137,7 @@ export function createGlobe(canvas, start) {
   canvas.addEventListener("webglcontextrestored", requestDraw);
 
   return {
+    canvas,
     view,
     size,
     aside,
@@ -140,6 +148,7 @@ export function createGlobe(canvas, start) {
     // Brings the camera to the view at once, for who asks for a place before the next drawing.
     placeCamera,
     pick,
+    getSteepness,
     getDegreesPerPixel,
     // The point of the window that shows the middle of the Earth.
     getMiddle: () => ({ x: size.width / 2 - size.shift, y: size.height / 2 - size.lift }),

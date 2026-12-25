@@ -5,8 +5,8 @@
 ## Now
 
 **First, the second round on the globe page:**
+
 - The Earth turns as the real one does, with its tilt, and the page says where the sun stands. Watched is the example.
-- The plus only over the globe. Beside it, the normal mouse.
 - Nothing jumps between the globe, a place and a camera: the name, the facts, the search and the buttons keep one spot, on the left. The globe stands on the right.
 - More cameras, on more continents.
 - The time in UTC and where the sun stands, in one quiet line that has the same spot on every screen.
@@ -49,7 +49,7 @@
 - **Random and the tour go only to the good cameras,** picked by eye (`good-views.js`), and in the dark only to those with light. A round takes at most 3 cameras of one source, and the next one comes from another source than the last. Why: most road cameras show only a road, and the tour should feel like the world, not like one country.
 - **The dots are small, round and sharp, and keep their size on the screen.** Where many cameras stand close, only those with room around them have a dot, the good ones first, and more come from nearer (`dot-gaps.js`). Why: 811 half see-through dots in Finland looked like a blurry spot from far.
 - **Each dot is a small sharp core in a soft glow, orchid pink** (`#f07ad8`, `dot-style.js`), and it lies flat on the ground: thinner toward the edge of the globe, lit by the day, a small lamp at night. Why: it belongs to the place, and nothing else on the Earth has this color. White and amber look like city lights, green like land, blue like sea.
-- **The mouse is a flat plus,** a cursor of the browser. Why: it is never late, it does not bend with the Earth, and it is there beside the globe too. The plus that the app draws only marks a place that someone searched, or where the keyboard looks.
+- **On the Earth the mouse is a plus that bends with the ground** (`plus.js`, approved: keep it as it is). Beside the Earth it is the normal arrow, and while someone drags the hand that holds. Always one of them, never two and never none. A second plus marks a place that someone searched.
 - **The globe can be thrown.** It turns on and comes to rest in about two seconds, and a touch stops it.
 - **The places of the whole world are in two files of our own,** from GeoNames: 4,107 big ones at the start, 61,065 small ones when someone comes close or searches. Why: a fast start, and no outside search service.
 - **On a wide window the globe stands on the left, and the title, the search and the buttons on the right.** From nearer the Earth has the window for itself, and the search and the buttons go to their corners. Why: a first look says what this is and what one can do, and later nothing is in the way. The layout is in `aside.js` (the globe) and `home.js` (the words).

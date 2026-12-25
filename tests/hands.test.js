@@ -13,12 +13,15 @@ let isCalm;
 beforeEach(() => {
   canvas = Object.assign(new EventTarget(), {
     setPointerCapture() {},
+    classList: new Set(),
   });
+  canvas.classList.remove = canvas.classList.delete;
+  canvas.classList.contains = canvas.classList.has;
   isCalm = false;
   const flights = createView({ latitude: 0, longitude: 0, distance: 3 });
   flights.setFarthest(4);
   view = flights.view;
-  events = { point: vi.fn(), leave: vi.fn(), press: vi.fn() };
+  events = { point: vi.fn(), follow: vi.fn(), leave: vi.fn(), press: vi.fn() };
   const globe = {
     view,
     getDegreesPerPixel: () => 0.1,
@@ -32,7 +35,13 @@ beforeEach(() => {
 });
 
 function send(type, pointerId, clientX, clientY = 0, atMs = 0) {
-  const event = Object.assign(new Event(type), { pointerId, clientX, clientY, button: 0 });
+  const event = Object.assign(new Event(type), {
+    pointerId,
+    clientX,
+    clientY,
+    button: 0,
+    pointerType: "mouse",
+  });
   Object.defineProperty(event, "timeStamp", { value: atMs });
   canvas.dispatchEvent(event);
 }
@@ -133,4 +142,17 @@ test("a touch stops a globe that turns, and opens nothing", () => {
   frame(2100);
   expect(view.longitude).toBe(atTouch);
   expect(events.press).not.toHaveBeenCalled();
+});
+
+test("the hand holds the globe until the button is up, and then the mouse is on the globe again", () => {
+  drag();
+  expect(canvas.classList.has("is-held")).toBe(true);
+  expect(events.leave).toHaveBeenCalledTimes(1);
+  expect(events.point).not.toHaveBeenCalled();
+  send("pointerup", 1, 100, 0, 1105);
+  expect(canvas.classList.has("is-held")).toBe(false);
+  expect(events.follow).toHaveBeenLastCalledWith(100, 0);
+  expect(events.point).not.toHaveBeenCalled();
+  rest();
+  expect(events.point).toHaveBeenLastCalledWith(100, 0);
 });

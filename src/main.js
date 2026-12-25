@@ -62,10 +62,13 @@ const globe = startGlobe();
 const earth = createEarth(globe);
 const space = createSpace(globe, earth.uniforms.uSun);
 const plus = createPlus(globe);
+// A second one, for a place that someone searched.
+const mark = createPlus(globe);
 const cameraView = createCameraView(globe, isCalm);
 const pointing = createPointing(globe, {
   getLists: () => lists,
   plus,
+  mark,
   openCamera: (camera) => goTo(camera, FROM_CLICK),
   isCalm,
 });
@@ -88,7 +91,7 @@ function followAddress() {
   const camera = lists.cameras.findByAddress(id);
   if (camera !== null) {
     pointing.leave();
-    plus.putOn(null);
+    mark.putOn(null);
     home.leave();
     cameraView.open(camera, howToGo);
   } else {
@@ -113,7 +116,7 @@ function showPlace({ place, spot, isCountry }) {
   const distance = isCountry ? COUNTRY_DISTANCE : PLACE_DISTANCE;
   home.leave();
   globe.flyTo({ ...place, distance }, isCalm() ? 0 : FROM_FAR.flightMs);
-  plus.putOn(place);
+  mark.putOn(place);
   showPlaceWords(place, spot, lists.cameras.findNearest(place));
   document.getElementById("title").focus();
 }
@@ -200,7 +203,7 @@ addEventListener("keydown", (event) => {
     return;
   }
   if (cameraView.getCamera() === null) {
-    plus.putOn(null);
+    mark.putOn(null);
     showGlobeWords();
   } else {
     location.hash = "";

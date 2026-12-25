@@ -30,8 +30,8 @@ const KEYS = {
   "-": { zoom: KEY_ZOOM },
 };
 
-// events: point(x, y) when the mouse looks at a point of the window, pointWithKey(x, y) for a key, leave() when none does any more,
-// press(x, y) for a click, a tap or Enter.
+// events: point(x, y) when the mouse looks at a point of the window, follow(x, y) while the globe turns under a mouse that rests,
+// pointWithKey(x, y) for a key, leave() when none does any more, press(x, y) for a click, a tap or Enter.
 export function addHands(canvas, globe, events, isCalm) {
   const { view } = globe;
   const fingers = new Map();
@@ -43,6 +43,10 @@ export function addHands(canvas, globe, events, isCalm) {
   let speed = { x: 0, y: 0 };
   let isGliding = false;
   let zoom = null;
+  // Where the mouse rests over the globe, or null.
+  let mouse = null;
+  let isFollowing = false;
+  let seen = { ...view };
 
   // Where the globe turns when it follows the hand for so many pixels.
   function getTurned({ x, y }) {
@@ -95,6 +99,8 @@ export function addHands(canvas, globe, events, isCalm) {
     const at = { x: event.clientX, y: event.clientY };
     if (!fingers.has(event.pointerId)) {
       if (fingers.size === 0) {
+        mouse = at;
+        isFollowing = false;
         events.point(at.x, at.y);
       }
       return;
@@ -110,9 +116,11 @@ export function addHands(canvas, globe, events, isCalm) {
     if (start !== null && Math.hypot(at.x - start.x, at.y - start.y) < CLICK_PIXELS) {
       return;
     }
-    if (start !== null) {
+    if (!canvas.classList.contains("is-held")) {
       start = null;
+      mouse = null;
       events.leave();
+      canvas.classList.add("is-held");
     }
     turn({ x: at.x - last.x, y: at.y - last.y });
     last = at;
@@ -139,6 +147,9 @@ export function addHands(canvas, globe, events, isCalm) {
     if (!fingers.delete(event.pointerId)) {
       return;
     }
+    canvas.classList.remove("is-held");
+    // The mouse is back on the globe at once, also when the globe goes on turning. A finger has left it.
+    mouse = event.pointerType === "mouse" ? { x: event.clientX, y: event.clientY } : null;
     if (pinch !== null) {
       // The finger that stays does not turn the globe with a jump.
       pinch = null;
@@ -151,11 +162,21 @@ export function addHands(canvas, globe, events, isCalm) {
     } else if (!isCalm()) {
       throwGlobe(event.timeStamp);
     }
+    if (start === null && mouse !== null) {
+      isFollowing = isGliding;
+      seen = { ...view };
+      events[isGliding ? "follow" : "point"](mouse.x, mouse.y);
+    }
     start = null;
   }
   canvas.addEventListener("pointerup", letGo);
   canvas.addEventListener("pointercancel", letGo);
-  canvas.addEventListener("pointerleave", () => fingers.size === 0 && events.leave());
+  canvas.addEventListener("pointerleave", () => {
+    if (fingers.size === 0) {
+      mouse = null;
+      events.leave();
+    }
+  });
 
   canvas.addEventListener(
     "wheel",
@@ -186,12 +207,30 @@ export function addHands(canvas, globe, events, isCalm) {
       return;
     }
     event.preventDefault();
+    mouse = null;
     const target =
       key.zoom === undefined
         ? getTurned(key)
         : { ...view, distance: 1 + (view.distance - 1) * key.zoom };
     globe.flyTo(target, isCalm() ? 0 : KEY_MS).then(() => events.pointWithKey(middle.x, middle.y));
   });
+
+  // The mouse that rests stays on the Earth, or beside it, while the globe turns under it. After it the mouse points again.
+  function followView() {
+    const isTurned = view.latitude !== seen.latitude || view.longitude !== seen.longitude;
+    const isMoved = isTurned || view.distance !== seen.distance;
+    seen = { ...view };
+    if (mouse === null || canvas.inert) {
+      return;
+    }
+    if (isMoved && zoom === null) {
+      isFollowing = true;
+      events.follow(mouse.x, mouse.y);
+    } else if (isMoved || isFollowing) {
+      isFollowing = false;
+      events.point(mouse.x, mouse.y);
+    }
+  }
 
   let frameMs = 0;
   globe.onFrame((nowMs) => {
@@ -217,6 +256,7 @@ export function addHands(canvas, globe, events, isCalm) {
         zoom = null;
       }
     }
-    return isGliding || zoom !== null;
+    followView();
+    return isGliding || zoom !== null || isFollowing;
   });
 }
