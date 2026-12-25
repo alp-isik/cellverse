@@ -102,6 +102,12 @@ export function createGlobe(canvas, start) {
     return ray.intersectSphere(EARTH, hit) === null ? null : toPlace(hit.toArray());
   }
 
+  // The point of the window where a place lies, also when the Earth hides it.
+  function getPoint({ latitude, longitude }) {
+    const { x, y } = hit.set(...toSpherePoint(latitude, longitude)).project(camera);
+    return { x: ((x + 1) / 2) * size.width, y: ((1 - y) / 2) * size.height };
+  }
+
   // How much of a place we see from above: 1 in the middle of the Earth, 0 at its edge.
   const toEye = new Vector3();
   function getSteepness(place) {
@@ -134,6 +140,7 @@ export function createGlobe(canvas, start) {
     // Brings the camera to the view at once, for who asks for a place before the next drawing.
     placeCamera,
     pick,
+    getPoint,
     getSteepness,
     getDegreesPerPixel,
     // The point of the window that shows the middle of the Earth.

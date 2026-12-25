@@ -33,7 +33,7 @@ beforeEach(async () => {
   vi.clearAllMocks();
   Object.values(pictures).forEach((ask) => ask.mockReturnValue(new Promise(() => {})));
   const classList = { add() {}, remove() {} };
-  for (const id of ["camera", "title", "globe"]) {
+  for (const id of ["camera", "camera-room", "title", "globe"]) {
     elements[id] = {
       children: [],
       dataset: {},
@@ -42,6 +42,8 @@ beforeEach(async () => {
       append: vi.fn(),
     };
   }
+  elements["camera-room"].parentElement = { classList: { toggle() {} }, style: {} };
+  elements["camera-room"].style = {};
   vi.stubGlobal("addEventListener", (type, run) => {
     comeOnline = type === "online" ? run : comeOnline;
   });
@@ -58,6 +60,9 @@ beforeEach(async () => {
     view: flights.view,
     flyTo: flights.flyTo,
     getHomeDistance: () => homeDistance,
+    getPoint: () => ({ x: 720, y: 450 }),
+    onFrame() {},
+    requestDraw() {},
   };
   const films = { show: vi.fn(), hide: vi.fn(), isWaiting: () => false };
   cameraView = createCameraView(globe, () => false, films);
@@ -162,7 +167,7 @@ test("a camera that failed is asked again after a minute, and its picture then s
   pictures.getNewPicture.mockRejectedValueOnce(new Error("still down"));
   await vi.advanceTimersByTimeAsync(1_000);
   await cameraView.renew();
-  expect(elements.camera.append).not.toHaveBeenCalled();
+  expect(elements["camera-room"].append).not.toHaveBeenCalled();
   await cameraView.renew();
   expect(pictures.getNewPicture).toHaveBeenCalledTimes(1);
 
@@ -170,7 +175,7 @@ test("a camera that failed is asked again after a minute, and its picture then s
   pictures.getNewPicture.mockResolvedValueOnce(picture);
   await vi.advanceTimersByTimeAsync(60_000);
   await cameraView.renew();
-  expect(elements.camera.append).toHaveBeenCalledTimes(1);
+  expect(elements["camera-room"].append).toHaveBeenCalledTimes(1);
   expect(words.showPictureTime).toHaveBeenLastCalledWith(picture);
   expect(words.showNote).toHaveBeenLastCalledWith("");
 });
@@ -190,7 +195,7 @@ test("when no newer picture comes the old one stays, and is asked again after a 
   await vi.advanceTimersByTimeAsync(1_000);
   await cameraView.renew();
   expect(pictures.getNewPicture).toHaveBeenCalledTimes(2);
-  expect(elements.camera.append).toHaveBeenCalledTimes(1);
+  expect(elements["camera-room"].append).toHaveBeenCalledTimes(1);
 
   comeOnline();
   const newer = now();
