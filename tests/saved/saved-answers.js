@@ -1,6 +1,6 @@
 // Answers for the open services, saved once, so pictures and tests ask nobody. It runs in the page before the app.
 // The address can hold: ?at=2026-12-25T12:00Z for another moment, ?line=fast or ?line=slow for a normal line and a slow phone line, ?broken=pictures (or
-// weather, or clouds) for a service that is down, and ?dots=ff7f9f for another color of the camera dots.
+// weather, or clouds, or deep for Sentinel-2) for a service that is down, and ?dots=ff7f9f for another color of the camera dots.
 {
   const wanted = new URLSearchParams(location.search);
   const CAMERAS = [
@@ -56,10 +56,8 @@
   // Which file answers an address, and with which part of ?broken= it goes down.
   function findAnswer({ hostname, pathname, searchParams }) {
     if (hostname === "gibs.earthdata.nasa.gov") {
-      const [level, row, column] = pathname.match(/(\d+)\/(\d+)\/(\d+)\.jpg$/).slice(1);
-      // The photo of the whole Earth is level 2, and the finer ones are from near.
-      const name = level === "2" ? `${row}-${column}` : `near/${level}-${row}-${column}`;
-      return { file: `nasa/${name}.jpg`, part: "clouds" };
+      const [row, column] = pathname.match(/(\d+)\/(\d+)\.jpg$/).slice(1);
+      return { file: `nasa/${row}-${column}.jpg`, part: "clouds" };
     }
     if (hostname === "tiles.maps.eox.at") {
       const name = pathname.split("/").slice(-3).join("-");

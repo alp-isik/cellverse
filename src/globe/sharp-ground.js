@@ -175,7 +175,11 @@ export function createSharpGround(globe, uniforms) {
       }
       Object.assign(tile, loaded ?? {}, { state: loaded === null ? "sea" : "loaded" });
     } catch {
+      if (tiles.get(tile.key) !== tile) {
+        return;
+      }
       Object.assign(tile, { state: "failed", failedMs: performance.now() });
+      setTimeout(lookSoon, ASK_AGAIN_MS);
     }
     globe.requestDraw();
   }
@@ -195,7 +199,7 @@ export function createSharpGround(globe, uniforms) {
     const keys = new Set(wanted.map(({ key }) => key));
     for (const tile of [...tiles.values()]) {
       tile.isWanted = keys.has(tile.key);
-      const isOld = tile.state === "failed" && performance.now() - tile.failedMs > ASK_AGAIN_MS;
+      const isOld = tile.state === "failed" && performance.now() - tile.failedMs >= ASK_AGAIN_MS;
       if (isOld || (!tile.isWanted && ["asked", "loaded"].includes(tile.state))) {
         forget(tile);
       }
