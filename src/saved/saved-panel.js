@@ -1,11 +1,15 @@
-// The round button "Saved" and the list that it opens: a click on a camera goes there, and "Play these" starts a tour of them.
+// The round button "Saved" and the list that it opens: a click on a camera goes there, its star takes it out, and "Play these" starts a
+// tour of them.
+import { createSavedRow } from "./saved-row.js";
+
 const get = (id) => document.getElementById(id);
-const [box, button, panel, list, empty, playButton, tourButton] = [
+const [box, button, panel, list, empty, message, playButton, tourButton] = [
   "saved",
   "saved-button",
   "saved-panel",
   "saved-list",
   "saved-empty",
+  "saved-message",
   "saved-play",
   "tour",
 ].map(get);
@@ -15,42 +19,77 @@ const NOT_LOADED = "The cameras are still on their way.";
 
 // hasCameras: false as long as the cameras have not loaded. describeCountry(camera): "Finland".
 export function createSavedPanel({ savedList, hasCameras, describeCountry, goToCamera, play }) {
-  function toItem(camera, _, cameras) {
-    // Some places have more than one camera: then the line says which one it is.
-    const hasTwin = cameras.some((other) => other !== camera && other.name === camera.name);
-    const item = document.createElement("li");
-    const line = document.createElement("button");
-    line.type = "button";
-    const words = [camera.name, hasTwin ? camera.spot : describeCountry(camera)].map((text) => {
-      const span = document.createElement("span");
-      span.textContent = text;
-      return span;
+  // What the open list shows, also the cameras that were taken out since it opened.
+  let rows = [];
+
+  // Only the rows in view ask for their picture: some sources have only a large one.
+  const pictures = new IntersectionObserver(
+    (entries) => {
+      for (const { target } of entries.filter(({ isIntersecting }) => isIntersecting)) {
+        pictures.unobserve(target);
+        rows.find(({ item }) => item === target)?.loadPicture();
+      }
+    },
+    { root: panel },
+  );
+
+  function toggle(camera) {
+    if (savedList.has(camera)) {
+      savedList.toggle(camera);
+      message.textContent = `${camera.name} is not saved any more.`;
+    } else {
+      savedList.putBack(
+        camera,
+        rows.map((row) => row.camera),
+      );
+      message.textContent = `${camera.name} is saved.`;
+    }
+  }
+
+  function toRow(camera) {
+    const row = createSavedRow(camera, {
+      open() {
+        close();
+        // Then the title of the camera gets the focus, and a screen reader says where we are.
+        button.blur();
+        goToCamera(camera);
+      },
+      toggle: () => toggle(camera),
     });
-    line.append(...words);
-    line.addEventListener("click", () => {
-      close();
-      // Then the title of the camera gets the focus, and a screen reader says where we are.
-      button.blur();
-      goToCamera(camera);
-    });
-    item.append(line);
-    return item;
+    pictures.observe(row.item);
+    return row;
+  }
+
+  function showTimes() {
+    const now = new Date();
+    rows.forEach((row) => row.showTime(now));
   }
 
   function show() {
     const cameras = hasCameras() ? savedList.getCameras() : [];
-    const focused = [...list.querySelectorAll("button")].indexOf(document.activeElement);
-    list.replaceChildren(...cameras.map(toItem));
-    if (focused !== -1) {
-      (list.querySelectorAll("button")[focused] ?? button).focus();
+    const added = cameras.filter((camera) => rows.every((row) => row.camera !== camera)).map(toRow);
+    rows = [...added, ...rows];
+    list.prepend(...added.map(({ item }) => item));
+    for (const { camera, showDetail, showSaved } of rows) {
+      // Some places have more than one camera: then the line says which one it is.
+      const hasTwin = rows.some(
+        ({ camera: other }) => other !== camera && other.name === camera.name,
+      );
+      showDetail(hasTwin ? camera.spot : describeCountry(camera));
+      showSaved(savedList.has(camera));
     }
-    list.hidden = cameras.length === 0;
-    empty.hidden = cameras.length > 0;
+    showTimes();
+    list.hidden = rows.length === 0;
+    empty.hidden = rows.length > 0;
     empty.textContent = hasCameras() ? HOW_TO_SAVE : NOT_LOADED;
     playButton.hidden = cameras.length < 2;
   }
 
   function open() {
+    pictures.disconnect();
+    rows = [];
+    list.replaceChildren();
+    message.textContent = "";
     show();
     panel.show();
     list.querySelector("button")?.focus();
@@ -87,8 +126,17 @@ export function createSavedPanel({ savedList, hasCameras, describeCountry, goToC
     }
   });
 
-  const showAgain = () => panel.open && show();
+  function showAgain() {
+    if (panel.open) {
+      show();
+    }
+  }
+
   savedList.onChange(showAgain);
-  // For who opened it before the lists were here.
-  return { listsHaveCome: showAgain };
+  return {
+    // For who opened it before the lists were here.
+    listsHaveCome: showAgain,
+    // Runs each second.
+    updateTimes: () => panel.open && showTimes(),
+  };
 }

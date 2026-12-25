@@ -5,6 +5,7 @@ import { CAMERAS_OF_JAPAN } from "../src/cameras/japan/japan.js";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { GAP, LARGEST_RADIUS } from "../src/globe/camera-dots.js";
 import { getGaps } from "../src/globe/dot-gaps.js";
+import { LIGHT, RING } from "../src/globe/dot-style.js";
 import { toPoints } from "../src/globe/sphere.js";
 
 const at = (longitude) => ({ latitude: 0, longitude });
@@ -30,23 +31,31 @@ test("the dots that show from any height are never closer than the gap", () => {
   }
 });
 
+test("the ring of a saved camera stays inside of the light of its dot", () => {
+  // One pixel is almost half of the radius of the smallest dot, and the ring is so wide to each side.
+  expect(RING + 0.5).toBeLessThan(LIGHT);
+});
+
 test("two cameras at the same place: one of them has a dot", () => {
   const gaps = getGaps(toPoints([at(10), at(10)]), [0, 0]);
   expect([...gaps].sort()).toEqual([0, 9]);
 });
 
-test("two dots of the real cameras never touch, from far to very near, also with their light", () => {
+test.each([
+  ["nobody saved a camera", Infinity],
+  ["many are saved", 7],
+])("two dots of the real cameras never touch, from far to very near: %s", (_, savedStep) => {
   expect(GAP).toBeGreaterThan(2 * LARGEST_RADIUS);
   const cameras = [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_FINLAND, ...CAMERAS_OF_JAPAN];
   const points = toPoints(cameras);
   const gaps = getGaps(
     points,
-    cameras.map(({ isGood }) => (isGood ? 1 : 0)),
+    cameras.map(({ isGood }, i) => (isGood ? 1 : 0) + (i % savedStep === 1 ? 2 : 0)),
   );
   // How long one pixel is on the ground, for a window of 900 pixels: from the whole Earth to very near.
   const pixels = [4.6, 3, 1.55, 1.2, 1.03].map((distance) => ((distance - 1) * 0.536) / 900);
   const counts = pixels.map((pixel) => {
-    const shown = cameras.map((_, i) => i).filter((i) => gaps[i] > GAP * pixel);
+    const shown = cameras.map((camera, i) => i).filter((i) => gaps[i] > GAP * pixel);
     let closest = Infinity;
     for (const a of shown) {
       for (const b of shown) {

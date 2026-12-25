@@ -4,19 +4,17 @@
 // More than any two places on the ball are apart.
 const ALONE = 9;
 
-// points: x, y and z of each dot. isFirst: 1 for a dot that is more important than all with a 0. In each of the two groups, the next
-// dot is always the one with the most room around it.
-export function getGaps(points, isFirst) {
-  const count = isFirst.length;
+// points: x, y and z of each dot. ranks: a dot with a higher number is more important. Of those with the same number, the next dot is
+// always the one with the most room around it.
+export function getGaps(points, ranks) {
+  const count = ranks.length;
   const gaps = new Float32Array(count).fill(ALONE);
   const left = new Set(gaps.keys());
   while (left.size > 0) {
     let next = -1;
     for (const i of left) {
       const isBetter =
-        next === -1 ||
-        isFirst[i] > isFirst[next] ||
-        (isFirst[i] === isFirst[next] && gaps[i] > gaps[next]);
+        next === -1 || ranks[i] > ranks[next] || (ranks[i] === ranks[next] && gaps[i] > gaps[next]);
       if (isBetter) {
         next = i;
       }
