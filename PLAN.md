@@ -4,10 +4,6 @@
 
 ## Now
 
-1. **The globe:** the real Earth, lit by the real sun.
-   - The clean Earth and the city lights of NASA are our own files, so the globe stands at once, also offline.
-   - The clouds of yesterday's NASA photo are a layer of their own, with a soft shadow. They load after the globe stands.
-   - Day, a warm edge, night with city lights. The sun shines on the sea, not on land. A thin line of air.
 2. **The plus:** over the globe the mouse becomes a fine plus that lies on the surface. Next to it: the place, its local time and its temperature. A click flies there and opens the nearest camera. On a phone: a tap.
 3. **Names of places, without a mess:** far away only about ten big cities, as small quiet text. Closer: more names, the biggest first. Two names never touch: the smaller one waits. At the edge of the Earth they fade out.
 4. **A dot for each camera:** tiny and soft, in one color, lying flat on the Earth as part of it, and smaller when you are far away. The color must differ from the city lights and from the land: try three on the real globe. A dot near the plus grows a little. Never a picture, a card or a window that pops up from it.
@@ -26,6 +22,9 @@
 
 ## Decisions
 
+- **The clean Earth is our own file, only the clouds come live.** Why: the globe stands at once, also offline. From NASA's photo of yesterday the app takes only what is white, so the strips of the satellite never show.
+- **The app draws only when something moves.** Why: a globe that stands still costs no battery.
+- **Drag, zoom and flights are our own small code** (`src/globe/hands.js`, `view.js`). Why: the zoom must keep the place under the mouse, and the ready-made controls of three.js turn around a point.
 - **three.js** draws the globe (MIT). Why: the light, the textures, the camera and the hit test under the mouse are solved there, so our own code stays small.
 - **No server.** The browser asks the open services itself. Why: nothing to pay, nothing to look after. When a source needs a secret key, this is decided again.
 - **Only cameras that their owner publishes for reuse.** Never a list of found private cameras.

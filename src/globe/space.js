@@ -1,0 +1,45 @@
+// Everything around the Earth: its thin air, the sun, the stars and the milky way where they really are. The stars are made by a
+// formula, so they belong to no real star map.
+import { AdditiveBlending, BackSide, GLSL3, Mesh, ShaderMaterial, SphereGeometry } from "three";
+import { AIR_FRAGMENT, SKY_FRAGMENT, SPACE_VERTEX } from "./space-shader.js";
+import { DEGREES } from "./sphere.js";
+import { getStarTurn } from "./sun.js";
+
+const AIR_RADIUS = 1.4;
+const SKY_RADIUS = 50;
+
+export function createSpace(globe, sun) {
+  const uniforms = {
+    uSun: sun,
+    uStarTurn: { value: 0 },
+    uPixelsPerRadian: { value: 1 },
+  };
+  const makeBall = (radius, settings) => {
+    const material = new ShaderMaterial({
+      glslVersion: GLSL3,
+      vertexShader: SPACE_VERTEX,
+      side: BackSide,
+      depthWrite: false,
+      uniforms,
+      ...settings,
+    });
+    globe.scene.add(new Mesh(new SphereGeometry(radius, 64, 32), material));
+  };
+  makeBall(SKY_RADIUS, { fragmentShader: SKY_FRAGMENT });
+  makeBall(AIR_RADIUS, {
+    fragmentShader: AIR_FRAGMENT,
+    transparent: true,
+    blending: AdditiveBlending,
+  });
+
+  globe.onFrame(() => {
+    const pixels = globe.size.height * globe.renderer.getPixelRatio();
+    uniforms.uPixelsPerRadian.value = pixels / (2 * Math.tan((globe.camera.fov / 2) * DEGREES));
+  });
+
+  return {
+    setTime(date) {
+      uniforms.uStarTurn.value = getStarTurn(date) * DEGREES;
+    },
+  };
+}

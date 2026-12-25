@@ -8,6 +8,7 @@
   "description": "The real Earth as it is right now, with live open cameras behind a calm clock and the weather.",
   "scripts": {
     "dev": "vite",
+    "dev:saved": "vite --mode saved",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",

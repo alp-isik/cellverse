@@ -3,3 +3,6 @@ dist/
 .env
 *.local.md
 test-results/
+
+# What the build-once scripts loaded
+tools/data/

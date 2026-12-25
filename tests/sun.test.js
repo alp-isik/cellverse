@@ -1,7 +1,6 @@
 // The sun is checked against moments that an almanac gives: the solstices, an equinox and noon in Greenwich.
 import { describe, expect, test } from "vitest";
-import { getSunPoint } from "../src/globe/sun.js";
-import { toSpherePoint } from "../src/globe/sphere.js";
+import { getSunHeight, getSunPoint } from "../src/globe/sun.js";
 
 describe("the sun", () => {
   test("stands over the tropics at the solstices, and over the equator at an equinox", () => {
@@ -17,11 +16,10 @@ describe("the sun", () => {
       179.5,
     );
   });
-});
 
-test("the north pole is up, and 90° east is on the right", () => {
-  const round = (point) => point.map((value) => Math.round(value * 1000) / 1000 + 0);
-  expect(round(toSpherePoint(90, 0))).toEqual([0, 1, 0]);
-  expect(round(toSpherePoint(0, 90))).toEqual([1, 0, 0]);
-  expect(round(toSpherePoint(0, 0))).toEqual([0, 0, 1]);
+  test("stays under the horizon in the far north at midwinter, and up at midsummer", () => {
+    const utsjoki = { latitude: 69.9, longitude: 27.0 };
+    expect(getSunHeight(new Date("2026-12-21T10:12:00Z"), utsjoki)).toBeLessThan(0);
+    expect(getSunHeight(new Date("2026-06-21T22:12:00Z"), utsjoki)).toBeGreaterThan(0);
+  });
 });

@@ -1,3 +1,6 @@
 dist/
 package-lock.json
 public/
+tools/data/
+src/cameras/stations.json
+src/places/cities.json

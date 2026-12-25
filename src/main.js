@@ -1,39 +1,26 @@
-// The start: a plain globe with the sun of this moment. The real pictures of the Earth come next.
-import {
-  DirectionalLight,
-  Mesh,
-  MeshStandardMaterial,
-  PerspectiveCamera,
-  Scene,
-  SphereGeometry,
-  WebGLRenderer,
-} from "three";
-import { getSunPoint } from "./globe/sun.js";
-import { toSpherePoint } from "./globe/sphere.js";
+// The start: the globe with the sun of this moment.
+import { createEarth } from "./globe/earth.js";
+import { getFirstView } from "./globe/first-view.js";
+import { createGlobe } from "./globe/globe.js";
+import { addHands } from "./globe/hands.js";
+import { createSpace } from "./globe/space.js";
 
 const canvas = document.querySelector("#globe");
-const renderer = new WebGLRenderer({ canvas, antialias: true });
-const scene = new Scene();
-const camera = new PerspectiveCamera(35, 1, 0.1, 100);
-camera.position.set(0, 0, 4.2);
+const calmMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
-const earth = new Mesh(
-  new SphereGeometry(1, 96, 64),
-  new MeshStandardMaterial({ color: 0x2a5b8c }),
-);
-const sun = new DirectionalLight(0xffffff, 3);
-scene.add(earth, sun);
+const globe = createGlobe(canvas, getFirstView(new Date()));
+const earth = createEarth(globe);
+const space = createSpace(globe, earth.uniforms.uSun);
+addHands(canvas, globe, { point() {}, leave() {}, press() {} }, () => calmMotion.matches);
 
-function draw() {
-  const { latitude, longitude } = getSunPoint(new Date());
-  sun.position.set(...toSpherePoint(latitude, longitude));
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.setSize(innerWidth, innerHeight, false);
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.render(scene, camera);
+function setTime() {
+  const now = new Date();
+  earth.setTime(now);
+  space.setTime(now);
 }
 
-draw();
-addEventListener("resize", draw);
-setInterval(draw, 60000);
+setTime();
+setInterval(setTime, 60000);
+await earth.showFirst();
+await earth.showFine();
+await earth.showClouds();
