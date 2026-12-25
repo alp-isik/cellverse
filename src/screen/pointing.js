@@ -86,11 +86,11 @@ export function createPointing(globe, { getLists, plus, mark, openCamera, isCalm
     const camera = dot?.isUnderPlus ? dot.camera : null;
     loadWhenResting(camera);
     if (camera !== null) {
-      showLabel(camera, camera.name, { x, y }, globe.size.width);
+      showLabel(camera, camera.name, { x, y }, globe.size.seat.roomWidth);
     } else if (places !== null) {
       const nearest = places.findNearest(place);
       const text = describeWay(nearest.place, nearest.km);
-      showLabel(nearest.place, text, { x, y }, globe.size.width);
+      showLabel(nearest.place, text, { x, y }, globe.size.seat.roomWidth);
     }
   }
 

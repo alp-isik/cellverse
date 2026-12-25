@@ -1,4 +1,5 @@
-// The window "About": how the app works, its story, and everybody whose pictures and data are in it. The words stand in about.html.
+// The window "About", beside the Earth: what you see on it, how the app came to be, and everybody whose pictures and data are in it.
+// The words stand in about.html.
 import { FILMS } from "../../films/films.js";
 import { getSunPlace } from "../sun-line.js";
 import "./about.css";
@@ -7,6 +8,8 @@ import { listSources } from "./sources.js";
 import { addTabs } from "./tabs.js";
 
 const SECOND_MS = 1000;
+const HAS_OWN_ESCAPE = "#search, #youtube-question";
+const { documentElement: root } = document;
 const get = (id) => document.getElementById(id);
 
 const CLOUDS_COMING =
@@ -23,15 +26,18 @@ function makeSource({ name, link, license, licenseLink }) {
   return item;
 }
 
-// getCameras: gives the list of all cameras, empty until it is here. showSun, showMoon: turn the globe to them.
-export function createAbout({ getCameras, showSun, showMoon }) {
+// getCameras: gives the list of all cameras, empty until it is here. lookAt: turns the Earth to a thing (data-look), and gives true when
+// a camera must close for it. setCover: hears how much of the window this one covers, { right, bottom } in pixels.
+export function createAbout({ getCameras, lookAt, setCover }) {
   document.body.insertAdjacentHTML("beforeend", page);
   const dialog = get("about");
+  const looks = get("about-looks");
   const showTab = addTabs(dialog.querySelector("[role=tablist]"));
   get("about-films").append(...listSources(FILMS).map(makeSource));
   // undefined: nobody knows yet. null: there are no clouds.
   let cloudDay;
   let timer;
+  let isLeavingCamera = false;
 
   const showSunPlace = () => (get("about-sun").textContent = getSunPlace(new Date()));
 
@@ -45,8 +51,23 @@ export function createAbout({ getCameras, showSun, showMoon }) {
 
   function showCameras() {
     const cameras = getCameras();
-    get("about-count").textContent = cameras.length === 0 ? "" : `, ${cameras.length} in all`;
+    get("about-count").textContent =
+      cameras.length === 0
+        ? "Each one is a live camera. Press a dot, and it fills the screen."
+        : `${cameras.length} live cameras and ${FILMS.length} live videos. Press a dot, and it fills the screen.`;
     get("about-sources").replaceChildren(...listSources(cameras).map(makeSource));
+  }
+
+  function showCover() {
+    const { left, top } = dialog.getBoundingClientRect();
+    setCover(
+      left > 0 ? { right: innerWidth - left, bottom: 0 } : { right: 0, bottom: innerHeight - top },
+    );
+  }
+
+  function mark(line) {
+    looks.querySelector("[aria-current]")?.removeAttribute("aria-current");
+    line?.setAttribute("aria-current", "true");
   }
 
   function open() {
@@ -55,27 +76,68 @@ export function createAbout({ getCameras, showSun, showMoon }) {
     showSunPlace();
     timer = setInterval(showSunPlace, SECOND_MS);
     showTab(0);
-    dialog.showModal();
+    mark(null);
+    root.classList.add("is-about-open");
+    // The Earth beside it stays in use, so this is no modal window.
+    dialog.show();
+    showCover();
   }
 
-  function closeAnd(act) {
+  function close() {
+    if (!dialog.open) {
+      return;
+    }
+    clearInterval(timer);
+    // Before the focus goes back to the link, which must be there again.
+    root.classList.remove("is-about-open");
     dialog.close();
-    act();
+    setCover({ right: 0, bottom: 0 });
+  }
+
+  function press(line) {
+    mark(line);
+    isLeavingCamera = true;
+    isLeavingCamera = lookAt(line.dataset.look);
+    if (isLeavingCamera) {
+      // The camera gives the focus to the globe when it closes.
+      addEventListener(
+        "hashchange",
+        () => {
+          isLeavingCamera = false;
+          line.focus();
+        },
+        { once: true },
+      );
+    }
   }
 
   get("about-open").addEventListener("click", open);
-  get("about-close").addEventListener("click", () => dialog.close());
-  get("show-sun").addEventListener("click", () => closeAnd(showSun));
-  get("show-moon").addEventListener("click", () => closeAnd(showMoon));
-  dialog.addEventListener("close", () => clearInterval(timer));
-  // The window fills the dialog, so a click on the dialog itself is one beside the window.
-  dialog.addEventListener("click", (event) => event.target === dialog && dialog.close());
-  // Escape and the letters mean something else behind the window.
+  get("about-close").addEventListener("click", close);
+  looks.addEventListener("click", ({ target }) => {
+    const line = target.closest("[data-look]");
+    if (line !== null) {
+      press(line);
+    }
+  });
+  addEventListener("resize", () => dialog.open && showCover());
+  // The letters mean something else on the globe.
   dialog.addEventListener("keydown", (event) => event.stopPropagation());
-  // The button Back of the browser.
-  addEventListener("popstate", () => dialog.close());
+  // Escape closes it from everywhere, before the globe hears it. The search and the question about YouTube have their own.
+  addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key === "Escape" && dialog.open && !event.target.closest(HAS_OWN_ESCAPE)) {
+        event.stopPropagation();
+        close();
+      }
+    },
+    { capture: true },
+  );
+  // The button Back of the browser, or a camera that opens.
+  addEventListener("popstate", () => !isLeavingCamera && close());
 
   return {
+    isOpen: () => dialog.open,
     // day: the day of the photo of the clouds, or null without one.
     setCloudDay(day) {
       cloudDay = day;
