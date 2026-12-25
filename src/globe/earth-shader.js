@@ -22,11 +22,8 @@ uniform vec3 uSun;
 // 0.0 is the middle of January.
 uniform float uMonth;
 const float PI = 3.14159265;
-// The small copy of the map of the lights where one pixel is 80 km wide: it tells a large city from a small town.
-const float LARGE_CITY = 3.0;
-// The most light of a town and of a large city from near.
-const float TOWN_LIGHT = 0.9;
-const float LARGE_CITY_LIGHT = 0.65;
+// Nearer than this to the ground, the lights of a town lie along its streets.
+const float TOWN_UP = 0.5;
 ${NOISE}
 ${TILE_SHADER}
 float lightness(vec3 c) { return dot(c, vec3(0.3, 0.59, 0.11)); }
@@ -143,10 +140,25 @@ float readLamps(int level, vec4 at, vec2 inMap, float pixel) {
   return light;
 }
 
+// How much a place shines in the night, from 0 to 1: roofs and streets are lighter than what lies around them, and the parks and fields
+// between them are not. here: the color of the place in this part.
+float streetsAt(vec3 at, vec3 here) {
+  float around = 0.0;
+  for (int i = 0; i < 8; i++) {
+    float turn = float(i) * PI / 4.0;
+    vec2 spot = at.xy + vec2(cos(turn), sin(turn)) * (i % 2 == 0 ? 3.0 : 7.0) / TILE_PIXELS;
+    around += lightness(textureLod(uGround, vec3(clamp(spot, 0.0, 1.0), at.z), 0.0).rgb) / 8.0;
+  }
+  float cloud = smoothstep(0.55, 0.8, min(here.r, min(here.g, here.b)));
+  return mix(smoothstep(0.0, 0.4, lightness(here) / max(0.08, around) - 1.0), 0.08, cloud);
+}
+
 // Lays the sharp parts over the maps of the whole world, the finest on top. a: the lights of the cities. pixel: how much of the map
-// from north to south lies under one pixel of the screen. coarse: gets the land without the parts of Sentinel-2.
-vec4 sharpen(vec4 map, vec2 uv, float mercator, float up, vec2 pixel, float share, out vec3 coarse) {
+// from north to south lies under one pixel of the screen. isDark: a night from near, which
+// needs the streets. streets: gets where the towns shine.
+vec4 sharpen(vec4 map, vec2 uv, float mercator, float up, vec2 pixel, float share, bool isDark, out float streets) {
   vec4 land = vec4(0.0);
+  float landStreets = 0.0;
   float left = 1.0;
   for (int level = LAND_LEVELS - 1; level >= 0 && left > 0.01; level--) {
     vec4 at = findTile(level, uv, mercator);
@@ -154,11 +166,12 @@ vec4 sharpen(vec4 map, vec2 uv, float mercator, float up, vec2 pixel, float shar
       float inPart = pixel.x * LEVELS[level].y;
       vec4 part = vec4(readPart(uGround, TILE_PIXELS, at.xyz, inPart).rgb, readLamps(level, at, uv * LEVELS[level].xy, inPart));
       land += part * at.w * share * left;
+      landStreets += isDark ? streetsAt(at.xyz, part.rgb) * at.w * share * left : 0.0;
       left *= 1.0 - at.w * share;
     }
   }
   map = land + map * left;
-  coarse = map.rgb;
+  streets = 0.0;
   vec3 deep = vec3(0.0);
   left = 1.0;
   for (int level = ALL_LEVELS - 1; level >= LAND_LEVELS && left > 0.01; level--) {
@@ -166,9 +179,12 @@ vec4 sharpen(vec4 map, vec2 uv, float mercator, float up, vec2 pixel, float shar
     if (at.w > 0.0) {
       vec3 part = readPart(uGround, TILE_PIXELS, at.xyz, pixel.y * LEVELS[level].y).rgb;
       deep += likeNasa(part, map.rgb, up) * at.w * share * left;
+      streets += isDark ? streetsAt(at.xyz, part) * at.w * share * left : 0.0;
       left *= 1.0 - at.w * share;
     }
   }
+  // Where the finest land is not there yet, the light lies more softly over the town.
+  streets += max(0.05, landStreets) * left;
   return vec4(deep + map.rgb * left, map.a);
 }
 
@@ -194,12 +210,11 @@ void main() {
   float flatness = smoothstep(0.08, 0.25, facing);
   vec4 map = vec4(textureGrad(uEarth, uv, stepX, stepY).rgb, textureGrad(uLights, uv, stepX, stepY).r);
   vec2 pixel = vec2(length(vec2(dFdx(uv.y), dFdy(uv.y))), length(vec2(dFdx(mercator), dFdy(mercator))));
-  vec3 coarse;
-  map = sharpen(map, uv, mercator, up, pixel, flatness, coarse);
+  float streets;
+  map = sharpen(map, uv, mercator, up, pixel, flatness, up < TOWN_UP && height < 0.03, streets);
   vec3 clean = map.rgb;
   float sea = seaIn(clean);
   vec3 ground = groundAt(clean, n.y, near);
-  vec3 bare = ground;
   vec4 clouds = cloudsAt(uv, n.y, sea, stepX, stepY);
   // Where the photo shows, it has the real snow in it.
   float photoHere = textureGrad(uPhoto, uv, stepX, stepY).a * uPhotoShare;
@@ -240,31 +255,20 @@ void main() {
   lamps *= smoothstep(0.03, -0.13, height) * (1.0 - 0.5 * cover) * smoothstep(0.02, 0.45, facing);
   // From near the land carries the night, in the light of a full moon.
   float moon = smoothstep(0.6, 0.12, up);
-  // How much of the wide land around a place is lit: 1 in a large city, and 0 around a small town.
-  float large = smoothstep(0.05, 0.25, textureLod(uLights, uv, LARGE_CITY).r) * moon;
-  // Snow, and the clouds that are left in the land, would make a town white. So there the bare ground carries the night, never lighter
-  // than a roof.
-  vec3 dark = mix(ground, min(bare, vec3(mix(0.6, 0.42, large))), smoothstep(0.05, 0.3, map.a)) * (1.0 - 0.45 * large);
-  vec3 pale = pow(max(vec3(0.0), mix(vec3(lightness(dark)), dark, 0.45)), vec3(0.8));
+  float town = smoothstep(TOWN_UP, 0.18, up);
+  vec3 pale = pow(max(vec3(0.0), mix(vec3(lightness(ground)), ground, 0.45)), vec3(0.8));
   vec3 moonlit = pale * vec3(0.2, 0.28, 0.43) * mix(1.0, 0.45, sea) * (0.7 + 0.5 * near) + vec3(0.006, 0.012, 0.03);
   night = mix(night, moonlit, moon);
-  // The map of the lights has only 1 pixel for 2 km. So from near only the core of a town glows, and the ground breaks it up: roofs and
-  // streets are light, forests and water stay dark.
-  float detail = lightness(clean) / max(0.04, lightness(coarse));
-  float built = clamp(pow(detail, 2.5), 0.1, 2.2) * mix(0.35, 1.0, smoothstep(0.1, 0.4, lightness(clean))) * (1.0 - 0.8 * sea);
-  // The glow falls evenly on the way down, from 0 at a height of 0.45 to 1 at 0.03.
-  float down = 1.0 - clamp(log(up / 0.03) / log(15.0), 0.0, 1.0);
-  float core = smoothstep(mix(0.05, 0.44, down), mix(0.7, 0.62, down), map.a) * mix(0.95, 0.28, down);
-  // A cloud that is left in the land glows as the roofs around it.
-  built = mix(built, 1.3, smoothstep(0.5, 0.75, min(clean.r, min(clean.g, clean.b))));
-  float glow = core * built;
-  // The brightest roofs end in a soft shoulder. A large city is dim, and its streets and
-  // rivers are dark lines in it.
-  glow = min(glow, mix(glow, TOWN_LIGHT * (1.0 - exp(-glow / TOWN_LIGHT)), smoothstep(0.5, 1.0, glow)));
-  float dim = smoothstep(0.1, 1.0, map.a) * mix(1.1, LARGE_CITY_LIGHT, down) * (1.0 - exp(-0.4 * pow(built, 1.5)));
-  core = mix(glow, dim, large) * smoothstep(0.03, -0.13, height);
-  lamps = mix(lamps, core, moon);
-  night += mix(vec3(1.0, 0.7, 0.4), mix(vec3(1.0, 0.8, 0.5), vec3(1.0, 0.7, 0.38), large), moon) * lamps + vec3(0.35, 0.4, 0.4) * lamps * lamps * (1.0 - 0.7 * moon);
+  night += (vec3(1.0, 0.7, 0.4) * lamps + vec3(0.35, 0.4, 0.4) * lamps * lamps) * (1.0 - town);
+  // The map of the lights has only 1 pixel for 2 km. So from near it only says how much light there is, with no edge, and the streets
+  // and roofs of the fine land carry it. It is brighter in the middle of a city, and falls to a third on the way down.
+  float around = textureLod(uLights, uv, 2.5).r;
+  float glow = pow(map.a, 1.5) * mix(0.4, 1.4, smoothstep(0.0, 0.55, around));
+  glow *= smoothstep(0.03, -0.13, height) * (1.0 - sea) * mix(0.35, 1.0, smoothstep(0.03, 0.35, up));
+  float streetLight = glow * (0.14 + 4.5 * streets);
+  // Moonlight between the lamps would mix with them to violet.
+  night *= 1.0 - 0.6 * smoothstep(0.0, 1.0, map.a + around) * town;
+  night += (vec3(1.0, 0.6, 0.25) * streetLight + vec3(0.3, 0.32, 0.2) * streetLight * streetLight) * town;
 
   vec3 c = mix(night, lit, day);
   c += twilightAt(height) * (0.3 + 0.3 * cover + 0.5 * pow(1.0 - facing, 2.0));
