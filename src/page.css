@@ -834,6 +834,11 @@ button:focus-visible .tip {
   opacity: 1;
 }
 
+/* On a phone on its side what opens here reaches the shade under the words, and stands over it. */
+#yours:has([aria-expanded="true"]) {
+  z-index: 1;
+}
+
 /* The Earth or a bright picture lies under it. */
 #yours::before {
   position: absolute;
@@ -852,46 +857,118 @@ button:focus-visible .tip {
   display: none;
 }
 
-/* One frame with three parts, and the chosen one is lit. */
+/* The filter says only what shows now. It ends at the star, so a longer word grows to the left and moves nothing. */
 #kinds {
-  display: flex;
-  box-sizing: border-box;
-  height: var(--row);
-  padding: 0.1875rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--button);
+  position: relative;
 }
 
-#kinds button {
+#kinds-count,
+#kinds b {
+  color: var(--quiet);
+  font-weight: inherit;
+}
+
+#kinds-button svg {
+  width: 1rem;
+  height: 1rem;
+  margin: 0 -0.1875rem 0 -0.125rem;
+  transition: rotate 150ms ease-out;
+}
+
+#kinds-button[aria-expanded="true"] {
+  background: var(--panel);
+}
+
+#kinds-button[aria-expanded="true"] svg {
+  rotate: 180deg;
+}
+
+/* The options hang under it, over the globe, with the same right edge. */
+#kinds-options {
+  position: absolute;
+  inset: calc(100% + 0.5rem) 0 auto auto;
+  display: grid;
+  box-sizing: border-box;
+  min-width: max(100%, 12.5rem);
+  padding: 0.375rem;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--panel);
+  color: var(--text);
+  pointer-events: auto;
+  transition:
+    opacity 200ms ease-out,
+    translate 200ms ease-out;
+}
+
+@starting-style {
+  #kinds-options {
+    opacity: 0;
+    translate: 0 -0.375rem;
+  }
+}
+
+#kinds-options[hidden] {
+  display: none;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 120ms ease-out,
+    display 120ms allow-discrete;
+}
+
+#kinds-options button {
   display: flex;
   align-items: center;
-  padding: 0 0.75rem;
+  gap: 0.5rem;
+  min-height: var(--row);
+  padding: 0 0.75rem 0 0.625rem;
   border: 0;
-  border-radius: 999px;
+  border-radius: 0.875rem;
   background: none;
-  color: var(--quiet);
+  color: inherit;
   font: inherit;
   white-space: nowrap;
   cursor: pointer;
-  pointer-events: auto;
 }
 
-#kinds b {
-  margin-left: 0.375rem;
-  font-weight: inherit;
-  opacity: 0.75;
+#kinds-options button:focus-visible {
+  outline-offset: -2px;
 }
 
-#kinds [aria-pressed="true"] {
+#kinds-options b {
+  margin-left: auto;
+  padding-left: 1rem;
+}
+
+#kinds-options svg {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: var(--camera-dot);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  visibility: hidden;
+}
+
+/* The one that shows now is lit, and has a check. */
+#kinds-options [aria-pressed="true"] {
   background: rgb(90 180 255 / 0.2);
-  color: var(--text);
-  cursor: default;
+}
+
+#kinds-options [aria-pressed="true"] svg {
+  visibility: visible;
+}
+
+#kinds-options button:active {
+  background: var(--button-hover);
 }
 
 @media (hover: hover) {
-  #kinds button:hover {
-    color: var(--text);
+  #kinds-options [aria-pressed="false"]:hover {
+    background: var(--button-hover);
   }
 }
 

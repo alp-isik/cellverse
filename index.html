@@ -64,16 +64,33 @@
 
       <div id="yours">
         <p id="live-count" class="for-globe" aria-hidden="true"></p>
-        <div id="kinds" class="for-globe" role="group" aria-label="What the dots show">
-          <button id="show-all" type="button" aria-pressed="true" aria-keyshortcuts="V">
-            All <b></b>
+        <div id="kinds" class="for-globe">
+          <button
+            id="kinds-button"
+            class="button"
+            type="button"
+            aria-expanded="false"
+            aria-controls="kinds-options"
+            aria-keyshortcuts="V"
+          >
+            <span id="kinds-name"></span>
+            <span id="kinds-count"></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
           </button>
-          <button id="show-pictures" type="button" aria-pressed="false" aria-keyshortcuts="V">
-            Cameras <b></b>
-          </button>
-          <button id="show-films" type="button" aria-pressed="false" aria-keyshortcuts="V">
-            Live<span class="for-wide"> videos</span> <b></b>
-          </button>
+          <div id="kinds-options" role="group" aria-label="What the dots show" hidden>
+            <button id="show-all" type="button" aria-pressed="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              All <b></b>
+            </button>
+            <button id="show-pictures" type="button" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              Cameras <b></b>
+            </button>
+            <button id="show-films" type="button" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              Live videos <b></b>
+            </button>
+          </div>
         </div>
         <div id="saved" class="for-globe">
           <button

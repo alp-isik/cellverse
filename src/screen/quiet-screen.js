@@ -8,6 +8,7 @@ const MOVE_PIXELS = 4;
 // The link over a camera picture is no button that someone looks for: the mouse may rest on it.
 const PICTURE_LINK = "#picture-link";
 const CONTROLS = `a:not(${PICTURE_LINK}), button, input, [role=option]`;
+const OPEN_PANEL = "dialog[open], #kinds-options:not([hidden])";
 
 const { body } = document;
 const searchText = document.getElementById("search-text");
@@ -26,7 +27,7 @@ export function createQuietScreen({ isTour, isLoading, onRest }) {
   function isBusy() {
     const { activeElement: focused } = document;
     const isSearching = focused === searchText || searchText.value !== "";
-    const hasPanel = document.querySelector("dialog[open]") !== null;
+    const hasPanel = document.querySelector(OPEN_PANEL) !== null;
     const isFromKeyboard = focused.tabIndex >= 0 && focused.matches(":focus-visible");
     // A finger leaves its hover on the button.
     const underMouse = isMouse ? document.querySelector(`:is(${CONTROLS}):hover`) : null;
