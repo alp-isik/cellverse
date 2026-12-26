@@ -191,6 +191,72 @@ const COUNTRIES = {
       isImageOnly: true,
     }),
   },
+  spain: {
+    loadRows: () => import("./spain.json"),
+    box: { south: 35.8, north: 43.8, west: -9.3, east: 4.4 },
+    getZone: () => "Europe/Madrid",
+    source: {
+      name: "Dirección General de Tráfico (DGT), Spain",
+      link: "https://nap.dgt.es/dataset/camaras-dgt",
+      license: "CC BY",
+      licenseLink: "https://creativecommons.org/licenses/by/4.0/",
+    },
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://etraffic.dgt.es/camarasEtraffic/${id}.jpg`,
+      isImageOnly: true,
+      cardWidth: 639,
+    }),
+  },
+  malaga: {
+    loadRows: () => import("./malaga.json"),
+    box: { south: 36.6, north: 36.8, west: -4.6, east: -4.3 },
+    getZone: () => "Europe/Madrid",
+    source: {
+      name: "Ayuntamiento de Málaga",
+      link: "https://datosabiertos.malaga.eu/dataset/camaras-de-trafico",
+      license: "CC BY-SA 4.0",
+      licenseLink: "https://creativecommons.org/licenses/by-sa/4.0/",
+    },
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://ctraficomovilidad.malaga.eu/recursos/movilidad/camaras_trafico/${id}.jpg`,
+      isImageOnly: true,
+    }),
+  },
+  "new-south-wales": {
+    loadRows: () => import("./new-south-wales.json"),
+    box: { south: -37.6, north: -28.1, west: 141, east: 153.7 },
+    getZone: () => "Australia/Sydney",
+    source: {
+      name: "Transport for NSW",
+      link: "https://opendata.transport.nsw.gov.au/dataset/live-traffic-cameras",
+      license: "CC BY",
+      licenseLink: "https://creativecommons.org/licenses/by/4.0/",
+    },
+    // id: such as "kent_street_sydney".
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://webcams.transport.nsw.gov.au/livetraffic-webcams/cameras/${id}.jpeg`,
+      isImageOnly: true,
+    }),
+  },
+  calgary: {
+    loadRows: () => import("./calgary.json"),
+    box: { south: 50.8, north: 51.3, west: -114.4, east: -113.8 },
+    getZone: () => "America/Edmonton",
+    source: {
+      name: "City of Calgary. Contains information licensed under the Open Government Licence – City of Calgary",
+      link: "https://data.calgary.ca/d/k7p9-kppz",
+      license: "OGL - City of Calgary",
+      licenseLink: "https://data.calgary.ca/d/u45n-7awa",
+    },
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://trafficcam.calgary.ca/loc${id}.jpg`,
+      isImageOnly: true,
+    }),
+  },
 };
 
 const START = "road-";
