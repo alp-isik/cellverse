@@ -3,8 +3,8 @@
 //
 // The questions go to our small server part (windy/worker.js), because the key of Windy may not be in the page.
 
-// The address of the Worker online, without a stroke at its end. As long as it is empty, the app that is online shows no webcams of Windy.
-const ONLINE = "";
+// The address of the Worker online, without a stroke at its end. With "" the app that is online shows no webcams of Windy.
+const ONLINE = "https://meanwhile-windy.alp-183.workers.dev";
 export const WINDY_SERVICE = import.meta.env.MODE === "development" ? "/windy-service" : ONLINE;
 
 const START = "windy-";

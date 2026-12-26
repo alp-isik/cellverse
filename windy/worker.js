@@ -93,7 +93,8 @@ async function askWindy(question, key) {
     return answerWith(404);
   }
   if (!response.ok) {
-    return answerWith(502);
+    // 401: the key is wrong.
+    return answerWith(502, null, { "x-windy-status": String(response.status) });
   }
   const content = readAnswer(await response.json());
   return content === null
