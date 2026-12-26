@@ -16,7 +16,7 @@
 - Live video with no YouTube on it: look for more cameras with an open stream of their own (HLS) that a page may play. A camera takes it as `video`.
 - Live video: the space station (`1NnJYU17ulc`). It has no fixed place, so it needs a dot that moves.
 
-1. **More cameras of the world.** 297 stand outside of Finland, 97 of them from foto-webcam.eu, 19 in Japan and many in North America. The mainland of Africa has none. A camera comes in only when a person would look at it for a minute: no field, no wall of leaves, no pole in the way, no road. Big cities have two. One camera is one entry in a file of `src/cameras/world/`. A source with many cameras gets its own folder, as Finland and foto-webcam.eu have.
+1. **More cameras of the world.** The numbers stand in `src/cameras/counts.json`. The mainland of Africa has hardly any. A camera comes in only when a person would look at it for a minute: no field, no wall of leaves, no pole in the way, no road. Big cities have two. One camera is one entry in a file of `src/cameras/world/`. A source with many cameras gets its own folder, as Finland and foto-webcam.eu have.
 2. **Now that it is online:** a real phone, Safari and Firefox.
 
 ## Next
