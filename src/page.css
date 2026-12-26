@@ -117,6 +117,11 @@ a {
   cursor: none;
 }
 
+/* A press opens the dot that stands out. */
+#globe.is-on-dot {
+  cursor: pointer;
+}
+
 #globe.is-held {
   cursor: grabbing;
 }
@@ -171,6 +176,11 @@ a {
   content: "";
 }
 
+/* The dot of a camera lies there. */
+#names span.is-at-dot::before {
+  visibility: hidden;
+}
+
 /* On the globe: a shade along the lower edge, so the credits read well over white clouds. In space nobody sees it. */
 body:not(.is-in-camera) #camera::before {
   position: absolute;
@@ -221,6 +231,29 @@ body:not(.is-in-camera) #camera::before {
 
 #place-label.is-left > span {
   left: -18px;
+}
+
+/* Next to the dot that a press would open, in a frame as all facts. */
+#place-label.is-for-dot {
+  max-width: min(22rem, 100vw - 1.5rem);
+  padding: 0.35rem 0.7rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: rgb(8 14 28 / 0.82);
+  font-size: 0.875rem;
+  text-shadow: none;
+}
+
+#place-label.is-for-dot > span {
+  position: static;
+  color: var(--quiet);
+}
+
+#place-label.is-for-dot > span:first-child {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 0.9375rem;
+  text-overflow: ellipsis;
 }
 
 /* ---------- The camera ---------- */

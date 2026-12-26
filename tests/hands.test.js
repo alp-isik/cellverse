@@ -32,6 +32,7 @@ beforeEach(() => {
     follow: vi.fn(),
     leave: vi.fn(),
     press: vi.fn(),
+    touch: vi.fn(),
     pointWithKey: vi.fn(),
   };
   const globe = {
@@ -56,13 +57,13 @@ beforeEach(() => {
   );
 });
 
-function send(type, pointerId, clientX, clientY = 0, atMs = 0) {
+function send(type, pointerId, clientX, clientY = 0, atMs = 0, pointerType = "mouse") {
   const event = Object.assign(new Event(type), {
     pointerId,
     clientX,
     clientY,
     button: 0,
-    pointerType: "mouse",
+    pointerType,
   });
   Object.defineProperty(event, "timeStamp", { value: atMs });
   canvas.dispatchEvent(event);
@@ -77,6 +78,35 @@ test("a press that does not move is a click, and a drag turns the globe", () => 
   send("pointerup", 1, 150);
   expect(events.press).toHaveBeenCalledTimes(1);
   expect(view.longitude).toBeCloseTo(-5);
+});
+
+const touch = (type, pointerId, x) => send(type, pointerId, x, 0, 0, "touch");
+
+test("a finger shows what it would open, and opens it when it goes up", () => {
+  touch("pointerdown", 1, 100);
+  expect(events.touch).toHaveBeenLastCalledWith(100, 0);
+  touch("pointermove", 1, 103);
+  expect(events.touch).toHaveBeenLastCalledWith(103, 0);
+  expect(events.press).not.toHaveBeenCalled();
+  touch("pointerup", 1, 103);
+  expect(events.press).toHaveBeenCalledWith(103, 0, true);
+});
+
+test("a drag of the finger opens nothing and shows nothing more", () => {
+  touch("pointerdown", 1, 100);
+  touch("pointermove", 1, 140);
+  expect(events.leave).toHaveBeenCalledTimes(1);
+  touch("pointerup", 1, 140);
+  expect(events.press).not.toHaveBeenCalled();
+});
+
+test("a second finger opens nothing and shows nothing more", () => {
+  touch("pointerdown", 1, 100);
+  touch("pointerdown", 2, 200);
+  expect(events.leave).toHaveBeenCalledTimes(1);
+  touch("pointerup", 2, 200);
+  touch("pointerup", 1, 100);
+  expect(events.press).not.toHaveBeenCalled();
 });
 
 test("when the Earth moves aside, a mouse that rests points at the place that is under it then", () => {

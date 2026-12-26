@@ -137,7 +137,13 @@ vi.mock("../src/screen/kind-switch.js", () => ({
   },
 }));
 vi.mock("../src/screen/pointing.js", () => ({
-  createPointing: () => ({ leave() {}, isOnDot: () => false }),
+  createPointing: () => ({
+    leave() {},
+    hold() {},
+    letGo() {},
+    listsHaveChanged() {},
+    isOnDot: () => false,
+  }),
 }));
 vi.mock("../src/screen/quiet-screen.js", () => ({ createQuietScreen: () => ({ wake() {} }) }));
 vi.mock("../src/screen/sun-line.js", () => ({ startSunLine() {} }));

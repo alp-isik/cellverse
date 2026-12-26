@@ -1,6 +1,7 @@
 // The dots of the webcams of Windy, for the part of the globe in the window. They come when the view rests, and only from near. Each
 // rest adds the new ones as dots of their own, that give way to all dots before them, so nothing that shows already moves.
 import { createCameras } from "../cameras/cameras.js";
+import { chooseInParts } from "../globe/dots/dot-parts.js";
 import { joinPoints } from "../globe/sphere.js";
 import { chooseBoxes } from "./boxes.js";
 
@@ -36,13 +37,14 @@ function keepNear(points, around) {
 }
 
 // mayShow(): false in a camera, or while only live videos show. getPointsBefore(): the points of all other dots.
-// addDots(cameras, inFront): as in ../globe/dots/road-dots.js. onChange(): there are other webcams now.
+// addDots(cameras, inFront): as in createCameraDots() in ../globe/dots/camera-dots.js. onChange(): there are other webcams now.
 export function createWindyDots(globe, windy, { mayShow, getPointsBefore, addDots, onChange }) {
   // { start, cameras, dots } of each rest.
   let parts = [];
   let cameras = createCameras([]);
   let isShown = false;
-  let isSaved = () => false;
+  // What showSaved() heard last, for the dots that come after it.
+  let saved = [() => false, []];
   let timer = null;
   let retry;
   let lookCount = 0;
@@ -63,7 +65,7 @@ export function createWindyDots(globe, windy, { mayShow, getPointsBefore, addDot
     const fresh = createCameras(found);
     const own = joinPoints(getPointsBefore(), cameras.points);
     const dots = addDots(fresh, keepNear(own, fresh.points));
-    dots.showSaved(isSaved);
+    dots.showSaved(...saved);
     dots.setOn(isShown);
     parts.push({ cameras: fresh, dots });
     for (const old of parts.slice(0, -MOST_PARTS)) {
@@ -148,10 +150,10 @@ export function createWindyDots(globe, windy, { mayShow, getPointsBefore, addDot
     hasDots: () => isShown && parts.length > 0,
     dots: {
       setVisible: (isVisible) => parts.forEach(({ dots }) => dots.setVisible(isVisible)),
-      growNear: (place) => parts.forEach(({ dots }) => dots.growNear(place)),
-      showSaved(nextIsSaved) {
-        isSaved = nextIsSaved;
-        parts.forEach(({ dots }) => dots.showSaved(isSaved));
+      choose: (index, point) => chooseInParts(parts, index, point),
+      showSaved(...next) {
+        saved = next;
+        parts.forEach(({ dots }) => dots.showSaved(...saved));
       },
       isShown(index) {
         const part = parts.findLast(({ start }) => start <= index);

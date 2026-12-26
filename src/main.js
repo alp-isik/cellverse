@@ -30,7 +30,7 @@ import { addHands } from "./globe/hands.js";
 import { getLook } from "./globe/looks.js";
 import { createPlus } from "./globe/plus.js";
 import { createSpace } from "./globe/sky/space.js";
-import { DEGREES, EARTH_KM, joinPoints } from "./globe/sphere.js";
+import { DEGREES, EARTH_KM, joinPoints, toPoints } from "./globe/sphere.js";
 import { createTurn } from "./globe/turn.js";
 import { createNames } from "./places/names.js";
 import { loadPlaces } from "./places/places.js";
@@ -272,7 +272,7 @@ function followAddress() {
     if (!isInKind) {
       showKind(isFilm(camera) ? "films" : "pictures");
     }
-    pointing.leave();
+    pointing.hold(camera);
     mark.putOn(null);
     savedPanel.close();
     if (!isHere) {
@@ -280,6 +280,7 @@ function followAddress() {
     }
   } else {
     cameraView.close();
+    pointing.letGo();
     if (isWaitingForList(id)) {
       showNoCameras();
     } else {
@@ -354,13 +355,29 @@ function showKind(nextKind) {
   for (const [name, { dots }] of Object.entries(kinds)) {
     dots.setVisible(name === kind);
   }
+  const isSame = lists.cameras === kinds[kind].cameras;
+  Object.assign(lists, kinds[kind]);
   showMore();
-  if (lists.cameras === kinds[kind].cameras) {
+  if (isSame) {
     return;
   }
-  Object.assign(lists, kinds[kind]);
   nextCamera.forget();
   search.camerasHaveChanged();
+}
+
+// By place: how far its nearest camera is, in degrees. Also of one without a dot: then the dot of another one is as near.
+const cameraWays = new Map();
+
+function getCameraWay(place) {
+  if (lists.cameras === null) {
+    return Infinity;
+  }
+  if (!cameraWays.has(place)) {
+    const seen = [lists, ...lists.more].filter((one) => one !== more.windy || one.hasDots());
+    const all = seen.map(({ cameras }) => ({ cameras }));
+    cameraWays.set(place, findNearestOfAll(all, place).km / EARTH_KM / DEGREES);
+  }
+  return cameraWays.get(place);
 }
 
 // The dots around the best ones, of the kind that shows.
@@ -369,6 +386,8 @@ function showMore() {
   for (const one of Object.values(more)) {
     one?.dots.setVisible(lists.more.includes(one));
   }
+  cameraWays.clear();
+  pointing.listsHaveChanged();
   showWindyCredit();
 }
 
@@ -542,11 +561,17 @@ function startWindy() {
     mayShow: () => areOurListsHere && kind !== "films" && cameraView.getCamera() === null,
     getPointsBefore: getPointsBeforeWindy,
     addDots: (cameras, inFront) => addDots(cameras, "road", inFront).dots,
-    onChange: showWindyCredit,
+    onChange: hearWindyDots,
   });
-  more.windy.dots.showSaved(savedList.has);
   savedList.onChange(keepSavedWindy);
+  showSavedDots();
   showMore();
+}
+
+function hearWindyDots() {
+  showWindyCredit();
+  cameraWays.clear();
+  pointing.listsHaveChanged();
 }
 
 // As long as one of their dots shows, Windy asks for its words.
@@ -702,11 +727,10 @@ onKey("t", () => document.getElementById("tour").click());
 // ---------- The saved cameras ----------
 
 function showSavedDots() {
-  for (const { dots } of Object.values(kinds)) {
-    dots.showSaved(savedList.has);
-  }
-  for (const one of Object.values(more)) {
-    one?.dots.showSaved(savedList.has);
+  const saved = savedList.getAddresses().map(findCamera);
+  const points = toPoints(saved.filter((camera) => camera !== null));
+  for (const one of [...Object.values(kinds), ...Object.values(more)]) {
+    one?.dots.showSaved(savedList.has, points);
   }
 }
 
@@ -893,9 +917,8 @@ async function startPlaces() {
   const getFixedBoxes = followFixedBoxes(
     document.querySelectorAll("#words, #controls, #corner, #yours, #about"),
   );
-  createNames(document.getElementById("names"), globe, lists.places, () =>
-    [...getFixedBoxes(), getLabelBox()].filter((box) => box !== null),
-  );
+  const getTaken = () => [...getFixedBoxes(), getLabelBox()].filter((box) => box !== null);
+  createNames(document.getElementById("names"), globe, lists.places, getTaken, getCameraWay);
 }
 
 // A part that does not come never stops the others.
