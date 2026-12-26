@@ -875,16 +875,25 @@ button:focus-visible .tip {
   }
 }
 
+/* The place, and how far it is. A long place gives way, never the distance. */
 #walk .tip {
-  max-width: 18rem;
-}
+  display: flex;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  max-width: 20rem;
 
-#walk .tip > span {
-  display: inline-block;
-  overflow: hidden;
-  max-width: 15.5rem;
-  text-overflow: ellipsis;
-  vertical-align: bottom;
+  & > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  & > b {
+    font-weight: inherit;
+  }
+
+  & > kbd {
+    margin: 0;
+  }
 }
 
 #walk-message {

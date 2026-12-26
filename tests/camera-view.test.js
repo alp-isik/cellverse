@@ -254,6 +254,33 @@ test("a camera with a new picture every 30 minutes in the dark is asked again on
   expect(pictures.getNewPicture).toHaveBeenCalledTimes(1);
 });
 
+test("from camera to camera the globe never shows and takes no press, also when the next one is down", async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("Image", ReadyImage);
+  const IN_PLACE = { ...AT_ONCE, isInPlace: true };
+  const { toggle, remove } = elements.camera.classList;
+  const old = { classList: { add: vi.fn() }, remove: vi.fn() };
+  elements["camera-room"].children = [old];
+  pictures.getFullPicture.mockRejectedValue(new Error("down"));
+  cameraView.open(CAMERA, IN_PLACE);
+  expect(toggle).toHaveBeenLastCalledWith("hides-globe", true);
+  // The picture before stays until the next one is there, or does not come.
+  expect(old.remove).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(3_000);
+  expect(old.remove).toHaveBeenCalled();
+  expect(elements.globe.inert).toBe(true);
+  expect(words.showNote).toHaveBeenLastCalledWith(expect.stringContaining("No picture right now"));
+
+  // The walk goes on with the next press.
+  pictures.getFullPicture.mockResolvedValue({ address: "b.jpg", takenAtMs: 0, loadedAtMs: 0 });
+  cameraView.open({ ...CAMERA, id: "ekenas" }, IN_PLACE);
+  await vi.advanceTimersByTimeAsync(1_000);
+  expect(elements.camera.dataset.shows).toBe("full");
+  cameraView.close();
+  expect(remove).toHaveBeenCalledWith("hides-globe");
+  expect(elements.globe.inert).toBe(false);
+});
+
 test("the link over a picture comes with the picture, and goes with it", async () => {
   vi.useFakeTimers();
   vi.stubGlobal("Image", ReadyImage);

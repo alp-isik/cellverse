@@ -23,11 +23,11 @@ function formatStep(km) {
 // Farther away than this the name of the town says more than the spot.
 const TOWN_KM = 10;
 
-// "Bergen, 300 km", and in the same town the spot: "Bygdøy, 2 km".
-export function describeStep(from, to) {
+// { name: "Bergen", way: "300 km" }, and in the same town the spot: { name: "Bygdøy", way: "2 km" }.
+function describeStep(from, to) {
   const { km } = findNearest(toPoints([to]), from);
   const name = to.name === from.name || km < TOWN_KM ? to.spot : to.name;
-  return `${name}, ${formatStep(km)}`;
+  return { name, way: formatStep(km) };
 }
 
 const loadPicture = (camera) => getFullPicture(camera).catch(() => {});
@@ -42,8 +42,9 @@ export function createWalkButtons({ getLists, getCamera, goTo, isWaiting }) {
   const walk = createWalk(getLists, (camera) => !hasNoFilms || !isFilm(camera) || hasYoutubeYes());
   let ahead = null;
 
-  function createArrow(button, words, step) {
+  function createArrow(button, labels, step) {
     const place = button.querySelector(".tip span");
+    const way = button.querySelector(".tip b");
     let camera = null;
     button.addEventListener("pointerenter", () => camera !== null && loadPicture(camera));
     button.addEventListener("focus", () => camera !== null && loadPicture(camera));
@@ -57,10 +58,14 @@ export function createWalkButtons({ getLists, getCamera, goTo, isWaiting }) {
       getCamera: () => camera,
       show(next) {
         camera = next;
-        const text = camera === null ? "" : describeStep(getCamera(), camera);
-        place.textContent = text;
+        const here = camera === null ? null : describeStep(getCamera(), camera);
+        place.textContent = here?.name;
+        way.textContent = here?.way;
         button.setAttribute("aria-disabled", camera === null);
-        button.setAttribute("aria-label", camera === null ? words.none : `${words.to} ${text}`);
+        button.setAttribute(
+          "aria-label",
+          camera === null ? labels.none : `${labels.to} ${here.name}, ${here.way}`,
+        );
       },
     };
   }
@@ -72,12 +77,11 @@ export function createWalkButtons({ getLists, getCamera, goTo, isWaiting }) {
   );
   const back = createArrow(get("walk-back"), { to: "Back to", none: "The walk starts here" }, -1);
 
-  // When other lists show.
+  // When other lists show. On the globe there is no walk, and the keys do nothing.
   function update() {
-    if (getCamera() !== null) {
-      next.show(walk.findNext());
-      back.show(walk.getBefore());
-    }
+    const isInCamera = getCamera() !== null;
+    next.show(isInCamera ? walk.findNext() : null);
+    back.show(isInCamera ? walk.getBefore() : null);
   }
 
   // For a new camera on the screen, or the globe.

@@ -1,7 +1,7 @@
 // Which cameras share one dot, with places whose way apart is known. The gaps are the real ones, as the dots work them out.
 import { expect, test } from "vitest";
 import { createCameras } from "../src/cameras/cameras.js";
-import { findCamerasHere, getNextHere } from "../src/cameras/cameras-here.js";
+import { findCamerasHere } from "../src/cameras/cameras-here.js";
 import { getGaps } from "../src/globe/dots/dot-gaps.js";
 import { joinPoints } from "../src/globe/sphere.js";
 
@@ -32,14 +32,6 @@ test("the cameras of one spot share a dot, over all lists, and each one gives th
     expect(getIds(lists, camera)).toEqual(["harbor", "square", "road"]);
   }
   expect(getIds(lists, FAR)).toEqual(["far"]);
-});
-
-test("the next one goes round and round", () => {
-  const here = [HARBOR, SQUARE, ROAD];
-  expect(getNextHere(here, HARBOR)).toBe(SQUARE);
-  expect(getNextHere(here, SQUARE)).toBe(ROAD);
-  // A list that came again holds the same camera as another object.
-  expect(getNextHere(here, { ...ROAD })).toBe(HARBOR);
 });
 
 test("only the lists that show count, and any of them may be missing", () => {

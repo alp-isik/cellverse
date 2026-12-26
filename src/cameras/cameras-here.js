@@ -53,9 +53,3 @@ export function findCamerasHere(lists, camera) {
   const here = around.filter((one) => findDot(withDot, one.point) === dot);
   return dot !== null && listed ? here.map((one) => one.camera) : [camera];
 }
-
-// The one after this camera, and after the last one the first one again.
-export function getNextHere(here, camera) {
-  const index = here.findIndex(({ id }) => id === camera.id);
-  return here[(index + 1) % here.length];
-}

@@ -10,7 +10,8 @@ A calm window on the entire world, like a screensaver: clean live camera views, 
 - The sun and the moon stand where they really are, and the moon has the phase of this moment. Turn the globe to find them, or press **The sun** or **The moon** in **About**.
 - Each light blue dot is a live camera. Where many stand close, the dots get smaller, and they grow as you come closer. The one that a click or a tap opens has a white ring, with its name next to it. They stand at volcanoes in Hawaii, Alaska, Japan and New Zealand, by the red cliffs of Arizona, on the rivers and in the national parks of the United States, at the telescopes of Chile, above the clouds of Tenerife, in the Alps and the Pyrenees, on Svalbard, at the South Pole, and by the lakes, islands and fells of Finland. More follow.
 - Smaller dots fill the rest of the globe: plain live videos of squares, coasts, railways and ski lifts, and the road cameras of whole countries. A search for a town opens the best view of it, else the nearest of these. Random and the tour never go there.
-- Cameras that stand on the same spot share one dot, and its label says how many there are. In the camera an arrow (or the `N` key) goes to the next one there, round and round.
+- Cameras that stand on the same spot share one dot, and its label says how many there are. In the camera the arrows go to these first.
+- Walk from camera to camera: in a camera the two arrows (or the Left and Right keys) go to the nearest one you have not seen, and back. The walk fills the town first, then goes wider.
 - Closer still, more dots come in from the 67,000 webcams of Windy, for the part of the globe in the window. They open in the player of Windy, with the pictures of the last 24 hours.
 - Drag the globe or throw it, and zoom with the wheel or two fingers. It stays sharp down to about 190 km over the ground.
 - The search (the `/` key works everywhere) finds every country and 65,000 places. A place without a camera shows its clock and its weather.
@@ -19,7 +20,7 @@ A calm window on the entire world, like a screensaver: clean live camera views, 
 - The star at the top right of a camera saves it, only in your browser. On the globe the same star has the number of saved ones and lists them with their picture, the time and the temperature there, and **Play these** makes a tour of them.
 - After 10 quiet seconds the buttons go away, and only the picture stays, with its place and its clock. Move the mouse, and they are back.
 - **About**, at the bottom right, opens beside the Earth: press a line, and the Earth turns to it. It also tells how it came to be, and who made what.
-- Keyboard: the arrow keys turn, `+` and `-` zoom, Enter opens the camera in the middle, `R` a random one, `T` plays the tour, `S` saves the camera, `V` changes to live video, Escape goes back.
+- Keyboard: the arrow keys turn the globe and walk from camera to camera, `+` and `-` zoom, Enter opens the camera in the middle, `R` a random one, `T` plays the tour, `S` saves the camera, `V` changes to live video, Escape goes back.
 
 ## How it is built
 

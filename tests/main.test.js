@@ -28,8 +28,9 @@ vi.mock("../src/globe/earth/earth.js", () => ({
 }));
 vi.mock("../src/cameras/camera-view.js", () => ({
   createCameraView: () => ({
-    open(camera) {
+    open(camera, how) {
       parts.shown = camera;
+      parts.how = how;
       parts.opened += 1;
     },
     close: () => (parts.shown = null),
@@ -37,6 +38,7 @@ vi.mock("../src/cameras/camera-view.js", () => ({
     skip() {},
     leaveForGlobe: () => false,
     renew() {},
+    isWaiting: () => false,
   }),
 }));
 vi.mock("../src/cameras/cameras.js", async (importOriginal) => {
@@ -124,7 +126,8 @@ vi.mock("../src/windy/windy.js", async (importOriginal) => ({
     return parts.windyService;
   },
 }));
-vi.mock("../src/places/places.js", () => ({
+vi.mock("../src/places/places.js", async (importOriginal) => ({
+  ...(await importOriginal()),
   loadPlaces: async () => ({ all: [], addSmall: async () => true }),
 }));
 vi.mock("../src/films/film-screen.js", () => ({
@@ -269,6 +272,10 @@ function makeElement() {
     returnValue: "",
     classList: { add() {}, remove() {}, toggle() {}, contains: () => true },
     focus: vi.fn(),
+    click: () => element.dispatchEvent(new Event("click")),
+    attributes: {},
+    setAttribute: (name, value) => (element.attributes[name] = value),
+    querySelector: () => ({}),
     contains: (other) => other === element,
     showModal() {
       element.open = true;
@@ -695,47 +702,111 @@ test("a town opens a plain live video, after the question, and a best camera com
   expect(parts.shown).toBe(CAMERA);
 });
 
-test("the arrow goes round the cameras of one spot in one step of the history, when their lists are here", async () => {
-  await import("../src/main.js");
-  const arrow = elements.get("next-here");
-  const press = () => arrow.dispatchEvent(new Event("click"));
-  location.hash = "teide";
-  await waitABit();
-  // The list of the live videos is not here yet.
-  expect(arrow.hidden).toBe(true);
-  parts.goToPlace({ place: OSLO, spot: "Norway" });
-  await waitABit();
-  expect(arrow.hidden).toBe(true);
-  history.back();
-  await waitABit();
-  expect(arrow.hidden).toBe(false);
+describe("the walk from camera to camera", () => {
+  const press = (id) => elements.get(id).dispatchEvent(new Event("click"));
+  const pressKey = (key, more) =>
+    page.dispatchEvent(Object.assign(new Event("keydown", { cancelable: true }), { key }, more));
+  const getName = (id) => elements.get(id).attributes["aria-label"];
+  const isOff = (id) => elements.get(id).attributes["aria-disabled"] === true;
 
-  press();
-  expect(getQuestion().open).toBe(true);
-  await answer("no");
-  expect(parts.shown).toBe(CAMERA);
-  press();
-  await answer("yes");
-  expect(parts.shown.id).toBe("live-TEIDE_-abcd");
-  press();
-  expect(parts.shown).toBe(CAMERA);
-  expect(arrow.hidden).toBe(false);
-  history.back();
-  await waitABit();
-  expect(location.hash).toBe("");
-  expect(arrow.hidden).toBe(true);
-});
+  async function startWithAllLists({ hasYes = true } = {}) {
+    vi.stubGlobal("navigator", { connection: {} });
+    vi.stubGlobal("localStorage", {
+      getItem: (key) => (key === "meanwhile-youtube" && hasYes ? "yes" : null),
+      setItem() {},
+    });
+    await import("../src/main.js");
+    await vi.waitFor(() => expect(parts.withDot).toContain("road-iowa-ames"));
+    await waitABit();
+    location.hash = "teide";
+  }
 
-test("the arrow stays in the chosen kind", async () => {
-  vi.stubGlobal("navigator", { connection: {} });
-  await import("../src/main.js");
-  location.hash = "teide";
-  await vi.waitFor(() => expect(elements.get("next-here").hidden).toBe(false));
-  await parts.chooseKind("pictures");
-  location.hash = "teide";
-  await waitABit();
-  expect(parts.shown).toBe(CAMERA);
-  expect(elements.get("next-here").hidden).toBe(true);
+  test("goes to the nearest one and back in one step of the history, and Back leaves it", async () => {
+    await startWithAllLists();
+    expect(isOff("walk-back")).toBe(true);
+    press("walk-back");
+    expect(parts.shown).toBe(CAMERA);
+    press("walk-next");
+    expect(parts.shown.id).toBe(FILM_AT_TEIDE.id);
+    expect(parts.how.isInPlace).toBe(true);
+    press("walk-next");
+    const third = parts.shown.id;
+    expect(["teide", FILM_AT_TEIDE.id]).not.toContain(third);
+    press("walk-back");
+    press("walk-back");
+    expect(parts.shown).toBe(CAMERA);
+    press("walk-next");
+    press("walk-next");
+    expect(parts.shown.id).toBe(third);
+    history.back();
+    expect(location.hash).toBe("");
+    expect(parts.shown).toBeNull();
+    pressKey("ArrowRight");
+    expect(parts.shown).toBeNull();
+  });
+
+  test("goes with the arrow keys and N, but not while someone types or where a part of the page used the key", async () => {
+    await startWithAllLists();
+    pressKey("ArrowRight");
+    expect(parts.shown.id).toBe(FILM_AT_TEIDE.id);
+    pressKey("ArrowLeft");
+    expect(parts.shown).toBe(CAMERA);
+    pressKey("n");
+    document.activeElement = { tagName: "INPUT" };
+    pressKey("ArrowLeft");
+    document.activeElement = null;
+    pressKey("ArrowLeft", { altKey: true });
+    pressKey("ArrowLeft", { repeat: true });
+    const used = Object.assign(new Event("keydown", { cancelable: true }), { key: "ArrowLeft" });
+    used.preventDefault();
+    page.dispatchEvent(used);
+    expect(parts.shown.id).toBe(FILM_AT_TEIDE.id);
+  });
+
+  test("a camera that opens in another way starts a new walk", async () => {
+    await startWithAllLists();
+    press("walk-next");
+    location.hash = "road-iowa-ames";
+    expect(isOff("walk-back")).toBe(true);
+  });
+
+  test("the first live video asks its question, and after a no the walk goes on with pictures", async () => {
+    await startWithAllLists({ hasYes: false });
+    press("walk-next");
+    expect(getQuestion().open).toBe(true);
+    await answer("no");
+    expect(parts.shown).toBe(CAMERA);
+    expect(isOff("walk-back")).toBe(true);
+    press("walk-next");
+    expect(getQuestion().open).toBe(false);
+    expect(parts.shown.id).toBe("road-norway-oslo");
+    press("walk-back");
+    expect(parts.shown).toBe(CAMERA);
+  });
+
+  test("after a yes to the question the live video is a step of the walk", async () => {
+    await startWithAllLists({ hasYes: false });
+    press("walk-next");
+    await answer("yes");
+    expect(parts.shown.id).toBe(FILM_AT_TEIDE.id);
+    expect(isOff("walk-back")).toBe(false);
+  });
+
+  test("stays in the chosen kind, says how far the next one is, and ends at the last one", async () => {
+    await startWithAllLists();
+    await parts.chooseKind("pictures");
+    location.hash = "teide";
+    // From 28.3° N 16.5° W to 59.9° N 10.7° E.
+    expect(getName("walk-next")).toMatch(/^Next camera: Oslo, 4,\d00 km$/);
+    const stops = [];
+    while (!isOff("walk-next") && stops.length < 10) {
+      press("walk-next");
+      stops.push(parts.shown.id);
+    }
+    expect(stops).toEqual(["road-norway-oslo", "road-iowa-ames", "road-iowa-hilo"]);
+    press("walk-next");
+    expect(parts.shown.id).toBe("road-iowa-hilo");
+  });
 });
 
 test("a shared link opens a plain live video, and says it when its list does not come", async () => {

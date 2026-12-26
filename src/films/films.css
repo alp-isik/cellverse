@@ -212,6 +212,20 @@ body.is-in-film {
   position: static;
 }
 
+.is-in-film #walk .tip {
+  max-width: 14.5rem;
+}
+
+.is-in-film:has(#walk .button:not([aria-disabled="true"]):focus-visible) #words {
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  .is-in-film:has(#walk .button:not([aria-disabled="true"]):hover) #words {
+    opacity: 0;
+  }
+}
+
 /* What the search finds stands beside the film, from the side of the window on. */
 .is-in-film :is(#search-results, #search-message) {
   left: calc(-1 * var(--row) - 0.5rem);
@@ -323,7 +337,10 @@ body.is-in-film {
     display: none;
   }
 
-  .is-in-film:has(#controls .button:is(:hover, :focus-visible)) #words {
+  .is-in-film:has(
+      :is(#controls, #walk) .button:not([aria-disabled="true"]):is(:hover, :focus-visible)
+    )
+    #words {
     opacity: 1;
   }
 

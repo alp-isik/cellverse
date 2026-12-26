@@ -309,7 +309,7 @@ export function createCameraView(globe, isCalm, films, askWebcam) {
         isFullAnswered = true;
         hasFailed = true;
         nextAsk.fails();
-        showWhyNot("No picture right now. It is asked again each minute.");
+        showWhyNot("No picture right now. Trying again soon.");
       }
     }
   }

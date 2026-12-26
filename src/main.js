@@ -433,7 +433,7 @@ async function chooseKind(nextKind) {
 const FILM_NOTES = {
   plays: "",
   "is-dead": "This film does not play right now.",
-  "is-late": "This film has not started yet. A click on it may help.",
+  "is-late": "Not started yet. A click on it may help.",
 };
 
 function hearFilm(news) {
