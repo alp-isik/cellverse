@@ -1,13 +1,11 @@
 [
 ["1","Erandio","BI-637, nudo Kukularra",43.3048,-2.9608],
 ["10","Barakaldo","A-8, Cruces-Zorroza",43.2783,-2.981],
-["11","Barakaldo","A-8, Pasarela de Cruces",43.2812,-2.9858],
 ["12","Erandio","A-8, Curvas Zorroza",43.2743,-2.9718],
 ["13","Leioa","BI-637, Entrada Túnel Leioa",43.3242,-2.9841],
 ["14","Santutxu","A-8, Juan de Garay",43.2482,-2.9361],
 ["15","Bilbao","A-8, Sabino Arana a Santander",43.2564,-2.9517],
 ["16","Bilbao","A-8, Balmaseda",43.2679,-2.9651],
-["17","Bilbao","A-8, Sabino Arana a Donosti",43.2534,-2.9487],
 ["18","Bilbao","A-8, Rekalde",43.2496,-2.9436],
 ["20","Santutxu","A-8, Malmasin (La Peña)",43.2396,-2.9259],
 ["3","Erandio","BI-637, Avanzada",43.3162,-2.9692],
@@ -26,7 +24,6 @@
 ["6","Barakaldo","A-8, Max Center",43.2911,-3.0092],
 ["60","Santutxu","BI-631, Miraflores",43.2454,-2.9194],
 ["61","Basauri","BI-631, Rotonda de Ibarsusi",43.251,-2.9012],
-["62","Bilbao","BI-631",43.2699,-2.9064],
 ["63","Bilbao","N-637, Nudo de Derio",43.2859,-2.8922],
 ["7","Barakaldo","N-637, Salida Barakaldo",43.2907,-2.9852],
 ["70","Erandio","N-637, Túneles de Artxanda",43.2867,-2.9376],
@@ -50,5 +47,11 @@
 ["92","Durango","AP-8",43.1802,-2.643],
 ["94","Ermua","AP-8",43.1716,-2.534],
 ["95","Ermua","AP-8",43.1772,-2.5267],
-["96","Ermua","AP-8",43.1774,-2.4966]
+["96","Ermua","AP-8",43.1774,-2.4966],
+["11","Barakaldo","A-8, Pasarela de Cruces",43.2812,-2.9858],
+["17","Bilbao","A-8, Sabino Arana a Donosti",43.2534,-2.9487],
+["34","Barakaldo","A-8, Max Center",43.2908,-3.01],
+["4","Basauri","A-8, Basauri",43.2311,-2.8789],
+["62","Bilbao","BI-631",43.2699,-2.9064],
+["72","Basauri","N-637, Tunel II Exterior Derio",43.2769,-2.8702]
 ]
