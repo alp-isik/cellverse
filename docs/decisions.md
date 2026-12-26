@@ -182,7 +182,7 @@ What was decided for Meanwhile, and why. The open work stands in [the plan](../P
 
 - **The globe is full: plain live videos and road cameras show from far too** (`src/films/more-films.json`, `src/cameras/roads/`). Why: a globe with few dots feels empty, and someone who looks for their own town wants to see how it looks there, also when that is a plain road.
 - **The roads and the plain live videos have smaller, quieter dots, the roads the smallest, and give way to every dot before them.**
-- **All lists load by themselves after the globe stands,** one after the other, when the browser has nothing else to do (`loadAllLists` in `main.js`), and their dots come 300 at a time (`dot-parts.js`): all at once took more than one frame of 50 ms on a weak laptop.
+- **All lists load by themselves after the globe stands,** one after the other, when the browser has nothing else to do (`loadAll` in `src/cameras/camera-lists.js`), and their dots come 300 at a time (`dot-parts.js`): all at once took more than one frame of 50 ms on a weak laptop.
 - **Each dot looks for its room only among the dots around it,** and among all only when it stands alone (`dot-gaps.js`), so 50,000 dots come as softly as 20,000.
 - **Who saves data (`navigator.connection.saveData`) gets a list only from near,** by a search, or for a link or a saved one.
 - **A town opens the best camera or live video within 25 km,** else the nearest plain live video, else the nearest road camera. When a live video stands there and the visitor stays with pictures, the nearest camera with a picture opens.
