@@ -73,7 +73,7 @@ test("what another tab saved stays", () => {
   there.toggle(teide);
   here.toggle(paranal);
   expect(openList().getCameras()).toEqual([paranal, teide]);
-  there.readAgain();
+  there.hearStorage({ key: KEY });
   expect(there.has(paranal)).toBe(true);
 });
 
