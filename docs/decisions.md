@@ -10,7 +10,7 @@ What was decided for Meanwhile, and why. The open work stands in [the plan](../P
 - **Nothing else starts by itself:** no sound, no film, no jump to another place. The visitor starts everything, and stops it with the same button. Why: a page that starts something takes the control away.
 - **What belongs together stands in a frame, the same one everywhere:** the search, the buttons, the filter, the star, and under the name of a place its time, its weather and the age of the picture. A phone shows only the end of the age ("4 minutes ago"). Why: the eye finds each thing at once.
 - **One place for each kind of thing.** Bottom left: go somewhere (the search, random, the tour). Top left, in a camera: the way back. Top right: what you see, and what is yours. Bottom right: the time, the sources and About. Why: with all buttons in one row nobody found "Saved".
-- **Tests and tools never ask a live service.** They use saved answers.
+- **Tests never ask a live service.** They use saved answers. Only the tools that load or check cameras ask the real ones.
 
 ## The globe
 
