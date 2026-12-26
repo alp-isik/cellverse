@@ -36,4 +36,14 @@ Then came volcanoes, coasts, the Alps, telescopes and the South Pole, and a few 
 
 Two things took the most care. The page had to feel instant, so something true always shows first: a small Earth, then the fine one, and a soft small picture before the sharp one. And it had to stay quiet. After a few seconds with no hand on the mouse, the buttons go, and only the place, its clock and the picture stay.
 
-![The globe with its clouds, day and night, and the dots of the cameras](../docs/globe.webp)
+![The globe with its clouds, day and night, and few dots](images/few-dots.webp)
+
+## The full globe (December)
+
+A strict choice of beautiful views left most of the Earth empty. People look for their own town first, also when its only camera shows a plain road. So the rule changed: every camera of a real place outside may come in when its owner allows it, and the beautiful ones stay the first choice for the tour. The globe went from some 900 cameras to over 20,000, with squares, coasts, railways and the roads of whole countries.
+
+So many dots became one blue spot. Now they share the room: alone a dot is large, in a crowd it gets small, and no two of them touch. Come closer, and they grow.
+
+A full globe also asked for a new way to move. Two arrows walk from camera to camera, first through the same town, then wider and wider, and the globe never shows in between. With so many cameras some are always broken. A check looks at them every day, and what does not work has no dot.
+
+![The globe with over 20,000 cameras, day and night](../docs/globe.webp)
