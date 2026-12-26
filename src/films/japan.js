@@ -36,6 +36,19 @@ export const JAPAN = [
     isGoodAtNight: false,
   },
   {
+    // Hiroshige drew the mountain from this pass around 1833.
+    id: "live-satta",
+    before: "at",
+    name: "Satta Pass",
+    spot: "Mount Fuji over Suruga Bay, Japan",
+    latitude: 35.093,
+    longitude: 138.549,
+    zone: "Asia/Tokyo",
+    youtube: "GsD9QQEKSzQ",
+    by: "Shizuoka City",
+    isGoodAtNight: false,
+  },
+  {
     // The camera changes between the temple and the way to it.
     id: "live-nagano",
     name: "Nagano",
