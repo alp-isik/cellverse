@@ -51,9 +51,11 @@ export const keepApart = (rows, inTheApp = []) =>
 const isInTown = ([, , , latitude, longitude]) =>
   findNearest(townPoints, { latitude, longitude }).km < TOWN_KM;
 
-// The same for the streets of a city: only two cameras on one corner are too near.
-export const keepEachCorner = (rows, inTheApp = []) =>
-  takeApart(rows, [...toPoints(inTheApp)], APART_IN_STREETS_KM);
+// The same for the streets of a city: only two cameras on one corner are too near. A list can name one picture twice: the first counts.
+export function keepEachCorner(rows, inTheApp = []) {
+  const once = [...new Map(rows.toReversed().map((row) => [row[0], row])).values()].toReversed();
+  return takeApart(once, [...toPoints(inTheApp)], APART_IN_STREETS_KM);
+}
 
 // The same, and then more of them in the towns, where the next street is another place.
 export function keepMoreInTowns(rows, inTheApp = []) {

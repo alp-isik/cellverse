@@ -83,6 +83,8 @@ test("only the country of a place is near it", () => {
   expect(near(43.26, -2.93)).toEqual(["biscay"]);
   expect(near(41.39, 2.17)).toEqual(["catalonia"]);
   expect(near(45.76, 4.84)).toEqual(["lyon"]);
+  expect(near(36.72, -4.42)).toEqual(["malaga"]);
+  expect(near(46.5, 11.35)).toEqual(["brenner"]);
   expect(near(38.7, -9.1)).toEqual([]);
   expect(near(61, 9, 550)).toEqual(["norway"]);
 });

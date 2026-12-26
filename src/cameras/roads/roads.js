@@ -280,6 +280,39 @@ const COUNTRIES = {
       cardWidth: 300,
     }),
   },
+  malaga: {
+    loadRows: () => import("./malaga.json"),
+    box: { south: 36.6, north: 36.8, west: -4.6, east: -4.3 },
+    getZone: () => "Europe/Madrid",
+    source: {
+      name: "Ayuntamiento de Málaga",
+      link: "https://datosabiertos.malaga.eu/dataset/camaras-de-trafico",
+      license: "CC BY 4.0",
+      licenseLink: "https://creativecommons.org/licenses/by/4.0/",
+    },
+    // One field of its catalog says CC BY-SA, so the picture shows whole, with the name of its source.
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://ctraficomovilidad.malaga.eu/recursos/movilidad/camaras_trafico/${id}.jpg`,
+      isImageOnly: true,
+    }),
+  },
+  brenner: {
+    loadRows: () => import("./brenner.json"),
+    box: { south: 44.6, north: 47.1, west: 10.7, east: 11.6 },
+    getZone: () => "Europe/Rome",
+    source: {
+      name: "Autostrada del Brennero, from the Open Data Hub",
+      link: "https://opendatahub.com/",
+      license: "CC0",
+      licenseLink: "https://creativecommons.org/publicdomain/zero/1.0/",
+    },
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://www.autobrennero.it/WebCamImg/${id}.jpg`,
+      isImageOnly: true,
+    }),
+  },
 };
 
 const START = "road-";

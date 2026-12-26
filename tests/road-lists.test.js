@@ -15,6 +15,8 @@ import luxembourg from "../src/cameras/roads/luxembourg.json";
 import biscay from "../src/cameras/roads/biscay.json";
 import catalonia from "../src/cameras/roads/catalonia.json";
 import lyon from "../src/cameras/roads/lyon.json";
+import malaga from "../src/cameras/roads/malaga.json";
+import brenner from "../src/cameras/roads/brenner.json";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { CAMERAS_OF_ICELAND } from "../src/cameras/world/iceland.js";
 import { findNearest, toSpherePoint } from "../src/globe/sphere.js";
@@ -196,6 +198,32 @@ describe.each([
     north: 45.8,
     west: 4.7,
     east: 5,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Málaga",
+    rows: malaga,
+    least: 90,
+    apartKm: APART_IN_STREETS_KM,
+    id: /^TV-\d+[A-Z]?$/,
+    road: /^[^"]{4,}$/,
+    south: 36.6,
+    north: 36.8,
+    west: -4.6,
+    east: -4.3,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "the Brenner motorway",
+    rows: brenner,
+    least: 10,
+    apartKm: APART_IN_STREETS_KM,
+    id: /^km\d+$/,
+    road: /^Brenner motorway A22, km \d+$/,
+    south: 44.6,
+    north: 47.1,
+    west: 10.7,
+    east: 11.6,
     chosen: CAMERAS_OF_THE_WORLD,
   },
 ])("the road cameras of $country", ({ rows, least = 100, apartKm = APART_KM, ...rest }) => {
