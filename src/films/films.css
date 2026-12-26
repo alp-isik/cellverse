@@ -266,6 +266,17 @@ body.is-in-film {
   }
 }
 
+/* The search gives the room of its key, so the temperature fits beside the arrow. */
+@media (width > 60rem) and (width < 72rem) {
+  body.is-in-film {
+    --search: 8.75rem;
+  }
+
+  .is-in-film #search kbd {
+    display: none !important;
+  }
+}
+
 /* A small window, such as a phone on its side: only the icons, and the search opens over the words. */
 @media (width <= 60rem) {
   body.is-in-film {
