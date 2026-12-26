@@ -34,10 +34,13 @@ export function getGaps(points, ranks, inFront = []) {
     return next;
   }
 
-  let next = ranks.indexOf(Math.max(...ranks));
-  for (let i = 0; i < inFront.length; i += 3) {
-    next = place(inFront[i], inFront[i + 1], inFront[i + 2]);
-  }
+  // The others only push the dots away, so no next dot is looked for before the last one of them: there are thousands.
+  const last = inFront.length - 3;
+  squares.set(getSquares(points, inFront.slice(0, Math.max(0, last))));
+  let next =
+    last < 0
+      ? ranks.indexOf(Math.max(...ranks))
+      : place(inFront[last], inFront[last + 1], inFront[last + 2]);
   while (next !== -1) {
     isPlaced[next] = 1;
     next = place(points[next * 3], points[next * 3 + 1], points[next * 3 + 2]);
@@ -45,17 +48,23 @@ export function getGaps(points, ranks, inFront = []) {
   return squares.map(Math.sqrt);
 }
 
-// How far each dot is from the nearest one of some others.
-export function getWays(points, others) {
+// The way of each dot to the nearest one of some others, squared.
+function getSquares(points, others) {
   const squares = new Float32Array(points.length / 3).fill(ALONE ** 2);
-  for (let other = 0; other < others.length; other += 3) {
-    for (let i = 0; i < squares.length; i++) {
+  for (let i = 0; i < squares.length; i++) {
+    const [x, y, z] = [points[i * 3], points[i * 3 + 1], points[i * 3 + 2]];
+    let least = ALONE ** 2;
+    for (let other = 0; other < others.length; other += 3) {
       const away =
-        (points[i * 3] - others[other]) ** 2 +
-        (points[i * 3 + 1] - others[other + 1]) ** 2 +
-        (points[i * 3 + 2] - others[other + 2]) ** 2;
-      squares[i] = Math.min(squares[i], away);
+        (x - others[other]) ** 2 + (y - others[other + 1]) ** 2 + (z - others[other + 2]) ** 2;
+      if (away < least) {
+        least = away;
+      }
     }
+    squares[i] = least;
   }
-  return squares.map(Math.sqrt);
+  return squares;
 }
+
+// How far each dot is from the nearest one of some others.
+export const getWays = (points, others) => getSquares(points, others).map(Math.sqrt);
