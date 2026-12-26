@@ -11,6 +11,7 @@ import iowa from "../src/cameras/roads/iowa.json";
 import calgary from "../src/cameras/roads/calgary.json";
 import california from "../src/cameras/roads/california.json";
 import ohio from "../src/cameras/roads/ohio.json";
+import seattle from "../src/cameras/roads/seattle.json";
 import ontario from "../src/cameras/roads/ontario.json";
 import oregon from "../src/cameras/roads/oregon.json";
 import malaga from "../src/cameras/roads/malaga.json";
@@ -176,6 +177,18 @@ describe.each([
     north: 42.1,
     west: -84.9,
     east: -80.4,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Seattle",
+    list: "seattle",
+    rows: seattle,
+    id: /^[\w-]+\.jpg$/,
+    road: /^[\w /()-]{5,}$/,
+    south: 47.4,
+    north: 47.8,
+    west: -122.5,
+    east: -122.2,
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
