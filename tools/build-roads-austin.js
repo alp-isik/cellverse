@@ -8,7 +8,7 @@
 import { fileURLToPath } from "node:url";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { findWorking, readList, readPictures } from "./road-pictures.js";
-import { keepMoreInTowns, writeRows } from "./road-rows.js";
+import { pickRows, writeRows } from "./road-rows.js";
 
 const OUT = new URL("../src/cameras/roads/austin.json", import.meta.url);
 const CARD_WIDTH = 320;
@@ -40,7 +40,7 @@ function nameStreet(street) {
 function toRow({ camera_id: id, primary_st: street, cross_st: cross, location }) {
   const [longitude, latitude] = location.coordinates.map((degrees) => Number(degrees.toFixed(4)));
   const names = [...new Set([street, cross].map((name) => nameStreet(name ?? "")))].filter(Boolean);
-  return [id, "Austin", names.join(" at "), latitude, longitude];
+  return [id, "Austin", names.join(" at ") || "city camera", latitude, longitude];
 }
 
 const folder = process.argv[2];
@@ -53,6 +53,7 @@ const rows = cameras
   .filter(({ camera_id: id }) => working.has(id) && !BAD_VIEWS.includes(id))
   .toSorted((a, b) => working.get(b.camera_id).sharp - working.get(a.camera_id).sharp)
   .map(toRow);
-const kept = keepMoreInTowns(rows, CAMERAS_OF_THE_WORLD);
+const views = rows.map((row) => ({ row, way: null }));
+const kept = await pickRows(OUT, views, CAMERAS_OF_THE_WORLD);
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${list.length} cameras to ${fileURLToPath(OUT)}`);
