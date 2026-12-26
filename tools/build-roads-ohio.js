@@ -16,12 +16,15 @@ const FOLDER = "https://itscameras.dot.state.oh.us/images/";
 // "(City of Columbus) High St at Goodale St", "SR-159 at Delano Rd, D09-013".
 const CITY = /^\(City of (\w+)\) /;
 const OWNER = /^\([^)]+\) /;
+// The nearest towns of some cameras stand across the river, in Kentucky.
+const ACROSS_THE_RIVER = new Set(["Newport", "Fort Thomas"]);
 const NUMBER = /, [A-Z\d-]*\d$/;
 
 function toRow({ Location, Latitude, Longitude, Cameras }) {
   const id = PICTURE.exec(Cameras[0].LargeURL)[1];
   const [latitude, longitude] = [Latitude, Longitude].map((degrees) => Number(degrees.toFixed(4)));
-  const town = CITY.exec(Location)?.[1] ?? nameTown({ latitude, longitude });
+  const nearest = nameTown({ latitude, longitude });
+  const town = CITY.exec(Location)?.[1] ?? (ACROSS_THE_RIVER.has(nearest) ? "Cincinnati" : nearest);
   const spot = Location.replace(OWNER, "").replace(NUMBER, "").replace(/\s+/g, " ").trim();
   return [id, town ?? "Ohio", spot, latitude, longitude];
 }

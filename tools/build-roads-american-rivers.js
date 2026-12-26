@@ -26,6 +26,23 @@ const ZONES = {
   "US/Arizona": "America/Phoenix",
   "US/Alaska": "America/Anchorage",
 };
+// The list gives a wrong time zone for these.
+const RIGHT_ZONES = {
+  ID_Clearwater_River_at_Orofino: "America/Los_Angeles",
+  ID_Clearwater_River_at_Spalding: "America/Los_Angeles",
+  ID_South_Fork_Coeur_d_Alene_River_above_Placer_Creek_at_Wallace: "America/Los_Angeles",
+  IN_Kankakee_River_at_Shelby: "America/Chicago",
+  IN_Spillway_Downstream_of_Dunns_Bridge: "America/Chicago",
+  MI_East_Branch_St_Joseph_River_at_Territorial_Road_near_Waldron: "America/New_York",
+  ND_Crooked_Creek_near_Emerson: "America/Denver",
+  ND_Little_Missouri_River_at_Marmarth: "America/Denver",
+  NY_East_Branch_Ausable_River_at_Au_Sable_Forks: "America/New_York",
+  SD_Cheyenne_River_near_Wasta: "America/Denver",
+  SD_Rapid_Creek_above_Canyon_Lake_near_Rapid_City: "America/Denver",
+  SD_Rapid_Creek_at_Rapid_City: "America/Denver",
+  SD_Spearfish_Creek_at_Spearfish: "America/Denver",
+  TX_Blanco_River_at_Wimberley: "America/Chicago",
+};
 // How the list shortens its words.
 const LONG = [
   [/\bnr\b/gi, "near"],
@@ -70,7 +87,14 @@ function toRow({ camId, camName, lat, lng, tz, stateAbrv }) {
   const [latitude, longitude] = [lat, lng].map((degrees) => Number(Number(degrees).toFixed(4)));
   const spot = nameSpot(stateAbrv, camName);
   const town = nameTown({ latitude, longitude });
-  return [camId, town ?? nameAfter(spot), spot, latitude, longitude, ZONES[tz] ?? tz];
+  return [
+    camId,
+    town ?? nameAfter(spot),
+    spot,
+    latitude,
+    longitude,
+    RIGHT_ZONES[camId] ?? ZONES[tz] ?? tz,
+  ];
 }
 
 const chosen = JSON.parse(await fs.readFile(CHOSEN, "utf8"));

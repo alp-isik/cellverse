@@ -1325,6 +1325,13 @@ body:not(.has-windy) #windy-credit,
   }
 }
 
+/* A phone has no room for the words and UTC in one line, so the words end one line higher. */
+@media (width <= 27rem) {
+  :root:not(.shows-deep-land) .is-resting:not(.is-in-camera, .is-at-place) #words {
+    translate: 0 calc(var(--under) + 0.25rem);
+  }
+}
+
 .is-resting,
 .is-resting * {
   cursor: none !important;
