@@ -14,6 +14,7 @@ export const HAWAII = {
   ...PUBLIC_DOMAIN,
 };
 export const YELLOWSTONE = { ...HAWAII, link: "https://www.usgs.gov/observatories/yvo" };
+export const RIVERS = { ...HAWAII, link: "https://apps.usgs.gov/hivis/" };
 export const ALASKA = {
   name: "Alaska Volcano Observatory / U.S. Geological Survey",
   link: "https://avo.alaska.edu/",

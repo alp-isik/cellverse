@@ -40,7 +40,7 @@ def measure(file):
     light = ImageStat.Stat(picture)
     edges = ImageStat.Stat(picture.filter(ImageFilter.FIND_EDGES))
     return {
-        'size': file.stat().st_size,
+        'bytes': file.stat().st_size,
         'width': width,
         'bright': round(light.mean[0]),
         'contrast': round(light.stddev[0]),

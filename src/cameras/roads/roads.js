@@ -3,14 +3,17 @@
 //
 // A list is a file <country>.json with a row for each camera: [id, name, spot, latitude, longitude, video]. id: the number of the
 // picture at its source. name: the nearest town or place. spot: the road and its direction. video: only for a camera with an open live
-// video, the part of its address that is its own. The scripts tools/build-roads-*.js make them.
+// video, the part of its address that is its own. The scripts tools/build-roads-*.js make them. A list that spans many time zones has the
+// zone of each camera there.
 // What each part of a camera means stands in ../cameras.js.
+import { getRiverPictures } from "../america/pictures.js";
 import { FINNISH_ROADS, getFinnishPictures } from "../finland/pictures.js";
 import { findNearest, toPoints } from "../../globe/sphere.js";
 import {
   AUSTIN,
   DRIVE_BC,
   ICELANDIC_ROADS,
+  RIVERS,
   getAustinPictures,
   getDriveBcPictures,
   getIcelandicPictures,
@@ -35,8 +38,22 @@ function getZoneOfBritishColumbia({ latitude, longitude }) {
 const getZoneOfNewfoundland = ({ latitude }) =>
   latitude > 52.5 ? "America/Goose_Bay" : "America/St_Johns";
 
+// The far west of Ontario has the time of Manitoba, but the town of Atikokan keeps its own.
+function getZoneOfOntario({ latitude, longitude }) {
+  if (latitude < 49 && longitude > -92 && longitude < -91) {
+    return "America/Atikokan";
+  }
+  return longitude < -90 ? "America/Winnipeg" : "America/Toronto";
+}
+
+// The southeast corner of Oregon has the time of Idaho, but the desert below it does not.
+function getZoneOfOregon({ latitude, longitude }) {
+  const isInMalheur = longitude > -118.2 && latitude > 42.45 && latitude < 44.27;
+  return isInMalheur ? "America/Boise" : "America/Los_Angeles";
+}
+
 // By country or by a part of one, and its name stands in the address of its cameras: do not change it. loadRows: its list. box: it holds all
-// places of the list. getZone(place): the time zone there. source: the same for all of its cameras. getPictures(id, video): the parts of a camera that say where its
+// places of the list, or a few boxes hold them together. getZone(place, video): the time zone there. source: the same for all of its cameras. getPictures(id, video): the parts of a camera that say where its
 // picture and its video are, and what of them shows.
 const COUNTRIES = {
   norway: {
@@ -208,6 +225,68 @@ const COUNTRIES = {
       fullPicture: `https://www.gov.nl.ca/ti/highway-cams/cameras/sites/${id}/current.jpg`,
       isImageOnly: true,
     }),
+  },
+  oregon: {
+    loadRows: () => import("./oregon.json"),
+    box: { south: 41.9, north: 46.3, west: -124.6, east: -116.8 },
+    getZone: getZoneOfOregon,
+    source: {
+      name: "Camera courtesy of ODOT, Oregon Department of Transportation",
+      link: "https://tripcheck.com/",
+      license: "free to use with credit",
+      licenseLink: "https://www.tripcheck.com/Pages/Frequently-Asked-Questions",
+    },
+    // id: the name of its file. The bar below the picture names the owner, so it stays.
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://tripcheck.com/RoadCams/cams/${encodeURIComponent(id)}`,
+      isImageOnly: true,
+    }),
+  },
+  ohio: {
+    loadRows: () => import("./ohio.json"),
+    box: { south: 38.3, north: 42, west: -84.9, east: -80.5 },
+    getZone: () => "America/New_York",
+    source: {
+      name: "Ohio Department of Transportation (OHGO)",
+      link: "https://www.ohgo.com/",
+      license: "public domain",
+      licenseLink: "https://publicapi.ohgo.com/",
+    },
+    // id: with its folder, such as "CMH/High-Goodale.jpg".
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://itscameras.dot.state.oh.us/images/${encodeURI(id)}`,
+      isImageOnly: true,
+    }),
+  },
+  ontario: {
+    loadRows: () => import("./ontario.json"),
+    box: { south: 41.9, north: 51.5, west: -95.2, east: -74.3 },
+    getZone: getZoneOfOntario,
+    source: {
+      name: "Ontario 511. Contains information licensed under the Open Government Licence – Ontario",
+      link: "https://511on.ca/",
+      license: "OGL - Ontario",
+      licenseLink: "https://www.ontario.ca/page/open-government-licence-ontario",
+    },
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://511on.ca/map/Cctv/${id}`,
+      isImageOnly: true,
+    }),
+  },
+  // Not roads: the rivers and lakes that the U.S. Geological Survey measures. They fill the globe the same way.
+  "american-rivers": {
+    loadRows: () => import("./american-rivers.json"),
+    box: [
+      { south: 26.9, north: 49, west: -124.3, east: -69.7 },
+      { south: 55.8, north: 66.3, west: -166.4, east: -133.1 },
+      { south: 21.4, north: 21.5, west: -158.1, east: -158 },
+    ],
+    getZone: (place, zone) => zone,
+    source: RIVERS,
+    getPictures: getRiverPictures,
   },
   spain: {
     loadRows: () => import("./spain.json"),
@@ -406,7 +485,9 @@ function getKmTo({ south, north, west, east }, place) {
 
 // The countries that may have a road camera so near to a place.
 export const listRoadCountries = (place, mostKm) =>
-  ROAD_COUNTRY_NAMES.filter((country) => getKmTo(COUNTRIES[country].box, place) < mostKm);
+  ROAD_COUNTRY_NAMES.filter((country) =>
+    [COUNTRIES[country].box].flat().some((box) => getKmTo(box, place) < mostKm),
+  );
 
 // "0329002_1" of Norway gives "road-norway-0329002-1", "metro/80tv010hd.jpeg" of Iowa "road-iowa-metro-80tv010hd", and
 // "02/T62-9K+020" of Taiwan "road-taiwan-02-t62-9k-020".
@@ -425,7 +506,7 @@ export async function loadRoads(country) {
     spot,
     latitude,
     longitude,
-    zone: getZone({ latitude, longitude }),
+    zone: getZone({ latitude, longitude }, video),
     source,
     ...getPictures(id, video),
   }));

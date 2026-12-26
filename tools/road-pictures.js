@@ -12,7 +12,7 @@ const MIN_CONTRAST = 14;
 export const readList = async (folder, file) =>
   JSON.parse(await fs.readFile(`${folder}/${file}`, "utf8"));
 
-// addresses: { id: the address of the picture }. Gives { id: { width, bright, contrast, sharp, taken } }, or stops with the next step.
+// addresses: { id: the address of the picture }. Gives { id: { bytes, width, bright, contrast, sharp, taken } }, or stops with the next step.
 export async function readPictures(folder, addresses) {
   await fs.writeFile(`${folder}/addresses.json`, JSON.stringify(addresses));
   try {

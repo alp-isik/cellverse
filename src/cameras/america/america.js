@@ -1,10 +1,9 @@
 // The cameras of the U.S. Geological Survey, the national parks and PhenoCam in the Americas, each one picked by eye. What each part
 // of a camera means stands in ../cameras.js, and tools/build-america.js makes the list.
-import { ALASKA, HAWAII, PHENOCAM } from "../world/sources.js";
+import { ALASKA, HAWAII, PHENOCAM, RIVERS } from "../world/sources.js";
 import cameras from "./cameras.json";
 import { getAmericanPictures } from "./pictures.js";
 
-const RIVERS = { ...HAWAII, link: "https://apps.usgs.gov/hivis/" };
 const CASCADES = { ...HAWAII, link: "https://www.usgs.gov/observatories/cvo" };
 const PARKS = {
   name: "National Park Service",

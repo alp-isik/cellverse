@@ -27,7 +27,7 @@ const addresses = list.map(([, , , , , id]) => [
   `https://mct.gencat.cat/mct2bo/RenderService?sctidcam=${id}.gif`,
 ]);
 const pictures = await readPictures(folder, Object.fromEntries(addresses));
-const isCard = ({ size, width }) => size < LEAST_BYTES || width < LEAST_WIDTH;
+const isCard = ({ bytes, width }) => bytes < LEAST_BYTES || width < LEAST_WIDTH;
 const working = findWorking(pictures, isCard, true);
 
 function toRow([, east, north, road, km, id]) {

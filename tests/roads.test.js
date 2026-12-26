@@ -70,21 +70,25 @@ test("only the country of a place is near it", () => {
   const near = (latitude, longitude, km = 25) => listRoadCountries({ latitude, longitude }, km);
   expect(near(OSLO.latitude, OSLO.longitude)).toEqual(["norway"]);
   expect(near(49.28, -123.12)).toEqual(["british-columbia"]);
-  expect(near(41.59, -93.62)).toEqual(["iowa"]);
+  expect(near(41.59, -93.62)).toEqual(["iowa", "american-rivers"]);
   // Omaha is on the other side of the river.
-  expect(near(41.26, -95.94)).toEqual(["iowa"]);
-  expect(near(30.27, -97.74)).toEqual(["austin"]);
-  expect(near(37.77, -122.42)).toEqual(["california"]);
+  expect(near(41.26, -95.94)).toEqual(["iowa", "american-rivers"]);
+  expect(near(30.27, -97.74)).toEqual(["austin", "american-rivers"]);
+  expect(near(37.77, -122.42)).toEqual(["california", "american-rivers"]);
   expect(near(22.63, 120.3)).toEqual(["taiwan"]);
   // The harbor city next to Taipei has a list of its own.
   expect(near(25.04, 121.56)).toEqual(["taiwan", "keelung"]);
-  expect(near(43.65, -79.38)).toEqual(["toronto"]);
+  expect(near(43.65, -79.38)).toEqual(["toronto", "ontario", "american-rivers"]);
   expect(near(47.56, -52.71)).toEqual(["newfoundland"]);
   expect(near(40.42, -3.7)).toEqual(["spain"]);
   expect(near(36.72, -4.42)).toEqual(["spain", "malaga"]);
   expect(near(-33.87, 151.21)).toEqual(["new-south-wales"]);
   // The box of British Columbia reaches over the border here.
   expect(near(51.05, -114.07)).toEqual(["british-columbia", "calgary"]);
+  // The rivers have a box for each part of the United States, and none for the land and the sea between them.
+  expect(near(61.22, -149.9)).toEqual(["american-rivers"]);
+  expect(near(21.31, -157.86)).toEqual(["american-rivers"]);
+  expect(near(53.55, -113.49)).toEqual([]);
   expect(near(48.85, 2.35)).toEqual([]);
   expect(near(51.51, -0.13)).toEqual(["london"]);
   expect(near(49.61, 6.13)).toEqual(["luxembourg"]);
@@ -149,6 +153,45 @@ test("a road camera of Taiwan is asked at most once in a minute, as its source w
     expect(fullPicture).toMatch(/^https:\/\/cctv-ss0\d\.thb\.gov\.tw\/[TC]\d[^/]+\/snapshot$/);
     expect(everyMinutes).toEqual({ day: 1, night: 1 });
   }
+});
+
+test("the rivers of the United States each have the time of their own place", () => {
+  const list = lists[ROAD_COUNTRY_NAMES.indexOf("american-rivers")];
+  const zones = Object.groupBy(list, ({ zone }) => zone);
+  expect(Object.keys(zones).toSorted()).toEqual([
+    "America/Anchorage",
+    "America/Chicago",
+    "America/Denver",
+    "America/Indiana/Indianapolis",
+    "America/Los_Angeles",
+    "America/New_York",
+    "America/Phoenix",
+    "Pacific/Honolulu",
+  ]);
+  const river = list.find(({ spot }) => spot === "Kickapoo River at La Farge");
+  expect(river).toMatchObject({ zone: "America/Chicago" });
+  expect(river.fullPicture).toBe(
+    "https://usgs-nims-images.s3.amazonaws.com/overlay/WI_Kickapoo_River_at_La_Farge/WI_Kickapoo_River_at_La_Farge_newest.jpg",
+  );
+});
+
+test("Oregon has the time of the Pacific, and its southeast corner the time of Idaho", () => {
+  const list = lists[ROAD_COUNTRY_NAMES.indexOf("oregon")];
+  const zoneOf = (words) => list.find(({ spot }) => spot.includes(words)).zone;
+  expect(zoneOf("Jordan Valley")).toBe("America/Boise");
+  expect(zoneOf("Snake River")).toBe("America/Boise");
+  for (const place of ["Nevada State Line", "Sweet Home", "Cabbage Hill"]) {
+    expect(zoneOf(place)).toBe("America/Los_Angeles");
+  }
+});
+
+test("the far west of Ontario has the time of Manitoba", () => {
+  const list = lists[ROAD_COUNTRY_NAMES.indexOf("ontario")];
+  const zoneOf = (town) => list.find(({ name }) => name === town).zone;
+  expect(zoneOf("Red Lake")).toBe("America/Winnipeg");
+  expect(zoneOf("Atikokan")).toBe("America/Atikokan");
+  expect(zoneOf("Thunder Bay")).toBe("America/Toronto");
+  expect(zoneOf("Kingston")).toBe("America/Toronto");
 });
 
 test("Labrador has the time of the Atlantic, and the island and the south coast have their own", () => {

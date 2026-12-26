@@ -1,6 +1,8 @@
 // The lists of the plain road cameras, one for each source: what the app needs of each row.
 import { describe, expect, it } from "vitest";
 import { CAMERAS_OF_FINLAND } from "../src/cameras/finland/finland.js";
+import { CAMERAS_OF_AMERICA } from "../src/cameras/america/america.js";
+import americanRivers from "../src/cameras/roads/american-rivers.json";
 import austin from "../src/cameras/roads/austin.json";
 import britishColumbia from "../src/cameras/roads/british-columbia.json";
 import finland from "../src/cameras/roads/finland.json";
@@ -8,6 +10,9 @@ import iceland from "../src/cameras/roads/iceland.json";
 import iowa from "../src/cameras/roads/iowa.json";
 import calgary from "../src/cameras/roads/calgary.json";
 import california from "../src/cameras/roads/california.json";
+import ohio from "../src/cameras/roads/ohio.json";
+import ontario from "../src/cameras/roads/ontario.json";
+import oregon from "../src/cameras/roads/oregon.json";
 import malaga from "../src/cameras/roads/malaga.json";
 import newSouthWales from "../src/cameras/roads/new-south-wales.json";
 import spain from "../src/cameras/roads/spain.json";
@@ -154,6 +159,54 @@ describe.each([
     west: -66.9,
     east: -52.6,
     chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Oregon",
+    rows: oregon,
+    apartKm: APART_AT_LEAST_KM,
+    id: /_pid\d+\.jpg$/i,
+    road: /^[\w(].{3,}/,
+    south: 41.9,
+    north: 46.3,
+    west: -124.6,
+    east: -116.8,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Ohio",
+    rows: ohio,
+    apartKm: APART_AT_LEAST_KM,
+    id: /^\w+\/[\w. &-]+\.jpg$/i,
+    road: /^[A-Z\d].{3,}/,
+    south: 38.3,
+    north: 42.1,
+    west: -84.9,
+    east: -80.4,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Ontario",
+    rows: ontario,
+    apartKm: APART_AT_LEAST_KM,
+    id: /^\d+$/,
+    road: /^[\w(].{2,}/,
+    south: 41.9,
+    north: 51.6,
+    west: -95.3,
+    east: -74.3,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "the rivers of the United States",
+    rows: americanRivers,
+    apartKm: APART_AT_LEAST_KM,
+    id: /^[A-Z]{2}_[\w-]+$/,
+    road: /^[A-Z\d].{3,}/,
+    south: 18.9,
+    north: 71.4,
+    west: -168,
+    east: -66.9,
+    chosen: [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_AMERICA],
   },
   {
     country: "Spain",
