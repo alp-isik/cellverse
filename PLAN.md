@@ -69,7 +69,6 @@
   - HPWREN (mountains of southern California): a license is needed to show its current pictures in another app.
   - OVSICORI (volcanoes of Costa Rica): eight cameras, but no license found on its pages. Ask first.
   - ALMA: its panorama stands still since March 2020. Mauna Loa (NOAA): a mast in the middle of the picture.
-  - New South Wales (roads): a logo and two bars on each picture, and a sign in place of a camera that is down.
   - Japan Coast Guard: four of its 79 cameras are in, from its new address. The others are smaller than 640 pixels, down, or show a wall, fog or homes (Ondo Strait). Its old address stands still since June 2024.
   - Beaches of Kyotango in Japan (CC BY 4.0): one new picture a day, with a new address that a page may not read.
   - The roads of Estonia: the address changes with each picture.
