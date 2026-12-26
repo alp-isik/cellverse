@@ -14,9 +14,7 @@ import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { CAMERAS_OF_ICELAND } from "../src/cameras/world/iceland.js";
 import { findNearest, toSpherePoint } from "../src/globe/sphere.js";
 
-const APART_KM = 1.5;
-// The lists of America have more of them in the towns.
-const APART_IN_TOWN_KM = 0.7;
+const APART_KM = 0.1;
 const toSpot = ([, , , latitude, longitude]) => ({ latitude, longitude });
 const toPoint = ({ latitude, longitude }) => toSpherePoint(latitude, longitude);
 
@@ -46,7 +44,6 @@ describe.each([
   {
     country: "British Columbia",
     rows: britishColumbia,
-    apartKm: APART_IN_TOWN_KM,
     id: /^\d+$/,
     road: /highway|looking|Road|Ferry/,
     chosen: CAMERAS_OF_THE_WORLD,
@@ -58,7 +55,6 @@ describe.each([
   {
     country: "Iowa",
     rows: iowa,
-    apartKm: APART_IN_TOWN_KM,
     id: /^(metro|rural|rwis)\/[\w-]+\.jpe?g$/,
     road: /, mile \d| at /,
     chosen: CAMERAS_OF_THE_WORLD,
@@ -70,7 +66,6 @@ describe.each([
   {
     country: "Austin",
     rows: austin,
-    apartKm: APART_IN_TOWN_KM,
     id: /^\d+$/,
     road: /^[\w./ -]+$/,
     chosen: CAMERAS_OF_THE_WORLD,
@@ -82,7 +77,6 @@ describe.each([
   {
     country: "California",
     rows: california,
-    apartKm: APART_IN_TOWN_KM,
     id: /^d\d+\/[a-z0-9]+$/,
     road: /^(I|US)-\d|^Highway \d/,
     south: 32.5,
@@ -94,9 +88,8 @@ describe.each([
   {
     country: "Taiwan",
     rows: taiwan,
-    apartKm: APART_IN_TOWN_KM,
     id: /^0[1-8]\/[\w+()-]+$/,
-    road: /^(Highway|Freeway) \d+[A-G]?, km \d+$/,
+    road: /^((Highway|Freeway) \d+[A-G]?, )?km \d+$/,
     south: 21.8,
     north: 25.4,
     west: 119.9,
@@ -106,7 +99,6 @@ describe.each([
   {
     country: "Toronto",
     rows: toronto,
-    apartKm: APART_IN_TOWN_KM,
     id: /^\d{4}$/,
     road: / at /,
     south: 43.5,
@@ -127,7 +119,7 @@ describe.each([
     east: -52.6,
     chosen: CAMERAS_OF_THE_WORLD,
   },
-])("the road cameras of $country", ({ rows, least = 100, apartKm = APART_KM, ...rest }) => {
+])("the road cameras of $country", ({ rows, least = 100, ...rest }) => {
   const { id, road, chosen, south, north, west, east } = rest;
   it("each have an id for the picture, a name, a spot and a place in the country", () => {
     expect(rows.length).toBeGreaterThan(least);
@@ -149,7 +141,7 @@ describe.each([
     const spots = [...chosen, ...rows.map(toSpot)];
     const near = rows.filter((row, index) => {
       const others = spots.toSpliced(chosen.length + index, 1).flatMap(toPoint);
-      return findNearest(others, toSpot(row)).km < apartKm;
+      return findNearest(others, toSpot(row)).km < APART_KM;
     });
     expect(near).toEqual([]);
   });

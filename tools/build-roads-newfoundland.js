@@ -8,7 +8,7 @@
 import { fileURLToPath } from "node:url";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { readList } from "./road-pictures.js";
-import { keepApart, writeRows } from "./road-rows.js";
+import { pickRows, writeRows } from "./road-rows.js";
 
 const OUT = new URL("../src/cameras/roads/newfoundland.json", import.meta.url);
 // "https://www.gov.nl.ca/ti/highway-cams/cameras/sites/foxtrap/current.jpg"
@@ -30,6 +30,7 @@ function toRow({ geometry, properties: { location, url } }) {
 const folder = process.argv[2];
 const { features } = await readList(folder, "list.json");
 const rows = features.filter(({ properties }) => !NO_VIEW.test(properties.location)).map(toRow);
-const kept = keepApart(rows, CAMERAS_OF_THE_WORLD);
+const views = rows.map((row) => ({ row, way: null }));
+const kept = await pickRows(OUT, views, CAMERAS_OF_THE_WORLD);
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${features.length} cameras to ${fileURLToPath(OUT)}`);
