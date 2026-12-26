@@ -207,7 +207,7 @@ const COUNTRIES = {
     source: {
       name: "Land Transport Authority. Contains information from Traffic Images accessed live from data.gov.sg, which is made available under the terms of the Singapore Open Data Licence version 1.0",
       link: "https://data.gov.sg/datasets/d_6cdb6b405b25aaaacbaf7689bcc6fae0/view",
-      license: "Singapore Open Data Licence 1.0",
+      license: "Open Data Licence 1.0",
       licenseLink: "https://data.gov.sg/open-data-licence",
     },
     // One list names the newest pictures of all cameras. The end of the address only tells one camera from another.
@@ -243,7 +243,7 @@ const COUNTRIES = {
     source: {
       name: "Government of Newfoundland and Labrador. Contains information licensed under the Open Government Licence - Newfoundland and Labrador",
       link: "https://www.gov.nl.ca/ti/",
-      license: "OGL - Newfoundland and Labrador",
+      license: "OGL - Newfoundland",
       licenseLink: "https://opendata.gov.nl.ca/public/opendata/page/?page-id=licence",
     },
     getPictures: (id) => ({

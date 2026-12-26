@@ -32,7 +32,9 @@ const nameSpot = (text) =>
     .replace(VIEW, "")
     .replace(/\bWy\b/g, "Way")
     .replace(/ ?[&@] ?/g, " at ")
-    .replace(/\s+/g, " ");
+    .replace(/\s+/g, " ")
+    // One name has a loose dash where its view was.
+    .replace(/ -$/, "");
 
 function toRow({ id, text, coordinates }) {
   const [longitude, latitude] = coordinates.map((degrees) => Number(degrees.toFixed(4)));
