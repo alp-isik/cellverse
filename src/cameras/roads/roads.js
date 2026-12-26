@@ -378,24 +378,6 @@ const COUNTRIES = {
       isImageOnly: true,
     }),
   },
-  vigo: {
-    loadRows: () => import("./vigo.json"),
-    box: { south: 42.1, north: 42.3, west: -8.9, east: -8.6 },
-    getZone: () => "Europe/Madrid",
-    source: {
-      name: "Concello de Vigo. Contains information from Cámaras de Tráfico, which is made available under the ODC Attribution License",
-      link: "https://datos.gob.es/es/catalogo/l01360577-camaras-de-trafico",
-      license: "ODC-By 1.0",
-      licenseLink: "https://opendatacommons.org/licenses/by/1-0/",
-    },
-    getPictures: (id) => ({
-      smallPicture: null,
-      fullPicture: `https://camaras.vigo.org/webcam/camv2.php?id=${id}`,
-      isImageOnly: true,
-      // "Imagen no disponible".
-      cardWidth: 352,
-    }),
-  },
   "new-south-wales": {
     loadRows: () => import("./new-south-wales.json"),
     box: { south: -37.6, north: -28.1, west: 141, east: 153.7 },

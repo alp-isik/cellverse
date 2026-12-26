@@ -16,7 +16,6 @@ import california from "../src/cameras/roads/california.json";
 import ohio from "../src/cameras/roads/ohio.json";
 import ontario from "../src/cameras/roads/ontario.json";
 import oregon from "../src/cameras/roads/oregon.json";
-import vigo from "../src/cameras/roads/vigo.json";
 import malaga from "../src/cameras/roads/malaga.json";
 import newSouthWales from "../src/cameras/roads/new-south-wales.json";
 import spain from "../src/cameras/roads/spain.json";
@@ -255,19 +254,6 @@ describe.each([
     north: 36.8,
     west: -4.6,
     east: -4.3,
-    chosen: CAMERAS_OF_THE_WORLD,
-  },
-  {
-    country: "Vigo",
-    list: "vigo",
-    rows: vigo,
-    least: 50,
-    id: /^\d{2,3}$/,
-    road: /^[\p{L}\d]/u,
-    south: 42.1,
-    north: 42.3,
-    west: -8.9,
-    east: -8.6,
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
