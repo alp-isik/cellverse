@@ -1,15 +1,23 @@
 // Which dots have room, checked with places whose way apart is known.
 import { expect, test } from "vitest";
-import { CAMERAS_OF_FINLAND } from "../src/cameras/finland/finland.js";
-import { CAMERAS_OF_JAPAN } from "../src/cameras/japan/japan.js";
+import { createCameras, loadCameras } from "../src/cameras/cameras.js";
 import { ROAD_COUNTRY_NAMES, loadRoads } from "../src/cameras/roads/roads.js";
-import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
+import { FILMS } from "../src/films/films.js";
 import { loadMoreFilms } from "../src/films/more-films.js";
-import { GAP, LARGEST_RADIUS } from "../src/globe/dots/camera-dots.js";
-import { getGaps } from "../src/globe/dots/dot-gaps.js";
+import { DOT_LOOKS } from "../src/globe/dots/camera-dots.js";
+import { getGaps, getWays } from "../src/globe/dots/dot-gaps.js";
 import { createDotParts } from "../src/globe/dots/dot-parts.js";
+import {
+  CHOSEN_RADIUS,
+  CHOSEN_RING,
+  LARGEST_RADIUS,
+  getFullRadius,
+  getRadius,
+  getRadiusBeside,
+  getRoom,
+} from "../src/globe/dots/dot-size.js";
 import { LIGHT, RING } from "../src/globe/dots/dot-style.js";
-import { toPoints } from "../src/globe/sphere.js";
+import { joinPoints, toPoints } from "../src/globe/sphere.js";
 
 const at = (longitude) => ({ latitude: 0, longitude });
 // On a ball of size 1, places so many degrees apart are so far from each other in a straight line.
@@ -44,67 +52,97 @@ test("two cameras at the same place: one of them has a dot", () => {
   expect([...gaps].sort()).toEqual([0, 9]);
 });
 
+// Each dot of the real lists with its gaps, one list after the other as in the app. savedStep: every so many is saved.
+async function getRealDots(savedStep) {
+  const best = createCameras([...FILMS, ...(await loadCameras()).all]);
+  const others = await Promise.all([loadMoreFilms(), ...ROAD_COUNTRY_NAMES.map(loadRoads)]);
+  const lists = [best, ...others.map((all) => createCameras(all))];
+  const looks = [DOT_LOOKS.best, DOT_LOOKS.film, ...ROAD_COUNTRY_NAMES.map(() => DOT_LOOKS.road)];
+  const isSaved = (i) => i % savedStep === 1;
+  const savedPoints = lists.flatMap(({ all }) => [...toPoints(all.filter((_, i) => isSaved(i)))]);
+  let before = [];
+  return lists.flatMap(({ all, points }, list) => {
+    const ranks = all.map(({ isGood }, i) => (isGood ? 1 : 0) + (isSaved(i) ? 2 : 0));
+    const gaps = getGaps(points, ranks, before);
+    const ways = getWays(points, savedPoints);
+    before = joinPoints(before, points);
+    return all.map(({ isGood }, i) => ({
+      point: points.subarray(i * 3, i * 3 + 3),
+      full: getFullRadius(looks[list].size, isGood),
+      gap: gaps[i],
+      ringGap: isSaved(i) ? gaps[i] : ways[i],
+      isSaved: isSaved(i),
+    }));
+  });
+}
+
+const getWay = (a, b) => Math.hypot(...[0, 1, 2].map((axis) => a.point[axis] - b.point[axis]));
+
+// How long one pixel is on the ground, for a window of 900 pixels: from the whole Earth to very near.
+const PIXELS = [4.6, 3, 1.55, 1.2, 1.03].map((distance) => ((distance - 1) * 0.536) / 900);
+
 test.each([
   ["nobody saved a camera", Infinity],
-  ["many are saved", 7],
-])("two dots of the real cameras never touch, from far to very near: %s", (_, savedStep) => {
-  expect(GAP).toBeGreaterThan(2 * LARGEST_RADIUS);
-  const cameras = [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_FINLAND, ...CAMERAS_OF_JAPAN];
-  const points = toPoints(cameras);
-  const gaps = getGaps(
-    points,
-    cameras.map(({ isGood }, i) => (isGood ? 1 : 0) + (i % savedStep === 1 ? 2 : 0)),
-  );
-  // How long one pixel is on the ground, for a window of 900 pixels: from the whole Earth to very near.
-  const pixels = [4.6, 3, 1.55, 1.2, 1.03].map((distance) => ((distance - 1) * 0.536) / 900);
-  const counts = pixels.map((pixel) => {
-    const shown = cameras.map((camera, i) => i).filter((i) => gaps[i] > GAP * pixel);
-    let closest = Infinity;
-    for (const a of shown) {
-      for (const b of shown) {
-        const [ax, ay, az] = points.subarray(a * 3, a * 3 + 3);
-        const [bx, by, bz] = points.subarray(b * 3, b * 3 + 3);
-        closest = a === b ? closest : Math.min(closest, Math.hypot(ax - bx, ay - by, az - bz));
+  ["some are saved", 61],
+])("no two dots touch, at five heights, with all the real cameras: %s", async (_, savedStep) => {
+  const dots = await getRealDots(savedStep);
+  expect(dots.length).toBeGreaterThan(7000);
+  const counts = PIXELS.map((pixel) => {
+    const shown = dots
+      .map((dot) => ({ ...dot, room: getRoom(dot.gap / pixel, dot.ringGap / pixel) }))
+      .map((dot) => ({ ...dot, radius: getRadius(dot.room, dot.full) }))
+      .filter(({ radius }) => radius > 0)
+      .toSorted((a, b) => a.point[1] - b.point[1]);
+    let least = Infinity;
+    shown.forEach((a, i) => {
+      // They stand in the order of their latitude, so only the next ones can be near.
+      for (let k = i + 1; k < shown.length && shown[k].point[1] - a.point[1] < 14 * pixel; k++) {
+        const b = shown[k];
+        const outer = (dot) => dot.radius * (dot.isSaved ? RING : 1);
+        const [large, small] = a.isSaved ? [a, b] : [b, a];
+        const free = getWay(a, b) / pixel - outer(large) - small.radius;
+        least = Math.min(least, free);
       }
-    }
-    expect(closest / pixel).toBeGreaterThanOrEqual(GAP);
+    });
+    expect(least).toBeGreaterThan(0.4);
     return shown.length;
   });
   // Nearer, more of them show, and in the end almost every one.
   expect(counts).toEqual([...counts].sort((a, b) => a - b));
-  expect(counts.at(-1)).toBeGreaterThan(cameras.length * 0.9);
+  expect(counts.at(-1)).toBeGreaterThan(dots.length * 0.98);
 });
 
-test("the dot of a plain live video or a road camera never touches another dot, also not one of the next country", async () => {
-  const cameras = [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_FINLAND, ...CAMERAS_OF_JAPAN];
-  const others = toPoints(cameras);
-  const lists = [loadMoreFilms(), ...ROAD_COUNTRY_NAMES.map(loadRoads)];
-  const parts = (await Promise.all(lists)).map((all) => ({
-    all,
-    points: toPoints(all),
-  }));
-  let least = 0;
-  // As if every tenth one was saved.
-  const addDots = ({ all, points }, inFront) => {
-    const ranks = all.map((_, i) => (i % 10 === 0 ? 2 : 0));
-    const gaps = getGaps(points, ranks, inFront);
-    return { isShown: (i) => gaps[i] > least };
-  };
-  const dots = createDotParts(others, addDots);
-  parts.forEach(dots.add);
-  const more = parts.flatMap(({ points }) => [...points]);
-  for (const distance of [4.6, 1.5, 1.2, 1.03]) {
-    least = (GAP * (distance - 1) * 0.536) / 900;
-    const shown = Array.from({ length: more.length / 3 }, (_, i) => i).filter(dots.isShown);
-    expect(shown.length).toBeGreaterThan(0);
-    const spots = [...others, ...shown.flatMap((i) => more.slice(i * 3, i * 3 + 3))];
-    for (let a = others.length; a < spots.length; a += 3) {
-      for (let b = 0; b < a; b += 3) {
-        const [x, y, z] = [0, 1, 2].map((axis) => spots[a + axis] - spots[b + axis]);
-        if (Math.hypot(x, y, z) < least) {
-          throw new Error(`Two dots touch at the distance ${distance}`);
-        }
-      }
-    }
+test("a dot only grows on the way in, from a fine point to its full size", () => {
+  const full = getFullRadius(1, true);
+  const sizes = [4, 4.5, 6, 8, 12, 40].map((room) => getRadius(room, full));
+  expect(sizes[0]).toBe(0);
+  expect(sizes[1]).toBeGreaterThan(1);
+  expect(sizes[1]).toBeLessThan(1.3);
+  expect(sizes).toEqual([...sizes].sort((a, b) => a - b));
+  expect(sizes.at(-1)).toBe(LARGEST_RADIUS);
+});
+
+test("the dots beside the chosen one stay out of its ring", () => {
+  expect(CHOSEN_RING).toBeGreaterThan(CHOSEN_RADIUS + 1);
+  for (let away = 0; away < 30; away += 0.5) {
+    const radius = getRadiusBeside(LARGEST_RADIUS, away);
+    expect(radius === 0 || radius + CHOSEN_RING < away - 1).toBe(true);
   }
+  expect(getRadiusBeside(LARGEST_RADIUS, 30)).toBe(LARGEST_RADIUS);
+});
+
+test("of a list in parts, only the part with the chosen dot draws it", () => {
+  const told = [];
+  const addDots = () => {
+    const part = told.push(null) - 1;
+    return { choose: (index, point) => (told[part] = [index, point]) };
+  };
+  const dots = createDotParts([], addDots);
+  dots.add(createCameras([at(1), at(2)]));
+  dots.add(createCameras([at(3), at(4)]));
+  dots.choose(3, [0, 0, 1]);
+  expect(told).toEqual([
+    [-1, [0, 0, 1]],
+    [1, [0, 0, 1]],
+  ]);
 });

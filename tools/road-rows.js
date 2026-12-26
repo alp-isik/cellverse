@@ -6,8 +6,8 @@ import { findNearest, toPoints, toSpherePoint } from "../src/globe/sphere.js";
 // Two dots closer than this would show one place twice.
 const APART_KM = 1.5;
 const APART_IN_TOWN_KM = 0.7;
-// In a list that shows the streets of a city, the next corner is another view.
-const APART_IN_STREETS_KM = 0.1;
+// In a list that shows the streets of a city, the next corner is another view. Nearer than this, the globe has no room for both dots.
+const APART_IN_STREETS_KM = 0.35;
 // A town with so many thousand people gives its name to what lies so near. Further out the nearest place does, also a small one.
 const TOWN_THOUSANDS = 5;
 const TOWN_KM = 8;

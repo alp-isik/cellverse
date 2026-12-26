@@ -6,7 +6,11 @@ import britishColumbia from "../src/cameras/roads/british-columbia.json";
 import finland from "../src/cameras/roads/finland.json";
 import iceland from "../src/cameras/roads/iceland.json";
 import iowa from "../src/cameras/roads/iowa.json";
+import calgary from "../src/cameras/roads/calgary.json";
 import california from "../src/cameras/roads/california.json";
+import malaga from "../src/cameras/roads/malaga.json";
+import newSouthWales from "../src/cameras/roads/new-south-wales.json";
+import spain from "../src/cameras/roads/spain.json";
 import taiwan from "../src/cameras/roads/taiwan.json";
 import toronto from "../src/cameras/roads/toronto.json";
 import newfoundland from "../src/cameras/roads/newfoundland.json";
@@ -15,7 +19,6 @@ import luxembourg from "../src/cameras/roads/luxembourg.json";
 import biscay from "../src/cameras/roads/biscay.json";
 import catalonia from "../src/cameras/roads/catalonia.json";
 import lyon from "../src/cameras/roads/lyon.json";
-import malaga from "../src/cameras/roads/malaga.json";
 import brenner from "../src/cameras/roads/brenner.json";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { CAMERAS_OF_ICELAND } from "../src/cameras/world/iceland.js";
@@ -25,7 +28,7 @@ const APART_KM = 1.5;
 // The lists of America have more of them in the towns.
 const APART_IN_TOWN_KM = 0.7;
 // A city shows each corner.
-const APART_IN_STREETS_KM = 0.1;
+const APART_IN_STREETS_KM = 0.35;
 const toSpot = ([, , , latitude, longitude]) => ({ latitude, longitude });
 const toPoint = ({ latitude, longitude }) => toSpherePoint(latitude, longitude);
 
@@ -137,6 +140,55 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
+    country: "Spain",
+    rows: spain,
+    apartKm: APART_IN_TOWN_KM,
+    id: /^\d+$/,
+    road: /^[A-Z][\w.-]+, km \d+$/,
+    south: 35.8,
+    north: 43.8,
+    west: -9.3,
+    east: 4.4,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Málaga",
+    rows: malaga,
+    least: 30,
+    apartKm: APART_IN_TOWN_KM,
+    id: /^TV-\d+$/,
+    road: /^[\p{L}\d]/u,
+    south: 36.6,
+    north: 36.8,
+    west: -4.6,
+    east: -4.3,
+    chosen: [...CAMERAS_OF_THE_WORLD, ...spain.map(toSpot)],
+  },
+  {
+    country: "New South Wales",
+    rows: newSouthWales,
+    apartKm: APART_IN_TOWN_KM,
+    id: /^[\w-]+$/,
+    road: /^[\w' /(),-]+$/,
+    south: -37.6,
+    north: -28.1,
+    west: 141,
+    east: 153.7,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Calgary",
+    rows: calgary,
+    apartKm: APART_IN_TOWN_KM,
+    id: /^\d+$/,
+    road: / at /,
+    south: 50.8,
+    north: 51.3,
+    west: -114.4,
+    east: -113.8,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
     country: "London",
     rows: london,
     apartKm: APART_IN_STREETS_KM,
@@ -198,19 +250,6 @@ describe.each([
     north: 45.8,
     west: 4.7,
     east: 5,
-    chosen: CAMERAS_OF_THE_WORLD,
-  },
-  {
-    country: "Málaga",
-    rows: malaga,
-    least: 90,
-    apartKm: APART_IN_STREETS_KM,
-    id: /^TV-\d+[A-Z]?$/,
-    road: /^[^"]{4,}$/,
-    south: 36.6,
-    north: 36.8,
-    west: -4.6,
-    east: -4.3,
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {

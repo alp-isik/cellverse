@@ -154,8 +154,11 @@ export function createGlobe(canvas, start) {
       cover = nextCover;
       takeSeat(ms);
     },
-    // frame: called before each drawing with the time in ms. It gives true while it moves.
-    onFrame: (frame) => frames.push(frame),
+    // frame: called before each drawing with the time in ms. It gives true while it moves. Gives a function that ends it, not from a frame.
+    onFrame(frame) {
+      frames.push(frame);
+      return () => frames.splice(frames.indexOf(frame), 1);
+    },
     moveTo(next) {
       flights.moveTo(next);
       requestDraw();

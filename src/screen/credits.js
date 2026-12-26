@@ -1,5 +1,6 @@
 // The line that says who made what is on the screen.
 import { isFilm } from "../films/films.js";
+import { isWindy } from "../windy/windy.js";
 
 const get = (id) => document.getElementById(id);
 
@@ -34,6 +35,9 @@ function setLink(element, text, address) {
 // the page of the camera itself when the source asks for that.
 export function showCameraCredit(camera) {
   const { source, page, crop } = camera;
+  // Windy asks for words of its own.
+  get("picture-credit").hidden = isWindy(camera);
+  get("windy-picture-credit").hidden = !isWindy(camera);
   get("picture-kind").textContent = isFilm(camera) ? "Live video" : "Picture";
   setLink(get("picture-source"), source.name, page ?? source.link);
   setLink(get("picture-license"), source.license, source.licenseLink);

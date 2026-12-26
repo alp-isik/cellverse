@@ -15,8 +15,11 @@ const EDGE_PIXELS = 14;
 // So many of the places in sight are asked, the most important first.
 const ASKED_PER_NAME = 5;
 
-// getTaken: gives the boxes of the window where no name may lie.
-export function createNames(layer, globe, places, getTaken) {
+// The white point of a name gives way to the dot of a camera that is so near.
+const DOT_PIXELS = 7;
+
+// getTaken: gives the boxes of the window where no name may lie. getCameraWay(place): how far the nearest camera is, in degrees.
+export function createNames(layer, globe, places, getTaken, getCameraWay = () => Infinity) {
   const pen = document.createElement("canvas").getContext("2d");
   pen.font = getComputedStyle(layer).font;
   const widths = new Map();
@@ -94,7 +97,10 @@ export function createNames(layer, globe, places, getTaken) {
       }
     }
     for (const { index, x, y, share } of chosen) {
-      const { style } = shown.get(index) ?? addName(index);
+      const element = shown.get(index) ?? addName(index);
+      const { style } = element;
+      const isAtDot = getCameraWay(places.all[index]) < DOT_PIXELS * globe.getDegreesPerPixel();
+      element.classList.toggle("is-at-dot", isAtDot);
       style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
       style.opacity = share.toFixed(2);
     }
