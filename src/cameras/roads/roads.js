@@ -245,6 +245,25 @@ const COUNTRIES = {
       isImageOnly: true,
     }),
   },
+  seattle: {
+    loadRows: () => import("./seattle.json"),
+    box: { south: 47.4, north: 47.8, west: -122.5, east: -122.2 },
+    getZone: () => "America/Los_Angeles",
+    source: {
+      name: "City of Seattle, Seattle Department of Transportation",
+      link: "https://data-seattlecitygis.opendata.arcgis.com/datasets/45a7e9f4d9584dbd9fdce1b951a7c4f6_0",
+      license: "open data",
+      licenseLink:
+        "https://www.seattle.gov/documents/Departments/Tech/OpenData/COS_OpenDataPolicy.pdf",
+    },
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://www.seattle.gov/trafficcams/images/${id}`,
+      isImageOnly: true,
+      // "Camera under maintenance".
+      cardWidth: 352,
+    }),
+  },
   ohio: {
     loadRows: () => import("./ohio.json"),
     box: { south: 38.3, north: 42, west: -84.9, east: -80.5 },
