@@ -257,6 +257,111 @@ const COUNTRIES = {
       isImageOnly: true,
     }),
   },
+  london: {
+    loadRows: () => import("./london.json"),
+    box: { south: 51.3, north: 51.7, west: -0.5, east: 0.3 },
+    getZone: () => "Europe/London",
+    // The three lines that the licence asks for.
+    source: {
+      name: "Powered by TfL Open Data. Contains OS data © Crown copyright and database rights 2016 and Geomni UK Map data © and database rights [2019]",
+      link: "https://tfl.gov.uk/info-for/open-data-users/",
+      license: "TfL Transport Data Service",
+      licenseLink: "https://tfl.gov.uk/corporate/terms-and-conditions/transport-data-service",
+    },
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/${id}.jpg`,
+      // The source makes a new one each few minutes.
+      everyMinutes: { day: 5, night: 5 },
+    }),
+  },
+  luxembourg: {
+    loadRows: () => import("./luxembourg.json"),
+    box: { south: 49.4, north: 50.2, west: 5.7, east: 6.6 },
+    getZone: () => "Europe/Luxembourg",
+    source: {
+      name: "CITA, Luxembourg",
+      link: "https://data.public.lu/fr/datasets/cita-cameras-autoroute/",
+      license: "CC0",
+      licenseLink: "https://creativecommons.org/publicdomain/zero/1.0/",
+    },
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://www.cita.lu/info_trafic/cameras/images/cccam_${id}.jpg`,
+      cardWidth: 159,
+    }),
+  },
+  biscay: {
+    loadRows: () => import("./biscay.json"),
+    box: { south: 43.1, north: 43.5, west: -3.2, east: -2.4 },
+    getZone: () => "Europe/Madrid",
+    source: {
+      name: "Provincial Council of Biscay, from Open Data Euskadi",
+      link: "https://opendata.euskadi.eus/catalogo/-/camaras-de-trafico-de-las-administraciones-publicas-de-euskadi/",
+      license: "CC BY 4.0",
+      licenseLink: "https://creativecommons.org/licenses/by/4.0/",
+    },
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://www.bizkaimove.eus/camaras/cam${id}.jpg`,
+      isImageOnly: true,
+      // A black picture.
+      cardWidth: 350,
+    }),
+  },
+  catalonia: {
+    loadRows: () => import("./catalonia.json"),
+    box: { south: 41.2, north: 41.7, west: 0.4, east: 2.4 },
+    getZone: () => "Europe/Madrid",
+    // The words that the licence asks for. It also asks for the time of the picture, and forbids a change: it stands in the picture, so
+    // the picture shows whole.
+    source: {
+      name: "Generalitat de Catalunya. Departament d'Interior i Seguretat Pública",
+      link: "https://analisi.transparenciacatalunya.cat/d/3tzz-6b9y",
+      license: "Open licence of Catalonia",
+      licenseLink:
+        "https://web.gencat.cat/ca/generalitat/dades-indicadors/dades-obertes/llicencies",
+    },
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://mct.gencat.cat/mct2bo/RenderService?sctidcam=${id}.gif`,
+      isImageOnly: true,
+      cardWidth: 275,
+    }),
+  },
+  lyon: {
+    loadRows: () => import("./lyon.json"),
+    box: { south: 45.7, north: 45.8, west: 4.7, east: 5 },
+    getZone: () => "Europe/Paris",
+    source: {
+      name: "Métropole de Lyon, Criter",
+      link: "https://www.data.gouv.fr/datasets/cameras-web-criter-de-la-metropole-de-lyon",
+      license: "Licence Ouverte 2.0",
+      licenseLink: "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+    },
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://download.data.grandlyon.com/files/rdata/pvo_patrimoine_voirie.pvocameracriter/${id}.JPG`,
+      isImageOnly: true,
+      cardWidth: 300,
+    }),
+  },
+  brenner: {
+    loadRows: () => import("./brenner.json"),
+    box: { south: 44.6, north: 47.1, west: 10.7, east: 11.6 },
+    getZone: () => "Europe/Rome",
+    source: {
+      name: "Autostrada del Brennero, from the Open Data Hub",
+      link: "https://opendatahub.com/",
+      license: "CC0",
+      licenseLink: "https://creativecommons.org/publicdomain/zero/1.0/",
+    },
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://www.autobrennero.it/WebCamImg/${id}.jpg`,
+      isImageOnly: true,
+    }),
+  },
 };
 
 const START = "road-";

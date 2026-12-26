@@ -84,6 +84,12 @@ test("only the country of a place is near it", () => {
   // The box of British Columbia reaches over the border here.
   expect(near(51.05, -114.07)).toEqual(["british-columbia", "calgary"]);
   expect(near(48.85, 2.35)).toEqual([]);
+  expect(near(51.51, -0.13)).toEqual(["london"]);
+  expect(near(49.61, 6.13)).toEqual(["luxembourg"]);
+  expect(near(43.26, -2.93)).toEqual(["spain", "biscay"]);
+  expect(near(41.39, 2.17)).toEqual(["spain", "catalonia"]);
+  expect(near(45.76, 4.84)).toEqual(["lyon"]);
+  expect(near(46.5, 11.35)).toEqual(["brenner"]);
   expect(near(61, 9, 550)).toEqual(["norway"]);
 });
 
