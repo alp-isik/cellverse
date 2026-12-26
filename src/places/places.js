@@ -1,5 +1,5 @@
 // The places of the whole world, the most important first (see tools/build-places.js). The big ones load at the start. The small
-// ones, 61,000 more, load when someone comes close or searches.
+// ones, 61,000 more, load when someone comes close or searches. What only the search needs loads with the first search.
 import { findNearest, joinPoints, toPoints } from "../globe/sphere.js";
 
 // Within so many km a place gets its own name, and further away "Near" it.
@@ -24,9 +24,25 @@ export function readPlaces(columns) {
   });
 }
 
-// loadSmall: gives the list of the small places.
-export function createPlaces(big, loadSmall) {
+// Gives the places what the search needs: secondNames, such as "Cologne" for Köln, and the state of a place that has the name of
+// another one in its country. all: the big places, and the small ones behind them when they are here.
+function addToPlaces(all, { named, secondNames, states, alike, stateNumbers }) {
+  named.forEach((index, at) => {
+    if (index < all.length) {
+      all[index].secondNames = secondNames[at];
+    }
+  });
+  alike.forEach((index, at) => {
+    if (index < all.length) {
+      all[index].state = states[stateNumbers[at]];
+    }
+  });
+}
+
+// loadSmall: gives the list of the small places. loadMoreNames: gives the columns of more-names.json.
+export function createPlaces(big, loadSmall, loadMoreNames) {
   let loading = null;
+  let moreNames = null;
   const places = {
     all: big,
     points: toPoints(big),
@@ -40,6 +56,9 @@ export function createPlaces(big, loadSmall) {
         (small) => {
           places.all = [...places.all, ...small];
           places.points = joinPoints(places.points, toPoints(small));
+          if (moreNames !== null) {
+            addToPlaces(places.all, moreNames);
+          }
           return true;
         },
         () => {
@@ -48,6 +67,16 @@ export function createPlaces(big, loadSmall) {
         },
       );
       return loading;
+    },
+    // Gives true when the second names and the states are here, also for the small places that come later.
+    async addMoreNames() {
+      try {
+        moreNames ??= await loadMoreNames();
+      } catch {
+        return false;
+      }
+      addToPlaces(places.all, moreNames);
+      return true;
     },
   };
   return places;
@@ -78,8 +107,13 @@ export function describeWay({ name }, km) {
 
 export async function loadPlaces() {
   const { default: big } = await import("./big-places.json");
-  return createPlaces(readPlaces(big), async () => {
+  const loadSmall = async () => {
     const { default: small } = await import("./small-places.json");
     return readPlaces(small);
-  });
+  };
+  const loadMoreNames = async () => {
+    const { default: columns } = await import("./more-names.json");
+    return columns;
+  };
+  return createPlaces(readPlaces(big), loadSmall, loadMoreNames);
 }

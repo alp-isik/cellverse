@@ -3,11 +3,24 @@ import { expect, test } from "vitest";
 import { CAMERAS_OF_FINLAND } from "../src/cameras/finland/finland.js";
 import bigColumns from "../src/places/big-places.json";
 import smallColumns from "../src/places/small-places.json";
-import { readPlaces } from "../src/places/places.js";
-import { toCameraEntry, toCountryEntries, toPlaceEntry } from "../src/search/entries.js";
+import moreColumns from "../src/places/more-names.json";
+import { createPlaces, readPlaces } from "../src/places/places.js";
+import {
+  renewEntry,
+  toCameraEntry,
+  toCountryEntries,
+  toPlaceEntry,
+} from "../src/search/entries.js";
 import { findBest, fold } from "../src/search/match.js";
 
-const places = [...readPlaces(bigColumns), ...readPlaces(smallColumns)];
+const world = createPlaces(
+  readPlaces(bigColumns),
+  async () => readPlaces(smallColumns),
+  async () => moreColumns,
+);
+await world.addSmall();
+await world.addMoreNames();
+const places = world.all;
 const entries = [
   ...toCountryEntries(places),
   ...places.map(toPlaceEntry),
@@ -32,7 +45,8 @@ test.each([
   ["sao pau", "São Paulo, Brazil"],
   ["new york", "New York City, United States"],
   ["paris", "Paris, France"],
-  ["paris united states", "Paris, United States"],
+  ["paris united states", "Paris, Texas, United States"],
+  ["paris tennessee", "Paris, Tennessee, United States"],
   ["bergen nor", "Bergen, Norway"],
   ["norway", "Norway, Country"],
   ["japa", "Japan, Country"],
@@ -41,6 +55,45 @@ test.each([
   ["holland", "Netherlands, Country"],
 ])("%s finds %s", (text, first) => {
   expect(findFirst(text)).toBe(first);
+});
+
+test.each([
+  ["Cologne", "Köln, Germany"],
+  ["Göteborg", "Gothenburg, Sweden"],
+  ["København", "Copenhagen, Denmark"],
+  ["Firenze", "Florence, Italy"],
+  ["Bombay", "Mumbai, India"],
+  ["bombay india", "Mumbai, India"],
+  ["Kiev", "Kyiv, Ukraine"],
+  ["München", "Munich, Germany"],
+  ["Praha", "Prague, Czechia"],
+  ["Calcutta", "Kolkata, India"],
+  ["Saigon", "Ho Chi Minh City, Vietnam"],
+  ["Ulaanbaatar", "Ulan Bator, Mongolia"],
+  ["Peking", "Beijing, China"],
+  ["Milano", "Milan, Italy"],
+  ["Moskva", "Moscow, Russia"],
+  ["Colonge", "Köln, Germany"],
+])("a second name finds the place: %s finds %s", (text, first) => {
+  expect(findFirst(text)).toBe(first);
+});
+
+test("places with the same name in one country say their state, and only these", () => {
+  const paris = findBest(entries, "paris", 7).filter(({ name }) => name === "Paris");
+  expect(paris[0].detail).toBe("France");
+  const others = paris.slice(1).map(({ detail }) => detail);
+  expect(others).toContain("Texas, United States");
+  expect(new Set(others).size).toBe(others.length);
+  expect(findFirst("chicago")).toBe("Chicago, United States");
+});
+
+test("the second names can come after the entry of their place", () => {
+  const place = { name: "Köln", country: "DE", thousands: 1000 };
+  const early = toPlaceEntry(place);
+  place.secondNames = ["Cologne"];
+  const [country] = toCountryEntries([place]);
+  expect(findBest([renewEntry(early)], "cologne", 1)).toHaveLength(1);
+  expect(renewEntry(country)).toBe(country);
 });
 
 test.each([

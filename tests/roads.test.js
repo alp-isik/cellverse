@@ -183,6 +183,9 @@ test("Oregon has the time of the Pacific, and its southeast corner the time of I
   for (const place of ["Nevada State Line", "Sweet Home", "Cabbage Hill"]) {
     expect(zoneOf(place)).toBe("America/Los_Angeles");
   }
+  // Two near its north edge: the hill lies in Malheur County, and the bend of the river in Baker County.
+  expect(zoneOf("Brogan Hill")).toBe("America/Boise");
+  expect(zoneOf("Farewell Bend")).toBe("America/Los_Angeles");
 });
 
 test("the far west of Ontario has the time of Manitoba", () => {

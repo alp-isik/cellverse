@@ -49,6 +49,7 @@ async function openSearch(nextLists) {
     activeElement: get("search-text"),
   });
   lists = nextLists;
+  lists.places.addMoreNames ??= async () => true;
   goToPlace = vi.fn();
   const { createSearch } = await import("../src/search/search-box.js");
   search = createSearch({ getLists: () => nextLists, goToCamera: vi.fn(), goToPlace });
@@ -58,7 +59,15 @@ beforeEach(async () => {
   vi.stubGlobal("addEventListener", () => {});
   vi.stubGlobal("cancelAnimationFrame", () => {});
   vi.stubGlobal("requestAnimationFrame", (run) => run());
-  await openSearch({ cameras: null, places: { all: [LISBON], addSmall: async () => true } });
+  const places = {
+    all: [LISBON],
+    addSmall: async () => true,
+    addMoreNames: async () => {
+      LISBON.secondNames = ["Lisboa"];
+      return true;
+    },
+  };
+  await openSearch({ cameras: null, places });
   type("lisbon");
 });
 
@@ -68,6 +77,11 @@ test("without the cameras the search still finds a place, and goes there", () =>
   expect(getResults()).toEqual(["Portugal"]);
   press("Enter");
   expect(goToPlace.mock.calls[0][0].place).toBe(LISBON);
+});
+
+test("a second name is found as soon as it is here", async () => {
+  get("search-text").value = "lisboa";
+  await vi.waitFor(() => expect(getResults()).toEqual(["Portugal"]));
 });
 
 test("cameras that come late join the results", async () => {
@@ -104,6 +118,30 @@ test("the chosen line stays chosen when a list comes in, also between two places
   await vi.waitFor(() => expect(giveSmall).toBeDefined());
   giveSmall();
   await vi.waitFor(() => expect(getResults()).toHaveLength(3));
+  press("Enter");
+  expect(goToPlace.mock.calls[0][0].place).toBe(small);
+});
+
+test("the chosen line stays chosen when its state comes", async () => {
+  const [big, small] = [makeParis(2000, 48), makeParis(20, 36)];
+  let giveNames;
+  const places = {
+    all: [big, small],
+    addSmall: async () => true,
+    addMoreNames: () =>
+      new Promise((resolve) => {
+        giveNames = () => {
+          small.state = "Tennessee";
+          resolve(true);
+        };
+      }),
+  };
+  await openSearch({ cameras: null, places });
+  type("paris");
+  press("ArrowUp");
+  await vi.waitFor(() => expect(giveNames).toBeDefined());
+  giveNames();
+  await vi.waitFor(() => expect(getResults()).toContain("Tennessee, United States"));
   press("Enter");
   expect(goToPlace.mock.calls[0][0].place).toBe(small);
 });
