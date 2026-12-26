@@ -26,6 +26,8 @@ import biscay from "../src/cameras/roads/biscay.json";
 import catalonia from "../src/cameras/roads/catalonia.json";
 import lyon from "../src/cameras/roads/lyon.json";
 import brenner from "../src/cameras/roads/brenner.json";
+import vigo from "../src/cameras/roads/vigo.json";
+import vitoria from "../src/cameras/roads/vitoria.json";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { CAMERAS_OF_ICELAND } from "../src/cameras/world/iceland.js";
 import { getRoadPictures } from "../src/cameras/roads/roads.js";
@@ -326,6 +328,32 @@ describe.each([
     north: 47.1,
     west: 10.7,
     east: 11.6,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Vigo",
+    list: "vigo",
+    rows: vigo,
+    least: 50,
+    id: /^\d{2,3}$/,
+    road: /^[A-Z].{3,}$/,
+    south: 42.1,
+    north: 42.3,
+    west: -8.8,
+    east: -8.6,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Vitoria-Gasteiz",
+    list: "vitoria",
+    rows: vitoria,
+    least: 35,
+    id: /^CM\d{2}(_ROI_\d)?$/,
+    road: /^[A-Z][^#]{3,}$/,
+    south: 42.8,
+    north: 42.9,
+    west: -2.8,
+    east: -2.6,
     chosen: CAMERAS_OF_THE_WORLD,
   },
 ])("the road cameras of $country", ({ rows, least = 100, ...rest }) => {

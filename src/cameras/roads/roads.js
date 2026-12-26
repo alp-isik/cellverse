@@ -459,6 +459,40 @@ const COUNTRIES = {
       isImageOnly: true,
     }),
   },
+  vigo: {
+    loadRows: () => import("./vigo.json"),
+    box: { south: 42.1, north: 42.3, west: -8.8, east: -8.6 },
+    getZone: () => "Europe/Madrid",
+    // The words that the city asks for. It forbids a change, so the picture shows whole, with its time.
+    source: {
+      name: "Fuente de los datos: Ayuntamiento de Vigo",
+      link: "https://datos2.vigo.org",
+      license: "ODC-By 1.0",
+      licenseLink: "https://opendatacommons.org/licenses/by/1-0/",
+    },
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://camaras.vigo.org/webcam/camv2.php?id=${id}`,
+      isImageOnly: true,
+      cardWidth: 352,
+    }),
+  },
+  vitoria: {
+    loadRows: () => import("./vitoria.json"),
+    box: { south: 42.8, north: 42.9, west: -2.8, east: -2.6 },
+    getZone: () => "Europe/Madrid",
+    source: {
+      name: "Ayuntamiento de Vitoria-Gasteiz",
+      link: "https://www.vitoria-gasteiz.org/j34-01w/catalogo/portada?idioma=es",
+      license: "CC BY 4.0",
+      licenseLink: "https://creativecommons.org/licenses/by/4.0/",
+    },
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://www.vitoria-gasteiz.org/c11-01w/cameras?action=get&id=${id}`,
+      isImageOnly: true,
+    }),
+  },
 };
 
 const START = "road-";

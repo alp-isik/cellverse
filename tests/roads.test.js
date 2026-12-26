@@ -96,6 +96,8 @@ test("only the country of a place is near it", () => {
   expect(near(41.39, 2.17)).toEqual(["spain", "catalonia"]);
   expect(near(45.76, 4.84)).toEqual(["lyon"]);
   expect(near(46.5, 11.35)).toEqual(["brenner"]);
+  expect(near(42.24, -8.72)).toEqual(["spain", "vigo"]);
+  expect(near(42.85, -2.67)).toEqual(["spain", "vitoria"]);
   expect(near(61, 9, 550)).toEqual(["norway"]);
 });
 
@@ -116,7 +118,7 @@ test("the pictures of North America stand at the address of their source", () =>
   });
 });
 
-test("the pictures of Spain, Málaga, New South Wales and Calgary stand at the address of their source", () => {
+test("the pictures of Spain, Málaga, New South Wales, Calgary, Vigo and Vitoria-Gasteiz stand at the address of their source", () => {
   const getPicture = (id) => findRoad(id)?.fullPicture;
   expect(getPicture("road-spain-1155")).toBe("https://etraffic.dgt.es/camarasEtraffic/1155.jpg");
   expect(getPicture("road-malaga-tv-02")).toBe(
@@ -126,6 +128,10 @@ test("the pictures of Spain, Málaga, New South Wales and Calgary stand at the a
     "https://webcams.transport.nsw.gov.au/livetraffic-webcams/cameras/broadway_glebe.jpeg",
   );
   expect(getPicture("road-calgary-61")).toBe("https://trafficcam.calgary.ca/loc61.jpg");
+  expect(getPicture("road-vigo-05")).toBe("https://camaras.vigo.org/webcam/camv2.php?id=05");
+  expect(getPicture("road-vitoria-cm06-roi-4")).toBe(
+    "https://www.vitoria-gasteiz.org/c11-01w/cameras?action=get&id=CM06_ROI_4",
+  );
 });
 
 test("a road camera of California has its picture, and a live video when its source has one", () => {
