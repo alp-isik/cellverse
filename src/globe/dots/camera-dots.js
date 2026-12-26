@@ -22,8 +22,8 @@ import { DOT_STYLE, RIM_END, SPREAD } from "./dot-style.js";
 // How large the dots of a list are, and how much of them shows.
 export const DOT_LOOKS = {
   best: { size: 1, share: 1 },
-  film: { size: 0.9, share: 0.9 },
-  road: { size: 0.75, share: 0.7 },
+  film: { size: 0.9, share: 0.95 },
+  road: { size: 0.75, share: 0.9 },
 };
 // How long a new list takes to come, or to go.
 const COME_MS = 180;
