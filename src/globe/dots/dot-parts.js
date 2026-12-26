@@ -1,6 +1,6 @@
 // The dots of a long list, in parts. To find the room of thousands of dots takes too long for one frame on a weak laptop, so they come a
 // few hundred at a time, each part with dots of its own. They give way to all that came before.
-import { joinPoints } from "../sphere.js";
+import { createCrowd } from "./dot-gaps.js";
 
 // To find the room of so many dots is short enough for one frame, also on a weak laptop.
 export const DOTS_AT_ONCE = 300;
@@ -37,19 +37,19 @@ export function findPart(parts, index) {
 }
 
 // inFront: the points of the dots that all of these give way to.
-// addDots(cameras, inFront): gives the dots of one part, as createCameraDots() does.
+// addDots(cameras, inFront): gives the dots of one part, as createCameraDots() does. There inFront is what now() of a crowd gave.
 export function createDotParts(inFront, addDots) {
   const parts = [];
   // The number of the first camera of the next part in the list of all of them.
   let start = 0;
-  let before = inFront;
+  const crowd = createCrowd(inFront);
   const forEach = (what) => parts.forEach(({ dots }) => what(dots));
   return {
     // cameras: { all, points } of a part, from createCameras().
     add(cameras) {
-      parts.push({ start, cameras, dots: addDots(cameras, before) });
+      parts.push({ start, cameras, dots: addDots(cameras, crowd.now()) });
       start += cameras.all.length;
-      before = joinPoints(before, cameras.points);
+      crowd.add(cameras.points);
     },
     showSaved: (isSaved, savedPoints) => forEach((dots) => dots.showSaved(isSaved, savedPoints)),
     setVisible: (isVisible) => forEach((dots) => dots.setVisible(isVisible)),

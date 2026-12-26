@@ -29,27 +29,60 @@
 import { findNearest, toPoints } from "../globe/sphere.js";
 import { createRound } from "./round.js";
 
+// A list of points that grows. Its room doubles, so more of them cost no copy of the ones before.
+function createPoints(first) {
+  let room = first;
+  let points = first;
+  return {
+    get: () => points,
+    add(more) {
+      const start = points.length;
+      if (start + more.length > room.length) {
+        room = new Float32Array(2 * (start + more.length));
+        room.set(points);
+      }
+      room.set(more, start);
+      points = room.subarray(0, start + more.length);
+    },
+  };
+}
+
 // mayShow(camera): random and the tour pass by a camera that may not show yet.
-export function createCameras(all, mayShow = () => true) {
-  const points = toPoints(all);
+export function createCameras(first, mayShow = () => true) {
+  const all = [...first];
+  const points = createPoints(toPoints(all));
   const good = all.filter(({ isGood }) => isGood);
-  const goodPoints = toPoints(good);
+  const goodPoints = createPoints(toPoints(good));
   const byAddress = new Map(all.map((camera) => [camera.id, camera]));
+
+  const round = createRound(all, mayShow);
 
   return {
     all,
-    points,
-    ...createRound(all, mayShow),
+    get points() {
+      return points.get();
+    },
+    ...round,
+    // More cameras come after the ones that are here. next: from createCameras().
+    add(next) {
+      const nextGood = next.all.filter(({ isGood }) => isGood);
+      all.push(...next.all);
+      points.add(next.points);
+      good.push(...nextGood);
+      goodPoints.add(toPoints(nextGood));
+      next.all.forEach((camera) => byAddress.set(camera.id, camera));
+      round.addToRound(next.all);
+    },
     findByAddress: (id) => byAddress.get(id) ?? null,
     // isAsked: gets the number of a camera in the list, and says if it counts.
     findNearest(place, isAsked) {
-      const { index, km } = findNearest(points, place, isAsked);
+      const { index, km } = findNearest(points.get(), place, isAsked);
       return { camera: all[index], km };
     },
     // The camera to show for a town: a good one when one is so near, else the nearest one, or null.
     findInTown(place, mostKm) {
-      const best = findNearest(goodPoints, place);
-      const nearest = findNearest(points, place);
+      const best = findNearest(goodPoints.get(), place);
+      const nearest = findNearest(points.get(), place);
       if (best.km < mostKm) {
         return good[best.index];
       }

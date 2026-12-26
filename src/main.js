@@ -518,9 +518,9 @@ async function addToMore(name, all, look, inFront) {
   for (const part of cutParts(all)) {
     await takeBreath();
     const next = createCameras(part);
-    const { cameras, dots } = more[name] ?? { dots: createDotParts(inFront, addPart) };
-    dots.add(next);
-    more[name] = { cameras: createCameras([...(cameras?.all ?? []), ...next.all]), dots };
+    more[name] ??= { cameras: createCameras([]), dots: createDotParts(inFront, addPart) };
+    more[name].dots.add(next);
+    more[name].cameras.add(next);
     showMore();
   }
 }
