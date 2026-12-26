@@ -8,6 +8,7 @@ import iceland from "../src/cameras/roads/iceland.json";
 import iowa from "../src/cameras/roads/iowa.json";
 import california from "../src/cameras/roads/california.json";
 import taiwan from "../src/cameras/roads/taiwan.json";
+import keelung from "../src/cameras/roads/keelung.json";
 import toronto from "../src/cameras/roads/toronto.json";
 import newfoundland from "../src/cameras/roads/newfoundland.json";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
@@ -17,6 +18,8 @@ import { findNearest, toSpherePoint } from "../src/globe/sphere.js";
 const APART_KM = 1.5;
 // The lists of America have more of them in the towns.
 const APART_IN_TOWN_KM = 0.7;
+// The lists that hold every crossing.
+const APART_AT_LEAST_KM = 0.1;
 const toSpot = ([, , , latitude, longitude]) => ({ latitude, longitude });
 const toPoint = ({ latitude, longitude }) => toSpherePoint(latitude, longitude);
 
@@ -101,6 +104,19 @@ describe.each([
     north: 25.4,
     west: 119.9,
     east: 122.1,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Keelung",
+    rows: keelung,
+    least: 30,
+    apartKm: APART_AT_LEAST_KM,
+    id: /^[0-9a-f]{8}$/,
+    road: /Road|Street/,
+    south: 25,
+    north: 25.2,
+    west: 121.6,
+    east: 121.9,
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {

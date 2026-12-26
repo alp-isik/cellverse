@@ -6,6 +6,8 @@ import { findNearest, toPoints, toSpherePoint } from "../src/globe/sphere.js";
 // Two dots closer than this would show one place twice.
 const APART_KM = 1.5;
 const APART_IN_TOWN_KM = 0.7;
+// The other side of a crossing is one place, and the next crossing is another.
+const APART_AT_LEAST_KM = 0.1;
 // A town with so many thousand people gives its name to what lies so near. Further out the nearest place does, also a small one.
 const TOWN_THOUSANDS = 5;
 const TOWN_KM = 8;
@@ -45,6 +47,10 @@ function takeApart(rows, points, km) {
 // Keeps a row only when no row before it stands too near, and no camera that is in the app already.
 export const keepApart = (rows, inTheApp = []) =>
   takeApart(rows, [...toPoints(inTheApp)], APART_KM);
+
+// Keeps every place, also the next crossing.
+export const keepMost = (rows, inTheApp = []) =>
+  takeApart(rows, [...toPoints(inTheApp)], APART_AT_LEAST_KM);
 
 const isInTown = ([, , , latitude, longitude]) =>
   findNearest(townPoints, { latitude, longitude }).km < TOWN_KM;
