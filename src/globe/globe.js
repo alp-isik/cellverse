@@ -8,6 +8,9 @@ import { DEGREES, toPlace, toSpherePoint } from "./sphere.js";
 
 const MOST_PIXELS = 2;
 
+// The browser says another number after a zoom of the page, and on another screen.
+const getScreenRatio = () => Math.min(devicePixelRatio, MOST_PIXELS);
+
 const EARTH = new Sphere(new Vector3(), 1);
 
 // An error in one part never stops the globe. The browser still reports it as any other error that nobody caught.
@@ -35,7 +38,7 @@ export function createGlobe(canvas, start) {
   const size = { width: 1, height: 1, seat: null };
   let cover;
   const frames = [];
-  const pixels = createPixelSaver(Math.min(devicePixelRatio, MOST_PIXELS));
+  const pixels = createPixelSaver(getScreenRatio());
   let isAsked = false;
 
   function requestDraw() {
@@ -61,7 +64,7 @@ export function createGlobe(canvas, start) {
       isMoving = runFrame(frame, nowMs) || isMoving;
     }
     isAsked = false;
-    if (pixels.isTooSlow(nowMs, isMoving)) {
+    if (pixels.hasNewRatio(nowMs, isMoving)) {
       renderer.setPixelRatio(pixels.getRatio());
     }
     renderer.render(scene, camera);
@@ -86,10 +89,24 @@ export function createGlobe(canvas, start) {
   function fitWindow() {
     size.width = innerWidth;
     size.height = innerHeight;
+    pixels.setFullRatio(getScreenRatio());
     renderer.setPixelRatio(pixels.getRatio());
     renderer.setSize(size.width, size.height, false);
     camera.aspect = size.width / size.height;
     takeSeat(0);
+  }
+
+  // A window that moves to another screen can keep its size, and then no resize comes. Each question is for one ratio.
+  function followScreen() {
+    const isSameScreen = matchMedia(`(resolution: ${devicePixelRatio}dppx)`);
+    isSameScreen.addEventListener(
+      "change",
+      () => {
+        fitWindow();
+        followScreen();
+      },
+      { once: true },
+    );
   }
 
   // The place on the Earth under a point of the window, or null beside the Earth.
@@ -122,6 +139,7 @@ export function createGlobe(canvas, start) {
   fitWindow();
   placeCamera();
   addEventListener("resize", fitWindow);
+  followScreen();
   // The graphics card can lose everything, such as on a phone after a pause. three.js brings it back with the next drawing.
   canvas.addEventListener("webglcontextrestored", requestDraw);
 

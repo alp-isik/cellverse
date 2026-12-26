@@ -6,8 +6,9 @@ import { onKey } from "../screen/keys.js";
 import { takeBreath } from "../take-breath.js";
 
 const MOST_RESULTS = 7;
-// The small places are many: so many at a time, so the page can draw and take keys in between.
-const PORTION = 5000;
+// The small places and the cameras are many: so many at a time, so the page can draw and take keys in between.
+const PLACES_AT_ONCE = 5000;
+const CAMERAS_AT_ONCE = 2000;
 
 const get = (id) => document.getElementById(id);
 const [box, text, list, message] = [
@@ -17,15 +18,26 @@ const [box, text, list, message] = [
   "search-message",
 ].map(get);
 
+// The lists make their entries anew when they change, so the same entry can be another object. Two places can share name and country.
+const isSameEntry = (a, b) =>
+  a.name === b.name &&
+  a.detail === b.detail &&
+  a.camera?.id === b.camera?.id &&
+  a.place?.latitude === b.place?.latitude &&
+  a.place?.longitude === b.place?.longitude;
+
 // getLists: gives { cameras, places } as far as they have come, else null. cameras: the list of all that it finds. goToCamera(camera), goToPlace(entry): where a result
 // leads.
 export function createSearch({ getLists, goToCamera, goToPlace }) {
-  let entries = [];
+  let placeEntries = [];
+  let cameraEntries = [];
   let results = [];
   let searched = "";
   let chosen = 0;
   let isFilling = false;
-  let hasAll = false;
+  let hasAllPlaces = false;
+  let hasCameras = false;
+  let cameraRun = 0;
   let frame = 0;
 
   function showChosen() {
@@ -55,44 +67,85 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
     return item;
   }
 
+  // Someone went to a line with the arrow keys, and then a list came in: the line stays the chosen one, also when better ones push it
+  // out of the list. The first line is nobody's choice, so there the best one stands.
+  function keepChosen(entries, before) {
+    if (before === undefined) {
+      return 0;
+    }
+    const index = results.findIndex((entry) => isSameEntry(entry, before));
+    if (index !== -1) {
+      return index;
+    }
+    const entry = entries.find((one) => isSameEntry(one, before));
+    if (entry === undefined) {
+      return 0;
+    }
+    results = [...results.slice(0, MOST_RESULTS - 1), entry];
+    return results.length - 1;
+  }
+
   function search() {
+    const isSameText = text.value === searched;
+    const before = isSameText && chosen > 0 ? results[chosen] : undefined;
     searched = text.value;
+    const entries = [...placeEntries, ...cameraEntries];
     results = findBest(entries, searched, MOST_RESULTS);
-    chosen = 0;
+    chosen = keepChosen(entries, before);
     list.replaceChildren(...results.map(toItem));
     list.hidden = results.length === 0;
     text.setAttribute("aria-expanded", results.length > 0);
     const isNothing = text.value.trim() !== "" && results.length === 0;
     const answer =
-      hasAll && getLists().cameras !== null
+      hasAllPlaces && hasCameras
         ? "No place with this name."
         : "Not found yet: not all names have loaded.";
     message.textContent = isNothing ? answer : "";
     showChosen();
   }
 
+  // The old ones stay until all new ones are ready. A change meanwhile begins again.
+  async function fillCameras() {
+    const mine = ++cameraRun;
+    const { cameras } = getLists();
+    hasCameras = false;
+    // They may still be on their way: then camerasHaveChanged comes back here.
+    if (cameras === null) {
+      return;
+    }
+    const next = cameras.slice(0, CAMERAS_AT_ONCE).map(toCameraEntry);
+    for (let start = CAMERAS_AT_ONCE; start < cameras.length; start += CAMERAS_AT_ONCE) {
+      await takeBreath();
+      if (mine !== cameraRun) {
+        return;
+      }
+      next.push(...cameras.slice(start, start + CAMERAS_AT_ONCE).map(toCameraEntry));
+    }
+    cameraEntries = next;
+    hasCameras = true;
+    search();
+  }
+
   // The big places can be found at once, the small ones as soon as they are here. When they do not come, the next key tries again.
   async function fill() {
-    const { cameras, places } = getLists();
-    if (isFilling || hasAll || places === null) {
+    const { places } = getLists();
+    if (isFilling || hasAllPlaces || places === null) {
       return;
     }
     isFilling = true;
-    const big = places.all;
-    entries = [
-      ...toCountryEntries(big),
-      ...big.map(toPlaceEntry),
-      // They may still be on their way: then camerasHaveChanged adds them.
-      ...(cameras ?? []).map(toCameraEntry),
-    ];
+    // The most important ones. The small ones may be here already, because the globe needs them near the ground.
+    const first = places.all.slice(0, PLACES_AT_ONCE);
+    placeEntries = [...toCountryEntries(places.all), ...first.map(toPlaceEntry)];
     search();
+    await takeBreath();
+    fillCameras();
     const hasSmall = await places.addSmall();
-    for (let start = big.length; start < places.all.length; start += PORTION) {
-      entries.push(...places.all.slice(start, start + PORTION).map(toPlaceEntry));
+    for (let start = first.length; start < places.all.length; start += PLACES_AT_ONCE) {
       await takeBreath();
+      placeEntries.push(...places.all.slice(start, start + PLACES_AT_ONCE).map(toPlaceEntry));
     }
     isFilling = false;
-    hasAll = hasSmall;
+    hasAllPlaces = hasSmall;
     search();
   }
 
@@ -174,10 +227,8 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
     listsHaveCome: () => document.activeElement === text && fill(),
     // They came, or the visitor changed from pictures to live video, or back.
     camerasHaveChanged() {
-      if (entries.length > 0) {
-        const places = entries.filter(({ camera }) => camera === undefined);
-        entries = [...places, ...getLists().cameras.map(toCameraEntry)];
-        search();
+      if (placeEntries.length > 0) {
+        fillCameras();
       }
     },
   };

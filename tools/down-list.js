@@ -42,6 +42,15 @@ export function makeDownList(sources, last, now) {
   return { checkedAt, hidden, failing };
 }
 
+// When the new list hides too much: what works again leaves the last one, and nothing new comes in.
+export function keepLastDown(down, last) {
+  const { checkedAt } = down;
+  const stillHidden = new Set(down.hidden);
+  const hidden = last.hidden.filter((id) => stillHidden.has(id));
+  const failing = Object.entries(last.failing).filter(([id]) => id in down.failing);
+  return { checkedAt, hidden, failing: Object.fromEntries(failing) };
+}
+
 export function hidesTooMuch({ hidden }, films, cameras) {
   const all = new Set(hidden);
   const hiddenFilms = films.filter(({ id }) => all.has(id)).length;

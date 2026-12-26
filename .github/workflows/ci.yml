@@ -1,4 +1,4 @@
-# Lint, format, tests and build. It starts by hand: the Actions tab, "Run workflow".
+# Known holes in the packages, lint, format, tests and build. It starts by hand: the Actions tab, "Run workflow".
 name: CI
 
 on:
@@ -18,6 +18,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Only what goes into the page. The tools of the developer stay out.
+      - run: npm audit --omit=dev --audit-level=high
       - run: npm run lint
       - run: npm run format:check
       - run: npm test

@@ -28,7 +28,7 @@ function withNewAddress(address) {
 }
 
 // address: the stream. onEnd: a video that played has stopped by itself. Gives { element, started, stop }. started: a promise that is
-// done with the first picture, and fails when none comes in time.
+// done with the first picture, and fails when none comes in time. In a hidden tab that time has not begun.
 export function createOpenVideo(address, onEnd) {
   const video = document.createElement("video");
   Object.assign(video, {
@@ -131,7 +131,10 @@ export function createOpenVideo(address, onEnd) {
     });
   }
   document.addEventListener("visibilitychange", followTab);
-  start();
+  // A page that opens in a hidden tab plays nothing. followTab starts it when someone looks.
+  if (!document.hidden) {
+    start();
+  }
 
   return {
     element: video,

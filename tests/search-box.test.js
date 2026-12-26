@@ -34,7 +34,13 @@ function press(key) {
   get("search-text").dispatchEvent(Object.assign(new Event("keydown"), { key }));
 }
 
-beforeEach(async () => {
+function type(value) {
+  get("search-text").value = value;
+  get("search-text").dispatchEvent(new Event("input"));
+}
+
+// Each search has a page of its own, so no other one listens to its keys.
+async function openSearch(nextLists) {
   vi.resetModules();
   elements.clear();
   vi.stubGlobal("document", {
@@ -42,15 +48,18 @@ beforeEach(async () => {
     createElement: makeElement,
     activeElement: get("search-text"),
   });
+  lists = nextLists;
+  goToPlace = vi.fn();
+  const { createSearch } = await import("../src/search/search-box.js");
+  search = createSearch({ getLists: () => nextLists, goToCamera: vi.fn(), goToPlace });
+}
+
+beforeEach(async () => {
   vi.stubGlobal("addEventListener", () => {});
   vi.stubGlobal("cancelAnimationFrame", () => {});
   vi.stubGlobal("requestAnimationFrame", (run) => run());
-  lists = { cameras: null, places: { all: [LISBON], addSmall: async () => true } };
-  goToPlace = vi.fn();
-  const { createSearch } = await import("../src/search/search-box.js");
-  search = createSearch({ getLists: () => lists, goToCamera: vi.fn(), goToPlace });
-  get("search-text").value = "lisbon";
-  get("search-text").dispatchEvent(new Event("input"));
+  await openSearch({ cameras: null, places: { all: [LISBON], addSmall: async () => true } });
+  type("lisbon");
 });
 
 afterEach(() => vi.unstubAllGlobals());
@@ -66,4 +75,95 @@ test("cameras that come late join the results", async () => {
   lists.cameras = [CAMERA];
   search.camerasHaveChanged();
   expect(getResults()).toEqual(["Portugal", "Camera: The port"]);
+});
+
+const makeParis = (thousands, latitude, country = "US") => ({
+  ...LISBON,
+  name: "Paris",
+  country,
+  latitude,
+  thousands,
+});
+
+test("the chosen line stays chosen when a list comes in, also between two places of one name", async () => {
+  const [big, middle, small] = [makeParis(2000, 48), makeParis(50, 33), makeParis(20, 36)];
+  let giveSmall;
+  const places = {
+    all: [big, small],
+    addSmall: () =>
+      new Promise((resolve) => {
+        giveSmall = () => {
+          places.all = [big, small, middle];
+          resolve(true);
+        };
+      }),
+  };
+  await openSearch({ cameras: null, places });
+  type("paris");
+  press("ArrowUp");
+  await vi.waitFor(() => expect(giveSmall).toBeDefined());
+  giveSmall();
+  await vi.waitFor(() => expect(getResults()).toHaveLength(3));
+  press("Enter");
+  expect(goToPlace.mock.calls[0][0].place).toBe(small);
+});
+
+test("the chosen line stays in the list when seven better ones come", async () => {
+  const chosen = makeParis(20, 36);
+  const better = Array.from({ length: 9 }, (_, i) => makeParis(100, i));
+  const places = { all: [makeParis(2000, 48), chosen], addSmall: vi.fn(async () => false) };
+  await openSearch({ cameras: null, places });
+  type("paris");
+  press("ArrowUp");
+  await vi.waitFor(() => expect(places.addSmall).toHaveBeenCalled());
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  places.all = [...places.all, ...better];
+  search.listsHaveCome();
+  expect(getResults()).toHaveLength(7);
+  press("Enter");
+  expect(goToPlace.mock.calls[0][0].place).toBe(chosen);
+});
+
+test("a new text begins at the best one again", async () => {
+  const all = [makeParis(2000, 48), makeParis(20, 36)];
+  await openSearch({ cameras: null, places: { all, addSmall: async () => true } });
+  type("pari");
+  press("ArrowUp");
+  type("paris");
+  press("Enter");
+  expect(goToPlace.mock.calls[0][0].place).toBe(all[0]);
+});
+
+test("with all small places and many cameras here already, no piece of the first search is long", async () => {
+  // How many names are read between two breaths of the page.
+  let read = 0;
+  let most = 0;
+  const count = (entry, name) =>
+    Object.defineProperty({ ...entry }, "name", {
+      get() {
+        read += 1;
+        most = Math.max(most, read);
+        return name;
+      },
+    });
+  const wait = setTimeout;
+  vi.stubGlobal("setTimeout", (go, ms) =>
+    wait(() => {
+      read = 0;
+      go();
+    }, ms),
+  );
+  const all = Array.from({ length: 23_000 }, (_, i) =>
+    count(LISBON, i === 22_999 ? "Zanzibar" : "Oslo"),
+  );
+  const cameras = Array.from({ length: 9_000 }, (_, i) =>
+    count(CAMERA, i === 8_999 ? "Quayside" : "Oslo"),
+  );
+  await openSearch({ cameras, places: { all, addSmall: async () => true } });
+  type("zanzibar");
+  await vi.waitFor(() => expect(getResults()).toEqual(["Portugal"]));
+  type("quayside");
+  await vi.waitFor(() => expect(getResults()).toEqual(["Camera: The port"]));
+  // Each entry reads its name two times.
+  expect(most).toBeLessThanOrEqual(2 * 7_000);
 });
