@@ -134,8 +134,8 @@ test("the pictures of Spain, Málaga, New South Wales, Calgary, Surrey, Vigo and
   expect(getPicture("road-new-south-wales-broadway-glebe")).toBe(
     "https://webcams.transport.nsw.gov.au/livetraffic-webcams/cameras/broadway_glebe.jpeg",
   );
-  expect(getPicture("road-surrey-tmcnvr02-enc-60-188-cam1")).toBe(
-    "https://stcameleonprod.blob.core.windows.net/prodcameleon-blob/TMCNVR02/enc_60_188_cam1.jpg",
+  expect(getPicture("road-surrey-tmcnvr01-enc-152-152fg-cam1")).toBe(
+    "https://stcameleonprod.blob.core.windows.net/prodcameleon-blob/TMCNVR01/enc_152_152fg_cam1.jpg",
   );
   expect(getPicture("road-calgary-61")).toBe("https://trafficcam.calgary.ca/loc61.jpg");
   expect(getPicture("road-vigo-05")).toBe("https://camaras.vigo.org/webcam/camv2.php?id=05");

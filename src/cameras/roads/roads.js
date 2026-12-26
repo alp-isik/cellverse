@@ -442,7 +442,7 @@ const COUNTRIES = {
       license: "OGL - City of Surrey",
       licenseLink: "https://opendata-surrey.hub.arcgis.com/pages/55089a19491a4fe59a41e059fd8af708",
     },
-    // id: with its folder, such as "TMCNVR02/enc_60_188_cam1".
+    // id: with its folder, such as "TMCNVR01/enc_152_152fg_cam1".
     getPictures: (id) => ({
       smallPicture: null,
       fullPicture: `https://stcameleonprod.blob.core.windows.net/prodcameleon-blob/${id}.jpg`,

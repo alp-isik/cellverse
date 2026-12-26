@@ -19,6 +19,18 @@ const PICTURES = "https://www.seattle.gov/trafficcams/images/";
 const CARD_WIDTH = 352;
 // It stands somewhere else after each road work.
 const PORTABLE = /^SDOT_Portable/;
+// Homes close by, or a pole or branches right in front.
+const BAD_VIEWS = new Set([
+  "15_NE_Northgate_EW.jpg",
+  "18_NE_65_SEC.jpg",
+  "24_NW_Market_EW.jpg",
+  "Delridge_SW_Juneau_NEC.jpg",
+  "Greenwood_N_117_NS.jpg",
+  "MLK_E_Yesler_NS.jpg",
+  "23_Alder_NS.jpg",
+  "Montlake_SR520_WB-Ramp.jpg",
+  "University_NE_43_SEC.jpg",
+]);
 // What a name says too: the way a camera looks ("NS", "EW"), its corner ("NEC") or its number.
 const VIEW = / (NS|EW|[NS][EW]C?|\d)(?: ?- ?(NS|EW))?$/;
 
@@ -53,7 +65,7 @@ const cameras = features
     text: properties.LOCATION,
     coordinates: geometry.coordinates,
   }))
-  .filter(({ id }) => id && !PORTABLE.test(id));
+  .filter(({ id }) => id && !PORTABLE.test(id) && !BAD_VIEWS.has(id));
 const addresses = Object.fromEntries(cameras.map(({ id }) => [id, PICTURES + id]));
 const working = findWorking(
   await readPictures(folder, addresses),

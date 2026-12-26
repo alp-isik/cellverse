@@ -299,6 +299,7 @@ describe.each([
     country: "Surrey",
     list: "surrey",
     rows: surrey,
+    least: 80,
     id: /^TMCNVR\d\d\/enc_[\w-]+$/,
     road: /^[A-Z\d].{4,}/,
     south: 49,

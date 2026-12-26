@@ -22,7 +22,7 @@
 ## Next
 
 - Some pictures of Oregon come from a county or a city, not from the state. Look if they may show, as for the partners in British Columbia.
-- The cameras of Surrey were picked at night in the rain, and the ones of Singapore at night: a look by day, at bad lenses and at homes close by. `build-roads-surrey.js` has the list of the ones that stay out.
+- The cameras of Singapore were picked at night: a look by day, at bad lenses and at homes close by.
 
 - Famous places and city views, where an open camera has them.
 - Good right now: sunrise, fresh snow, northern lights.

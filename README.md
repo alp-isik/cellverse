@@ -21,7 +21,7 @@ Picture in the camera: [PhenoCam Network](https://phenocam.nau.edu/), [CC BY 4.0
 ## The hard parts
 
 - **The globe stands at once.** A first Earth of only 40 KB shows before the fine one. From near, [2,402 small pieces](src/globe/earth/sharp-ground.js) make it sharp, and they come in for the whole window at once. [How the Earth loads](src/globe/earth/earth.js)
-- **20,779 cameras, and no two dots touch.** Each dot is as large as the [room around it](src/globe/dots/dot-size.js), and the graphics card does that work. [A test](tests/dot-gaps.test.js) checks all real cameras at five heights.
+- **20,434 cameras, and no two dots touch.** Each dot is as large as the [room around it](src/globe/dots/dot-size.js), and the graphics card does that work. [A test](tests/dot-gaps.test.js) checks all real cameras at five heights.
 - **Dead cameras hide themselves, and a broken check cannot empty the globe.** A job looks at all of them once a day. When more than half of a source fails, or more than 5% of everything would go, [it hides nothing new](tools/down-list.js).
 - **The secret key never reaches the browser.** The app has no server, but for [one file of 139 lines](windy/worker.js) that adds the key for the webcams of Windy. It answers two kinds of questions, and only for our own pages.
 
@@ -136,7 +136,7 @@ The name of its channel stands under each live video, with a link.
 - `build-roads-singapore.js` makes the list of Singapore, with the words for each spot.
 - `build-roads-toronto.js` and `build-roads-newfoundland.js` make the lists of the cameras of Toronto, and of Newfoundland and Labrador.
 - `build-roads-spain.js`, `build-roads-malaga.js`, `build-roads-new-south-wales.js` and `build-roads-calgary.js` make the lists of Spain, Málaga, New South Wales and Calgary.
-- `build-roads-surrey.js` makes the list of Surrey in British Columbia, without the round views and the ones with four pictures in one.
+- `build-roads-surrey.js` makes the list of Surrey in British Columbia: its roads, shops and stations, picked by eye.
 - `build-roads-london.js`, `build-roads-luxembourg.js`, `build-roads-biscay.js`, `build-roads-catalonia.js`, `build-roads-lyon.js`, `build-roads-brenner.js`, `build-roads-vigo.js` and `build-roads-vitoria.js` make the lists of these places, with one camera for each corner.
 - `build-roads-oregon.js`, `build-roads-ohio.js` and `build-roads-ontario.js` make the lists of Oregon, Ohio and Ontario.
 - `build-roads-seattle.js` makes the list of Seattle from its open data, and the map of the city gives the name of each picture.
