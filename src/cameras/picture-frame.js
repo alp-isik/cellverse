@@ -11,7 +11,7 @@ export const isTooSmallFor = (size, room) =>
   Math.max(room.width / size.width, room.height / size.height) > MOST_GROWTH;
 
 // How much of the picture shows: page.css puts the crop outside of the window.
-function getShownSize({ width, height }, { top = 0, right = 0, bottom = 0, left = 0 }) {
+export function getShownSize({ width, height }, { top = 0, right = 0, bottom = 0, left = 0 }) {
   return {
     width: (width * (100 - left - right)) / 100,
     height: (height * (100 - top - bottom)) / 100,

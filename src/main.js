@@ -264,7 +264,7 @@ async function askAboutFilm() {
   }
   if (!isYes) {
     // Back to what is still open. Not a new step in the history: the button Back would lead to the question again.
-    history.replaceState(null, "", location.pathname + location.search + getHashHere());
+    windowStep.forgetAddress();
   }
   followAddress();
   if (!isYes && place !== null) {

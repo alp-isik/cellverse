@@ -145,7 +145,7 @@
   background: var(--button-hover);
 }
 
-.saved-picture img {
+.saved-picture :is(img, canvas) {
   display: block;
   width: 100%;
   height: 100%;

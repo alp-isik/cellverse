@@ -1,5 +1,6 @@
 // One row of the list of the saved cameras: its picture, its name, the time and the temperature there, and a star that takes it out. A camera that was taken
 // out keeps its row, dimmed, with "Undo" in place of the star, so nothing jumps under the finger.
+import { getShownSize } from "../cameras/picture-frame.js";
 import { getTilePicture } from "../data/camera-pictures.js";
 import { nameAlone } from "../places/places.js";
 import { formatTime } from "../screen/clock.js";
@@ -19,6 +20,18 @@ function makeButton(className, ...children) {
   const button = make("button", className, ...children);
   button.type = "button";
   return button;
+}
+
+// The part of a picture that its camera shows. Not every browser can crop an <img>.
+function cutOut(image, crop) {
+  const { naturalWidth: width, naturalHeight: height } = image;
+  const { top = 0, left = 0 } = crop;
+  const cut = Object.assign(
+    document.createElement("canvas"),
+    getShownSize({ width, height }, crop),
+  );
+  cut.getContext("2d").drawImage(image, (-width * left) / 100, (-height * top) / 100);
+  return cut;
 }
 
 // open(): goes to the camera. toggle(): takes it out, or puts it back.
@@ -64,16 +77,13 @@ export function createSavedRow(camera, { open, toggle }) {
       const { crop, focus = 0.5, isWhole } = camera;
       const image = new Image();
       image.alt = "";
-      image.classList.toggle("is-whole", isWhole === true);
-      image.style.objectPosition = `${focus * 100}% 50%`;
-      if (crop !== undefined) {
-        const { top = 0, right = 0, bottom = 0, left = 0 } = crop;
-        image.style.objectViewBox = `inset(${top}% ${right}% ${bottom}% ${left}%)`;
-      }
       try {
         image.src = (await getTilePicture(camera)).address;
         await image.decode();
-        tile.append(image);
+        const picture = crop === undefined ? image : cutOut(image, crop);
+        picture.classList.toggle("is-whole", isWhole === true);
+        picture.style.objectPosition = `${focus * 100}% 50%`;
+        tile.append(picture);
       } catch {
         // The source is down, or sends a card in place of a picture.
       }
