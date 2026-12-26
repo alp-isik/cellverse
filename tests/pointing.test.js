@@ -21,10 +21,16 @@ vi.mock("../src/screen/place-label.js", () => ({
   },
 }));
 // The words at the bottom of the window.
-const WORDS = { left: 20, right: 370, top: 700, bottom: 772 };
+const WORDS = { left: 20, right: 800, top: 700, bottom: 772 };
 vi.stubGlobal("document", {
   body: { classList: { contains: () => false } },
-  getElementById: () => ({ getBoundingClientRect: () => WORDS }),
+  getElementById: () => ({
+    getBoundingClientRect: () => WORDS,
+    querySelectorAll: () => [
+      { getBoundingClientRect: () => ({ right: 120 }) },
+      { getBoundingClientRect: () => ({ right: 370 }) },
+    ],
+  }),
 });
 const { createPointing } = await import("../src/screen/pointing.js");
 
@@ -168,6 +174,9 @@ test("a tap on the words moves no globe, and one beside them does", () => {
   expect(flights).toBe(0);
   pointing.press(200, 699, true);
   expect(flights).toBe(1);
+  // On a small window their box goes on beside the longest line.
+  pointing.press(371, 730, true);
+  expect(flights).toBe(2);
 });
 
 test("where nothing stands, it says what could stand there: a live video only when nothing else shows", () => {

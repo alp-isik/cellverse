@@ -517,6 +517,7 @@ const COUNTRIES = {
     getPictures: (id) => ({
       smallPicture: null,
       fullPicture: `https://mct.gencat.cat/mct2bo/RenderService?sctidcam=${id}.gif`,
+      isWhole: true,
       isImageOnly: true,
       cardWidth: 275,
     }),
@@ -568,6 +569,7 @@ const COUNTRIES = {
     getPictures: (id) => ({
       smallPicture: null,
       fullPicture: `https://camaras.vigo.org/webcam/camv2.php?id=${id}`,
+      isWhole: true,
       isImageOnly: true,
       cardWidth: 352,
     }),

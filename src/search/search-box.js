@@ -22,6 +22,8 @@ const [box, text, list, message] = [
 // and the detail of one changes when its state comes.
 const isSameEntry = (a, b) =>
   a.name === b.name &&
+  // A city state has the place of its capital.
+  a.isCountry === b.isCountry &&
   a.camera?.id === b.camera?.id &&
   a.place?.latitude === b.place?.latitude &&
   a.place?.longitude === b.place?.longitude;

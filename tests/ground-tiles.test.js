@@ -129,3 +129,18 @@ test("a view that moves on still ends its questions at once", async () => {
   stop.abort();
   await expect(answer).rejects.toMatchObject({ name: "AbortError" });
 });
+
+test("a browser that cannot join two signals still loads the land, and ends it with the view", async () => {
+  const join = AbortSignal.any;
+  AbortSignal.any = undefined;
+  try {
+    expect((await loadTile(DEEP, signal)).pictures).toHaveLength(4);
+    vi.stubGlobal("fetch", hang);
+    const stop = new AbortController();
+    const answer = loadTile({ ...DEEP, row: 31 }, stop.signal);
+    stop.abort();
+    await expect(answer).rejects.toMatchObject({ name: "AbortError" });
+  } finally {
+    AbortSignal.any = join;
+  }
+});

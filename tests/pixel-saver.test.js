@@ -70,3 +70,10 @@ test("another screen in the middle of a try takes no pixels away", () => {
   saver.setFullRatio(1);
   expect(saver.getRatio()).toBe(1);
 });
+
+test("a globe that kept its pixels gets a new try on another screen", () => {
+  const saver = createPixelSaver(1);
+  expect(run(saver, 200, () => 1000 / 30)).toBe(1);
+  saver.setFullRatio(2);
+  expect(run(saver, 500, slowCard(50))).toBeLessThan(1.5);
+});

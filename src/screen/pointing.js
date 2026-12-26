@@ -27,11 +27,16 @@ const FLIGHT_MS = 900;
 const FLATTEST = 0.12;
 
 const words = document.getElementById("words");
+const lines = [...words.querySelectorAll("h1, p")];
 
-// The words let a drag through to the globe. A press on them is a miss of a link, and never for what lies under them.
+// The words let a drag through to the globe. A press on them is a miss of a link, and never for what lies under them. On a small
+// window their box is as wide as the window, so the longest line counts.
 function isOnWords(x, y) {
-  const { left, right, top, bottom } = words.getBoundingClientRect();
-  return x >= left && x <= right && y >= top && y <= bottom;
+  const { left, top, bottom } = words.getBoundingClientRect();
+  if (x < left || y < top || y > bottom) {
+    return false;
+  }
+  return lines.some((line) => x <= line.getBoundingClientRect().right);
 }
 
 // getLists: gives { cameras, dots, places, more } as far as they have come, else null. more: a list of { cameras, dots }, of
@@ -217,6 +222,7 @@ export function createPointing(globe, { getLists, plus, mark, openCamera, isCalm
   }
 
   return {
+    isOnWords,
     isOnDot,
     point,
     follow,

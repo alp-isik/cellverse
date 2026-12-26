@@ -371,18 +371,30 @@ function forgetWaitingAddress() {
   if (hashOnItsWay !== null && location.hash === hashOnItsWay) {
     hashOnItsWay = null;
     showNote("");
-    history.replaceState(null, "", location.pathname + location.search + getHashHere());
+    windowStep.forgetAddress();
   }
 }
 
-// A road camera, a plain live video or a webcam of Windy waits for its list.
-async function hearAddress() {
+// The way back out of an open window can lead over an old address, that is replaced before this event of it comes.
+const isReplaced = (event) =>
+  event?.newURL !== undefined && new URL(event.newURL).hash !== location.hash;
+
+// A road camera, a plain live video or a webcam of Windy waits for its list. event: null at the start.
+async function hearAddress(event = null) {
+  if (isReplaced(event)) {
+    return;
+  }
   const { hash } = location;
   const id = hash.slice(1);
   hashOnItsWay = null;
   if (isWaitingForList(id)) {
     hashOnItsWay = hash;
-    const late = setTimeout(showWait, QUICK_LIST_MS);
+    const late = setTimeout(() => {
+      // The visitor may be somewhere else by now.
+      if (hashOnItsWay === hash) {
+        showWait();
+      }
+    }, QUICK_LIST_MS);
     const isHere = await askListOf(id);
     clearTimeout(late);
     if (location.hash !== hash) {
@@ -778,6 +790,7 @@ function goToRandom() {
 // Takes the place of the camera on the screen, also in the history.
 function goInPlace(camera, how) {
   howToGo = how;
+  hashOnItsWay = null;
   history.replaceState(null, "", `#${camera.id}`);
   followAddress();
 }
@@ -792,7 +805,15 @@ function showInTour(camera) {
   }
 }
 
-function goToNextOfTour() {
+// Where only live videos show and there is no yes yet, the press itself asks. Else each step of the tour would ask again.
+async function goToNextOfTour() {
+  if (kind === "films" && !hasYoutubeYes()) {
+    tour.stop();
+    if (await askInPlace()) {
+      tour.play(goToNextOfTour);
+    }
+    return;
+  }
   nextCamera.take(showInTour, true);
 }
 
@@ -866,12 +887,16 @@ function goToNextSaved() {
   }
 }
 
-// Only live videos: then the press itself asks, one time.
+// When too few of them may play without the live videos, the press itself asks, one time.
 async function playSaved() {
-  if (savedList.getCameras().every(isFilm) && !(await askInPlace())) {
-    return;
+  const cameras = savedList.getCameras();
+  const playable = cameras.filter(isInTour);
+  if (playable.length < Math.min(2, cameras.length)) {
+    await askInPlace();
   }
-  tour.play(goToNextSaved);
+  if (savedList.getNext(cameraView.getCamera(), isInTour) !== null) {
+    tour.play(goToNextSaved);
+  }
 }
 
 // The country of its time zone: near a border the nearest town may lie on the other side. A far island has a zone without a town.
@@ -901,7 +926,11 @@ addEventListener("storage", savedList.hearStorage);
 for (const type of ["pointerdown", "wheel"]) {
   canvas.addEventListener(
     type,
-    () => {
+    ({ clientX, clientY }) => {
+      // A press on the words is a miss of a link in them.
+      if (type === "pointerdown" && pointing.isOnWords(clientX, clientY)) {
+        return;
+      }
       placeOnItsWay = null;
       if (cameraView.leaveForGlobe()) {
         windowStep.goTo("");

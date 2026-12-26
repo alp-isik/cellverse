@@ -194,3 +194,14 @@ test("an address that was given up while the search was open does not come back"
   expect(at).toBe(1);
   expect(location.hash).toBe("");
 });
+
+test("an address that was given up in an open window does not come back with the button Back", () => {
+  here = "";
+  steps[at] = "#road-norway-oslo";
+  about.open();
+  step.forgetAddress();
+  expect(location.hash).toBe("");
+  history.back();
+  expect(openWindows.size).toBe(0);
+  expect(location.hash).toBe("");
+});

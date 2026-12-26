@@ -38,7 +38,10 @@ vi.mock("../src/cameras/camera-view.js", () => ({
     close: () => (parts.shown = null),
     getCamera: () => parts.shown,
     skip() {},
-    leaveForGlobe: () => false,
+    leaveForGlobe() {
+      parts.globePresses += 1;
+      return false;
+    },
     renew() {},
     isWaiting: () => false,
   }),
@@ -191,9 +194,15 @@ vi.mock("../src/screen/pointing.js", () => ({
     letGo() {},
     listsHaveChanged() {},
     isOnDot: () => false,
+    isOnWords: () => parts.isOnWords,
   }),
 }));
-vi.mock("../src/screen/quiet-screen.js", () => ({ createQuietScreen: () => ({ wake() {} }) }));
+vi.mock("../src/screen/quiet-screen.js", () => ({
+  createQuietScreen({ isLoading }) {
+    parts.isLoading = isLoading;
+    return { wake() {} };
+  },
+}));
 vi.mock("../src/screen/sun-line.js", () => ({ startSunLine() {} }));
 vi.mock("../src/screen/fixed-boxes.js", () => ({ followFixedBoxes: () => () => [] }));
 vi.mock("../src/screen/tour.js", () => ({
@@ -354,6 +363,8 @@ beforeEach(async () => {
     placeWords: null,
     flyTo: vi.fn(),
     isAboutOpen: false,
+    isOnWords: false,
+    globePresses: 0,
     isTourOn: false,
     hasFirstEarth: false,
     badDot: null,
@@ -848,6 +859,75 @@ describe("a shared link whose list is slow", () => {
   });
 });
 
+describe("the way on while an address waits for its list", () => {
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  test("a searched town shows, also when the search gives its step in the history back", async () => {
+    parts.roadsWait = never;
+    steps = ["#road-norway-oslo"];
+    await import("../src/main.js");
+    parts.goToPlace({ place: LISBON, spot: "Portugal" });
+    const newURL = "https://meanwhile.test/#road-norway-oslo";
+    page.dispatchEvent(Object.assign(new Event("hashchange"), { newURL }));
+    await waitABit();
+    expect(parts.placeWords?.[0]).toBe(LISBON);
+  });
+
+  test("another camera that opens at once never gets the line of the one that waited", async () => {
+    parts.roadsWait = never;
+    await import("../src/main.js");
+    location.hash = "road-norway-oslo";
+    location.hash = "teide";
+    await wait(500);
+    expect(parts.shown).toBe(CAMERA);
+    expect(parts.note).toBe("");
+  });
+
+  test("a step of the walk ends the waiting, so the screen can go quiet", async () => {
+    steps = ["#teide"];
+    await import("../src/main.js");
+    parts.goToPlace({ place: AMES, spot: "Iowa" });
+    await waitABit();
+    parts.roadsWait = never;
+    location.hash = "road-norway-oslo";
+    expect(parts.isLoading()).toBe(true);
+    elements.get("walk-next").click();
+    expect(location.hash).not.toBe("#road-norway-oslo");
+    expect(parts.isLoading()).toBe(false);
+  });
+});
+
+test("a press on the words of a camera without a picture does not close it", async () => {
+  await import("../src/main.js");
+  const press = () =>
+    elements
+      .get("globe")
+      .dispatchEvent(Object.assign(new Event("pointerdown"), { clientX: 1, clientY: 1 }));
+  parts.isOnWords = true;
+  press();
+  expect(parts.globePresses).toBe(0);
+  parts.isOnWords = false;
+  press();
+  expect(parts.globePresses).toBe(1);
+});
+
+test("the tour under 'Live videos' after a no asks before it starts, not at each step", async () => {
+  await import("../src/main.js");
+  parts.chooseKind("films");
+  await answer("no");
+  await parts.chooseKind("films");
+  expect(parts.kind).toBe("films");
+  const start = parts.goToNext;
+  parts.isTourOn = true;
+  start();
+  expect(getQuestion().open).toBe(true);
+  expect(parts.isTourOn).toBe(false);
+  expect(location.hash).toBe("");
+  await answer("yes");
+  expect(parts.isTourOn).toBe(true);
+  expect(parts.shown?.youtube).toBeDefined();
+});
+
 describe('"Play these" and live videos', () => {
   const play = async (...ids) => {
     keepSaved(...ids);
@@ -875,6 +955,19 @@ describe('"Play these" and live videos', () => {
     expect(getQuestion().open).toBe(false);
     expect(parts.shown).toBeNull();
     expect(parts.isTourOn).toBe(false);
+  });
+
+  test("with one picture on the screen and one live video the press asks too", async () => {
+    steps = ["#teide"];
+    await play("teide", "live-monterey");
+    expect(getQuestion().open).toBe(true);
+    await answer("no");
+    expect(parts.isTourOn).toBe(false);
+    expect(parts.shown.id).toBe("teide");
+    parts.playSaved();
+    await answer("yes");
+    expect(parts.isTourOn).toBe(true);
+    expect(parts.shown.id).toBe("live-monterey");
   });
 
   test("with only live videos the tour plays them after a yes", async () => {

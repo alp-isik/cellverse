@@ -5,7 +5,7 @@
 export function createWindowStep(getHash) {
   // The function that closes each open one, the last one at the end.
   const open = [];
-  // One for each step of ours in the history: the address under it, and what showed there.
+  // One for each step of ours in the history: the address under it, and what showed there, or null when that is not true any more.
   const steps = [];
   let leaving;
   // While the browser goes back because we asked for it: { count, hash }, the steps that stay and the address that shows. It arrives a
@@ -39,6 +39,14 @@ export function createWindowStep(getHash) {
   function keepAddress(hash) {
     if (location.hash !== hash) {
       history.replaceState(null, "", location.pathname + location.search + hash);
+    }
+  }
+
+  // The camera of the address never came, and the visitor went on: then the address under each open one is an old one too.
+  function forgetAddress() {
+    keepAddress(getHash());
+    for (const step of steps) {
+      step.shown = null;
     }
   }
 
@@ -106,5 +114,6 @@ export function createWindowStep(getHash) {
       }
     },
     goTo,
+    forgetAddress,
   };
 }

@@ -71,6 +71,7 @@ export function createPixelSaver(fullRatio) {
       full = next;
       share = Math.max(getLeast(), trial?.share ?? share);
       trial = null;
+      isStopped = false;
       times = [];
     },
   };

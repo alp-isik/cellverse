@@ -42,13 +42,10 @@ export function formatTemperature(degrees) {
   return `${Math.round(degrees) + 0} °C`.replace("-", "−");
 }
 
-// An answer without its numbers is no weather: null would turn into 0 °C and a clear sky.
-function readNow({ current }) {
+// Gives null for an answer without its numbers: they would turn into 0 °C and a clear sky.
+function readNow({ current = {} }) {
   const { temperature_2m: degrees, weather_code: code } = current;
-  if (![degrees, code].every(Number.isFinite)) {
-    throw new Error("The weather has no numbers");
-  }
-  return { degrees, words: nameWeather(code) };
+  return [degrees, code].every(Number.isFinite) ? { degrees, words: nameWeather(code) } : null;
 }
 
 // count: of how many places.
@@ -62,10 +59,15 @@ async function ask(address, count) {
   if (answers.length !== count) {
     throw new Error(`${address} answered for ${answers.length} places`);
   }
-  return answers.map(readNow);
+  const weather = answers.map(readNow);
+  if (weather.every((one) => one === null)) {
+    throw new Error("The weather has no numbers");
+  }
+  return weather;
 }
 
-// One question for all the places. Gives { degrees, words } for each of them, or null when the service does not answer.
+// One question for all the places. Gives { degrees, words } for each of them, with null for one without numbers, or
+// null when the service does not answer.
 export function getWeatherOfAll(places) {
   const params = new URLSearchParams({
     latitude: places.map(({ latitude }) => latitude.toFixed(2)).join(),

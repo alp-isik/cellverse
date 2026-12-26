@@ -119,6 +119,12 @@ test("the pictures of North America stand at the address of their source", () =>
   });
 });
 
+test("the pictures of Vigo and Catalonia show whole, because their licenses forbid a change", async () => {
+  for (const country of ["vigo", "catalonia"]) {
+    expect((await loadRoads(country)).every(({ isWhole }) => isWhole)).toBe(true);
+  }
+});
+
 test("the pictures of Spain, Málaga, New South Wales, Calgary, Surrey, Vigo and Vitoria-Gasteiz stand at the address of their source", () => {
   const getPicture = (id) => findRoad(id)?.fullPicture;
   expect(getPicture("road-spain-1155")).toBe("https://etraffic.dgt.es/camarasEtraffic/1155.jpg");

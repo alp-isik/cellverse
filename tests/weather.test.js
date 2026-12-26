@@ -91,3 +91,11 @@ test("without numbers the watch of a place shows no weather", async () => {
     expect(show.mock.calls).toEqual([[null]]);
   }
 });
+
+test("one place without numbers takes the weather of no other place away", async () => {
+  answerWith([now(-3.4, 71), now(12, null)]);
+  expect(await weather.getWeatherOfAll([HANKO, TEIDE])).toEqual([
+    { degrees: -3.4, words: "light snow" },
+    null,
+  ]);
+});

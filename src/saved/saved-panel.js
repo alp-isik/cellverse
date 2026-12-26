@@ -78,7 +78,7 @@ export function createSavedPanel({
 
   // The answers come in the order of the rows: with a new row the watch starts again.
   const weather = createWeatherWatchOfAll((answers) =>
-    rows.forEach((row, i) => row.showTemperature(answers && answers[i].degrees)),
+    rows.forEach((row, i) => row.showTemperature(answers?.[i]?.degrees ?? null)),
   );
 
   function show() {

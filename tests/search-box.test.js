@@ -227,3 +227,18 @@ test("all text of one search is the same step, also without a result, and an emp
   type("");
   expect(windowStep.leave).toHaveBeenCalled();
 });
+
+test("a city state and its city are two lines, and the chosen one stays chosen", async () => {
+  const singapore = { ...makeParis(5000, 1.3), name: "Singapore", country: "SG", isCapital: true };
+  const addMoreNames = vi.fn(() => new Promise(() => {}));
+  const places = { all: [singapore], addSmall: async () => true, addMoreNames };
+  await openSearch({ cameras: null, places });
+  type("singapore");
+  expect(getResults()).toHaveLength(2);
+  press("ArrowUp");
+  await vi.waitFor(() => expect(addMoreNames).toHaveBeenCalled());
+  lists.cameras = [];
+  search.camerasHaveChanged();
+  press("Enter");
+  expect(goToPlace.mock.calls[0][0].isCountry).toBeUndefined();
+});
