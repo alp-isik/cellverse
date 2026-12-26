@@ -155,6 +155,9 @@ const PLACES = {
     "live-wVtzYZkjQS8", // Auckland: Viaduct Harbour and Harbour Bridge, New Zealand
     "live-9r03hPyk8mE", // Tokyo: Sumida river at Asakusa, Japan
     "live-5jPpMkg5daM", // Valparaiso: City hills and harbor, Chile
+    "live-jy3fkOBIolk", // Dublin: Ships and Poolbeg Lighthouse, Ireland
+    "live-K_ye7QHXosQ", // Dublin: Cranes on the River Liffey, Ireland
+    "live-oxx7MqjhOpw", // Dublin: Ferries and the bay from the port, Ireland
   ],
   planes: [
     "live-istanbul",
@@ -212,7 +215,7 @@ const PLACES = {
     "live-6djsNqXc-7Q", // Deerfield Beach: Surfers by the pier, Florida
     "live-Q6eZVkUKFxo", // Saint Augustine Beach: Ocean pier and surf, Florida
     "live-yQG1M1GU_pI", // Wrightsville Beach: Long fishing pier, North Carolina
-    "live-Bvm7S1sWBtE", // Vina del Mar: Peru Avenue and waves, Chile
+    "live-zLJQAeaTN2A", // Vina del Mar: Peru Avenue and waves, Chile
     "live-tPaw_qhLro0", // Xangri-La: Waves at the beach, Brazil
     "live-Jpg_V7f7rW8", // Jinshan: Surf at Jhongjiao Bay, Taiwan
     "live-UQJ2AMY72ek", // Zushi: Close waves at Zushi, Japan
@@ -225,6 +228,8 @@ const PLACES = {
     "live-bmNAteGGFpA", // Porthcawl: Porthcawl Pier, United Kingdom
     "live-WOlAA2qIEzg", // El Gouna: Kite beach, Egypt
     "live-Ai4EBC3GL2c", // Lahaina: Ocean with whales and islands, Hawaii
+    "live-Y5aZRUdnbpM", // Strand: Bodyboarders in False Bay, South Africa
+    "live-G-tlKF32_p4", // South Haven: Red lighthouse on Lake Michigan, Michigan
   ],
   volcanoes: [
     "live-kilauea",
@@ -243,7 +248,7 @@ const PLACES = {
     "jigokudani",
     "shishaldin",
     "live-2GdRAtnqAWY", // Volcan de Fuego: Erupting volcano above the clouds, Guatemala
-    "live-cNW2nytVkfs", // Alotenango: Volcan de Fuego erupting, Guatemala
+    "live-slgJZXVK8mg", // Alotenango: Volcan de Fuego erupting, Guatemala
     "live-S2EdzALBofQ", // San Nicolas de los Ranchos: Popocatepetl from the east, Mexico
     "live-q63lbqCzliQ", // Mount Merapi: Volcano from the southwest, Indonesia
     "live-LjhN6FZWqi0", // Kanlaon: Volcano on Negros Island, Philippines
@@ -323,8 +328,8 @@ const LIT = new Set([
   "live-CzgSFUAbE9s",
   "live-M9tb1eYl1TI",
   "live-OuCbntsMsWY",
-  "live-Bvm7S1sWBtE",
-  "live-cNW2nytVkfs",
+  "live-zLJQAeaTN2A",
+  "live-slgJZXVK8mg",
   "live-q63lbqCzliQ",
   "live-gXKuUyKt8mc",
   "live-caahuMvVxsw",
