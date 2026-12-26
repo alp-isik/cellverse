@@ -1,4 +1,4 @@
-// All cameras that the globe knows, and the questions about them: which one has this address, which one is near, which is next.
+// All cameras that the globe knows, and the questions about them: which one has this address, which one is near, which is next (round.js).
 //
 // A camera is plain data, the same for every source:
 //   id: its address in the app. name: the town or the place. spot: where it stands there, as one line of text.
@@ -23,19 +23,9 @@
 //   everyMinutes: { day, night }, how often the source takes a new picture, when its terms count that. It is not asked more often.
 //   video: the address of an open stream (HLS) of this camera, that a page on another domain may load. It plays in place of the full
 //     picture, and the picture shows where it does not play. No crop lies on it.
-//   isGood, isGoodAtNight: random and the tour go there, and also in the dark.
+//   isGood, isGoodAtNight: a view worth a minute, and also in the dark. Random and the tour go there (round.js).
 import { findNearest, toPoints } from "../globe/sphere.js";
-import { getSunHeight } from "../globe/sky/sun.js";
-
-// With the sun this far under the horizon, a camera still sees something without lamps.
-const DUSK_DEGREES = -6;
-const MOST_OF_A_SOURCE = 3;
-const MIX_TRIES = 100;
-
-function shuffle(list) {
-  const left = [...list];
-  return list.map(() => left.splice(Math.floor(Math.random() * left.length), 1)[0]);
-}
+import { createRound } from "./round.js";
 
 // mayShow(camera): random and the tour pass by a camera that may not show yet.
 export function createCameras(all, mayShow = () => true) {
@@ -43,68 +33,11 @@ export function createCameras(all, mayShow = () => true) {
   const good = all.filter(({ isGood }) => isGood);
   const goodPoints = toPoints(good);
   const byAddress = new Map(all.map((camera) => [camera.id, camera]));
-  let row = [];
-  // The one that was given last, and the one before it.
-  let last = null;
-  let before = null;
-
-  const isWorthALook = (camera, date) =>
-    mayShow(camera) && (camera.isGoodAtNight || getSunHeight(date, camera) > DUSK_DEGREES);
-
-  // A few of each source, so no country fills the tour.
-  function takeAFew(list) {
-    const counts = new Map();
-    return list.filter(({ source }) => {
-      const count = (counts.get(source) ?? 0) + 1;
-      counts.set(source, count);
-      return count <= MOST_OF_A_SOURCE;
-    });
-  }
-
-  const hasNeighbors = (list) => list.some(({ source }, i) => source === list[i + 1]?.source);
-
-  // A new row of the good cameras that see something now, in a mixed order without two of the same source side by side.
-  function mixRow(date) {
-    const open = good.filter((camera) => isWorthALook(camera, date));
-    // Mixed again after the choice, or a source with many cameras would fill the start of the row.
-    const mix = () => shuffle(takeAFew(shuffle(open)));
-    let mixed = mix();
-    // With only one or two sources there may be no such order.
-    for (let i = 0; i < MIX_TRIES && hasNeighbors([last ?? {}, ...mixed]); i++) {
-      mixed = mix();
-    }
-    return mixed;
-  }
-
-  // The next one of the good cameras, from another source than the last. In the dark: only the ones with light.
-  function getNextGood(date) {
-    before = last;
-    const isOther = ({ source }) => source !== before?.source;
-    row = row.filter((camera) => isWorthALook(camera, date));
-    if (!row.some(isOther)) {
-      const mixed = mixRow(date);
-      row = row.length === 0 || mixed.some(isOther) ? mixed : row;
-    }
-    // With only one source there is no other: then the first one.
-    [last] = row.splice(Math.max(0, row.findIndex(isOther)), 1);
-    return last;
-  }
-
-  // When the last one shows nothing: another one in its place. The source of the one before it, still on the screen, does not come again.
-  function getAnotherGood(date) {
-    last = before;
-    return getNextGood(date);
-  }
-
-  // A camera that was chosen some time ago can be on the screen by now, or in the dark.
-  const isStillNext = (camera, here, date) => camera !== here && isWorthALook(camera, date);
 
   return {
     all,
     points,
-    getNextGood,
-    getAnotherGood,
-    isStillNext,
+    ...createRound(all, mayShow),
     findByAddress: (id) => byAddress.get(id) ?? null,
     // isAsked: gets the number of a camera in the list, and says if it counts.
     findNearest(place, isAsked) {

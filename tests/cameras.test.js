@@ -195,19 +195,22 @@ test("a camera that was chosen before is not the next one when it shows already,
 
 test("one whole round of the tour goes around the world, with at most 3 cameras of one source", () => {
   const { getNextGood } = createCameras(ALL.map((camera) => ({ ...camera, isGoodAtNight: true })));
-  // As long as a round is when each source gives 3 good cameras, or all it has.
+  // As long as a round is when each source gives 3 good cameras, or all it has. The last two may be of one source, and never follow
+  // each other: then the next round starts.
   const counts = new Map();
   for (const { source } of ALL.filter(({ isGood }) => isGood)) {
-    counts.set(source, Math.min(3, (counts.get(source) ?? 0) + 1));
+    counts.set(source.name, Math.min(3, (counts.get(source.name) ?? 0) + 1));
   }
-  const length = [...counts.values()].reduce((sum, count) => sum + count, 0);
+  const length = [...counts.values()].reduce((sum, count) => sum + count, -2);
   const row = Array.from({ length }, () => getNextGood(NOON));
   expect(row.some(({ latitude }) => latitude < -20)).toBe(true);
   expect(row.some(({ latitude }) => latitude > 60)).toBe(true);
   expect(row.some(({ longitude }) => longitude < -60)).toBe(true);
   expect(row.some(({ longitude }) => longitude > 0)).toBe(true);
   for (const { source } of row) {
-    expect(row.filter((camera) => camera.source === source).length).toBeLessThanOrEqual(3);
+    expect(row.filter((camera) => camera.source.name === source.name).length).toBeLessThanOrEqual(
+      3,
+    );
   }
 });
 
@@ -220,8 +223,10 @@ test("a round that passes by empty cameras still has at most 3 of one source", (
     return i % 3 === 0 ? getAnotherGood(NOON) : camera;
   });
   for (const [i, { source }] of row.entries()) {
-    expect(row.filter((camera) => camera.source === source).length).toBeLessThanOrEqual(3);
-    expect(source).not.toBe(row[i + 1]?.source);
+    expect(row.filter((camera) => camera.source.name === source.name).length).toBeLessThanOrEqual(
+      3,
+    );
+    expect(source.name).not.toBe(row[i + 1]?.source.name);
   }
 });
 

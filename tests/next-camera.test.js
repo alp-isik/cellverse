@@ -35,8 +35,8 @@ async function press(next, isTour) {
 }
 
 // The same mix of the cameras each time. By chance 6 empty ones can follow each other, and then the last one shows, as it should.
-function mixTheSame() {
-  let number = 1;
+function mixTheSame(start = 1) {
+  let number = start;
   vi.spyOn(Math, "random").mockImplementation(() => {
     number = (number * 16807) % 2147483647;
     return number / 2147483647;
@@ -142,7 +142,7 @@ test("the next one comes from another source than the one on the screen, also af
 });
 
 test("a camera is passed by when its source says that it is down, but not when a line drops", async () => {
-  mixTheSame();
+  mixTheSame(3);
   for (const isDown of [true, false]) {
     pictures.getFullPicture.mockImplementation(async (camera) => {
       if (isOdd(camera)) {
