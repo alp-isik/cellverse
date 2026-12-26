@@ -74,7 +74,7 @@ test("only the country of a place is near it", () => {
   // Omaha is on the other side of the river.
   expect(near(41.26, -95.94)).toEqual(["iowa", "american-rivers"]);
   expect(near(30.27, -97.74)).toEqual(["austin", "american-rivers"]);
-  expect(near(37.77, -122.42)).toEqual(["california", "american-rivers"]);
+  expect(near(37.77, -122.42)).toEqual(["california", "american-rivers", "buoys"]);
   expect(near(22.63, 120.3)).toEqual(["taiwan"]);
   // The harbor city next to Taipei has a list of its own.
   expect(near(25.04, 121.56)).toEqual(["taiwan", "keelung"]);
@@ -87,7 +87,7 @@ test("only the country of a place is near it", () => {
   expect(near(51.05, -114.07)).toEqual(["british-columbia", "calgary"]);
   // The rivers have a box for each part of the United States, and none for the land and the sea between them.
   expect(near(61.22, -149.9)).toEqual(["american-rivers"]);
-  expect(near(21.31, -157.86)).toEqual(["american-rivers"]);
+  expect(near(21.31, -157.86)).toEqual(["american-rivers", "buoys"]);
   expect(near(53.55, -113.49)).toEqual([]);
   expect(near(48.85, 2.35)).toEqual([]);
   expect(near(51.51, -0.13)).toEqual(["london"]);
@@ -173,6 +173,24 @@ test("the rivers of the United States each have the time of their own place", ()
   expect(river.fullPicture).toBe(
     "https://usgs-nims-images.s3.amazonaws.com/overlay/WI_Kickapoo_River_at_La_Farge/WI_Kickapoo_River_at_La_Farge_newest.jpg",
   );
+});
+
+test("a buoy shows one of the six views of its picture, without the bar below, and has the hour of its longitude", () => {
+  expect(findRoad("road-buoys-41040")).toMatchObject({
+    before: "in the",
+    name: "Atlantic Ocean",
+    // 53 degrees west, and the fourth hour begins at 52.5.
+    zone: "Etc/GMT+4",
+    fullPicture: "https://www.ndbc.noaa.gov/buoycam.php?station=41040",
+    isImageOnly: true,
+  });
+  const views = lists[ROAD_COUNTRY_NAMES.indexOf("buoys")].map(({ crop }) => crop);
+  for (const { left, right, bottom } of views) {
+    expect(left).toBeGreaterThanOrEqual(0);
+    expect(right).toBeGreaterThanOrEqual(0);
+    expect(100 - left - right).toBeCloseTo(100 / 6);
+    expect(bottom).toBe(12.5);
+  }
 });
 
 test("Oregon has the time of the Pacific, and its southeast corner the time of Idaho", () => {

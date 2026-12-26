@@ -52,6 +52,10 @@ function getZoneOfOregon({ latitude, longitude }) {
   return isInMalheur ? "America/Boise" : "America/Los_Angeles";
 }
 
+const VIEWS_OF_A_BUOY = 6;
+// Ships far from land keep the hour of their longitude. The sign is the other way around in these names: "Etc/GMT+8" is 8 hours behind.
+const getZoneAtSea = ({ longitude }) => `Etc/GMT+${Math.round(-longitude / 15)}`;
+
 // By country or by a part of one, and its name stands in the address of its cameras: do not change it. loadRows: its list. box: it holds all
 // places of the list, or a few boxes hold them together. getZone(place, video): the time zone there. source: the same for all of its cameras. getPictures(id, video): the parts of a camera that say where its
 // picture and its video are, and what of them shows.
@@ -287,6 +291,39 @@ const COUNTRIES = {
     getZone: (place, zone) => zone,
     source: RIVERS,
     getPictures: getRiverPictures,
+  },
+  // Not roads either: the weather buoys of the oceans.
+  buoys: {
+    loadRows: () => import("./buoys.json"),
+    box: [
+      { south: 19.8, north: 29.3, west: -94.5, east: -84.4 },
+      { south: 14.1, north: 32.6, west: -80.3, east: -46 },
+      { south: 35, north: 44.3, west: -75.4, east: -66.5 },
+      { south: 32.4, north: 48.4, west: -131.1, east: -119 },
+      { south: 51.6, north: 57.9, west: -172.2, east: -152.5 },
+      { south: 17, north: 24.5, west: -162.1, east: -152.1 },
+    ],
+    getZone: getZoneAtSea,
+    source: {
+      name: "NOAA National Data Buoy Center",
+      link: "https://www.ndbc.noaa.gov/buoycams.shtml",
+      license: "public domain",
+      licenseLink: "https://www.weather.gov/disclaimer",
+    },
+    // The picture holds six views side by side, on a black bar with the time. view: the number of the one that shows, from the left.
+    getPictures: (id, view) => ({
+      before: "in the",
+      crop: {
+        left: ((view - 1) * 100) / VIEWS_OF_A_BUOY,
+        right: ((VIEWS_OF_A_BUOY - view) * 100) / VIEWS_OF_A_BUOY,
+        bottom: 12.5,
+      },
+      smallPicture: null,
+      fullPicture: `https://www.ndbc.noaa.gov/buoycam.php?station=${id}`,
+      isImageOnly: true,
+      // "BuoyCAM photo for this station is older than 16 hours".
+      cardWidth: 2000,
+    }),
   },
   spain: {
     loadRows: () => import("./spain.json"),

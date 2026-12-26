@@ -8,6 +8,7 @@ import britishColumbia from "../src/cameras/roads/british-columbia.json";
 import finland from "../src/cameras/roads/finland.json";
 import iceland from "../src/cameras/roads/iceland.json";
 import iowa from "../src/cameras/roads/iowa.json";
+import buoys from "../src/cameras/roads/buoys.json";
 import calgary from "../src/cameras/roads/calgary.json";
 import california from "../src/cameras/roads/california.json";
 import ohio from "../src/cameras/roads/ohio.json";
@@ -201,6 +202,19 @@ describe.each([
     west: -168,
     east: -66.9,
     chosen: [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_AMERICA],
+  },
+  {
+    country: "the oceans",
+    list: "buoys",
+    rows: buoys,
+    least: 50,
+    id: /^\d{5}$/,
+    road: /^buoy \d{5}, .{5,}/,
+    south: 14,
+    north: 58,
+    west: -172.2,
+    east: -46,
+    chosen: CAMERAS_OF_THE_WORLD,
   },
   {
     country: "Spain",
