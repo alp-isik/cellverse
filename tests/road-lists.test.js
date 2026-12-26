@@ -10,6 +10,11 @@ import california from "../src/cameras/roads/california.json";
 import taiwan from "../src/cameras/roads/taiwan.json";
 import toronto from "../src/cameras/roads/toronto.json";
 import newfoundland from "../src/cameras/roads/newfoundland.json";
+import london from "../src/cameras/roads/london.json";
+import luxembourg from "../src/cameras/roads/luxembourg.json";
+import biscay from "../src/cameras/roads/biscay.json";
+import catalonia from "../src/cameras/roads/catalonia.json";
+import lyon from "../src/cameras/roads/lyon.json";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { CAMERAS_OF_ICELAND } from "../src/cameras/world/iceland.js";
 import { findNearest, toSpherePoint } from "../src/globe/sphere.js";
@@ -17,6 +22,8 @@ import { findNearest, toSpherePoint } from "../src/globe/sphere.js";
 const APART_KM = 1.5;
 // The lists of America have more of them in the towns.
 const APART_IN_TOWN_KM = 0.7;
+// A city shows each corner.
+const APART_IN_STREETS_KM = 0.1;
 const toSpot = ([, , , latitude, longitude]) => ({ latitude, longitude });
 const toPoint = ({ latitude, longitude }) => toSpherePoint(latitude, longitude);
 
@@ -125,6 +132,70 @@ describe.each([
     north: 53.7,
     west: -66.9,
     east: -52.6,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "London",
+    rows: london,
+    apartKm: APART_IN_STREETS_KM,
+    id: /^0000[12]\.\d{5}$/,
+    road: /^[\w].{3,}$/,
+    south: 51.3,
+    north: 51.7,
+    west: -0.5,
+    east: 0.3,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Luxembourg",
+    rows: luxembourg,
+    least: 70,
+    apartKm: APART_IN_STREETS_KM,
+    id: /^\d+$/,
+    road: /^Motorway A\d+$/,
+    south: 49.4,
+    north: 50.2,
+    west: 5.7,
+    east: 6.6,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Biscay",
+    rows: biscay,
+    least: 40,
+    apartKm: APART_IN_STREETS_KM,
+    id: /^\d+$/,
+    road: /^(A|AP|N|BI)-\d+/,
+    south: 43.1,
+    north: 43.5,
+    west: -3.2,
+    east: -2.4,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Catalonia",
+    rows: catalonia,
+    least: 20,
+    apartKm: APART_IN_STREETS_KM,
+    id: /^[ns]c\d+$/,
+    road: /^Road [A-Z]+-\d+, km \d+$/,
+    south: 41.2,
+    north: 41.7,
+    west: 0.4,
+    east: 2.4,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Lyon",
+    rows: lyon,
+    least: 10,
+    apartKm: APART_IN_STREETS_KM,
+    id: /^CW[A-Z0-9]+$/,
+    road: /^[A-Z].{3,}$/,
+    south: 45.7,
+    north: 45.8,
+    west: 4.7,
+    east: 5,
     chosen: CAMERAS_OF_THE_WORLD,
   },
 ])("the road cameras of $country", ({ rows, least = 100, apartKm = APART_KM, ...rest }) => {

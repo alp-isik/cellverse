@@ -6,6 +6,8 @@ import { findNearest, toPoints, toSpherePoint } from "../src/globe/sphere.js";
 // Two dots closer than this would show one place twice.
 const APART_KM = 1.5;
 const APART_IN_TOWN_KM = 0.7;
+// In a list that shows the streets of a city, the next corner is another view.
+const APART_IN_STREETS_KM = 0.1;
 // A town with so many thousand people gives its name to what lies so near. Further out the nearest place does, also a small one.
 const TOWN_THOUSANDS = 5;
 const TOWN_KM = 8;
@@ -48,6 +50,10 @@ export const keepApart = (rows, inTheApp = []) =>
 
 const isInTown = ([, , , latitude, longitude]) =>
   findNearest(townPoints, { latitude, longitude }).km < TOWN_KM;
+
+// The same for the streets of a city: only two cameras on one corner are too near.
+export const keepEachCorner = (rows, inTheApp = []) =>
+  takeApart(rows, [...toPoints(inTheApp)], APART_IN_STREETS_KM);
 
 // The same, and then more of them in the towns, where the next street is another place.
 export function keepMoreInTowns(rows, inTheApp = []) {
