@@ -197,6 +197,26 @@ const COUNTRIES = {
       cardWidth: 917,
     }),
   },
+  singapore: {
+    loadRows: () => import("./singapore.json"),
+    box: { south: 1.2, north: 1.5, west: 103.6, east: 104.1 },
+    getZone: () => "Asia/Singapore",
+    // The words that the licence asks for.
+    source: {
+      name: "Land Transport Authority. Contains information from Traffic Images accessed live from data.gov.sg, which is made available under the terms of the Singapore Open Data Licence version 1.0",
+      link: "https://data.gov.sg/datasets/d_6cdb6b405b25aaaacbaf7689bcc6fae0/view",
+      license: "Singapore Open Data Licence 1.0",
+      licenseLink: "https://data.gov.sg/open-data-licence",
+    },
+    // One list names the newest pictures of all cameras. The end of the address only tells one camera from another.
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://api.data.gov.sg/v1/transport/traffic-images#${id}`,
+      isNamedInPage: true,
+      nameInPage: `"camera_id":"${id}"`,
+      isImageOnly: true,
+    }),
+  },
   toronto: {
     loadRows: () => import("./toronto.json"),
     box: { south: 43.5, north: 43.9, west: -79.7, east: -79.1 },

@@ -2,6 +2,7 @@
 // src/data/camera-pictures.js. What needs the pixels (a black picture, a white card) shows in two other ways: the source says it in its
 // list, or some of its cameras send the very same bytes.
 import { createHash } from "node:crypto";
+import { findPictureInPage } from "../src/data/page-picture.js";
 import { isPicture, readWidth } from "./picture-size.js";
 
 const ANSWER_MS = 15000;
@@ -79,8 +80,8 @@ async function askPicture(camera) {
   if (!camera.isNamedInPage || !response.ok) {
     return response;
   }
-  const [newest] = (await response.text()).match(/[\w./-]+\.jpg/) ?? [];
-  return newest === undefined ? null : get(new URL(newest, address));
+  const newest = findPictureInPage(await response.text(), camera);
+  return newest === null ? null : get(new URL(newest, address));
 }
 
 function findProblem(camera, bytes) {

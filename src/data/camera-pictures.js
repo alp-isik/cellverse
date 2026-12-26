@@ -3,6 +3,7 @@
 // when nobody can say when it was taken.
 import { getMinutesNow } from "../cameras/rhythm.js";
 import { isBlackPicture, isWhiteCardPicture } from "./empty-picture.js";
+import { findPictureInPage } from "./page-picture.js";
 
 const ANSWER_MS = 20000;
 // The word if a camera is down is not worth a longer wait.
@@ -32,14 +33,16 @@ async function load(address, { timeHeader = "last-modified" }) {
   };
 }
 
-// For a source with a new address for each picture: its page names the newest picture first.
+const chooseLoader = ({ isImageOnly }) => (isImageOnly ? loadAsImage : load);
+
+// For a source with a new address for each picture: its page names the newest one.
 async function loadFromPage(page, camera) {
   const response = await fetch(page, { signal: AbortSignal.timeout(ANSWER_MS) });
-  const [newest] = (await response.text()).match(/[\w./-]+\.jpg/) ?? [];
-  if (!response.ok || newest === undefined) {
+  const newest = findPictureInPage(await response.text(), camera);
+  if (!response.ok || newest === null) {
     throw new Error(`${page} names no picture`);
   }
-  return load(new URL(newest, page).href, camera);
+  return chooseLoader(camera)(new URL(newest, page).href, camera);
 }
 
 // The browser keeps a picture by its address. Without a new one the page would get the old picture again. When it is known how often a
@@ -122,8 +125,6 @@ function loadOnce(address, loadIt, camera) {
   }
   return kept.get(address).picture;
 }
-
-const chooseLoader = ({ isImageOnly }) => (isImageOnly ? loadAsImage : load);
 
 export async function getSmallPicture(camera) {
   if (camera.smallPicture === null) {

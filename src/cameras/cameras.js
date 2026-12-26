@@ -7,6 +7,7 @@
 //   smallPicture, fullPicture: the web addresses of the latest picture. smallPicture is null when there is none.
 //   isImageOnly: true when the source lets a page show its pictures, but not read them or their time.
 //   isNamedInPage: true when each picture has a new address. Then fullPicture is the page that names the newest one first.
+//   nameInPage: for a page with the pictures of many cameras, the words after the picture of this one.
 //   downSign: { page, words }, for a source that shows a notice in place of the picture of a camera that is down. The page tells about
 //     this camera, and has these words while it is down.
 //   isBlackWhenDown: true when the source sends a black picture for a camera that is down.

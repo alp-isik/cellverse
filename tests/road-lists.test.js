@@ -10,6 +10,7 @@ import iceland from "../src/cameras/roads/iceland.json";
 import iowa from "../src/cameras/roads/iowa.json";
 import buoys from "../src/cameras/roads/buoys.json";
 import surrey from "../src/cameras/roads/surrey.json";
+import singapore from "../src/cameras/roads/singapore.json";
 import calgary from "../src/cameras/roads/calgary.json";
 import california from "../src/cameras/roads/california.json";
 import ohio from "../src/cameras/roads/ohio.json";
@@ -130,6 +131,19 @@ describe.each([
     north: 25.2,
     west: 121.6,
     east: 121.9,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Singapore",
+    list: "singapore",
+    rows: singapore,
+    least: 7,
+    id: /^\d{4}$/,
+    road: /^[A-Z].{5,}/,
+    south: 1.2,
+    north: 1.5,
+    west: 103.6,
+    east: 104.1,
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {

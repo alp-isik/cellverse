@@ -83,6 +83,31 @@ test("a camera with a new address for each picture shows the first one that its 
   expect(picture.takenAtMs).toBe(Date.parse(TAKEN));
 });
 
+test("a camera in a list with the pictures of many cameras shows its own one", async () => {
+  // As the list of Singapore says it.
+  const list = JSON.stringify({
+    cameras: [
+      { image: "https://b.example/2026/12/first.jpg", camera_id: "2701" },
+      { image: "https://b.example/2026/12/second.jpg", camera_id: "2702" },
+    ],
+  });
+  vi.stubGlobal("fetch", async () => new Response(list));
+  const camera = {
+    fullPicture: "https://a.example/images#2702",
+    isNamedInPage: true,
+    nameInPage: '"camera_id":"2702"',
+    isImageOnly: true,
+  };
+  const picture = await pictures.getFullPicture(camera);
+  expect(picture.address).toMatch(/^https:\/\/b\.example\/2026\/12\/second\.jpg\?at=\d+$/);
+  const gone = {
+    ...camera,
+    fullPicture: "https://a.example/images#9",
+    nameInPage: '"camera_id":"9"',
+  };
+  await expect(pictures.getFullPicture(gone)).rejects.toThrow("names no picture");
+});
+
 test("a page that names no picture is an error", async () => {
   answerFetch({});
   const camera = { fullPicture: "https://a.example/page.php", isNamedInPage: true };
