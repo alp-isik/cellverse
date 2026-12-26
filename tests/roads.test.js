@@ -69,14 +69,14 @@ test("each road camera leads back to its country, and the search and the view fi
 test("only the country of a place is near it", () => {
   const near = (latitude, longitude, km = 25) => listRoadCountries({ latitude, longitude }, km);
   expect(near(OSLO.latitude, OSLO.longitude)).toEqual(["norway"]);
-  expect(near(49.28, -123.12)).toEqual(["british-columbia"]);
-  expect(near(41.59, -93.62)).toEqual(["iowa"]);
+  expect(near(49.28, -123.12)).toEqual(["british-columbia", "american-rivers"]);
+  expect(near(41.59, -93.62)).toEqual(["iowa", "american-rivers"]);
   // Omaha is on the other side of the river.
-  expect(near(41.26, -95.94)).toEqual(["iowa"]);
-  expect(near(30.27, -97.74)).toEqual(["austin"]);
-  expect(near(37.77, -122.42)).toEqual(["california"]);
+  expect(near(41.26, -95.94)).toEqual(["iowa", "american-rivers"]);
+  expect(near(30.27, -97.74)).toEqual(["austin", "american-rivers"]);
+  expect(near(37.77, -122.42)).toEqual(["california", "american-rivers"]);
   expect(near(25.04, 121.56)).toEqual(["taiwan"]);
-  expect(near(43.65, -79.38)).toEqual(["toronto"]);
+  expect(near(43.65, -79.38)).toEqual(["toronto", "american-rivers"]);
   expect(near(47.56, -52.71)).toEqual(["newfoundland"]);
   expect(near(38.7, -9.1)).toEqual([]);
   expect(near(61, 9, 550)).toEqual(["norway"]);
@@ -124,6 +124,26 @@ test("a road camera of Taiwan is asked at most once in a minute, as its source w
     expect(fullPicture).toMatch(/^https:\/\/cctv-ss0\d\.thb\.gov\.tw\/[TC]\d[^/]+\/snapshot$/);
     expect(everyMinutes).toEqual({ day: 1, night: 1 });
   }
+});
+
+test("the rivers of the United States each have the time of their own place", () => {
+  const list = lists[ROAD_COUNTRY_NAMES.indexOf("american-rivers")];
+  const zones = Object.groupBy(list, ({ zone }) => zone);
+  expect(Object.keys(zones).toSorted()).toEqual([
+    "America/Anchorage",
+    "America/Chicago",
+    "America/Denver",
+    "America/Indiana/Indianapolis",
+    "America/Los_Angeles",
+    "America/New_York",
+    "America/Phoenix",
+    "Pacific/Honolulu",
+  ]);
+  const river = list.find(({ spot }) => spot === "Kickapoo River at La Farge");
+  expect(river).toMatchObject({ zone: "America/Chicago" });
+  expect(river.fullPicture).toBe(
+    "https://usgs-nims-images.s3.amazonaws.com/overlay/WI_Kickapoo_River_at_La_Farge/WI_Kickapoo_River_at_La_Farge_newest.jpg",
+  );
 });
 
 test("Labrador has the time of the Atlantic, and the island and the south coast have their own", () => {

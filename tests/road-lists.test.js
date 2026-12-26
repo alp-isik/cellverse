@@ -1,6 +1,8 @@
 // The lists of the plain road cameras, one for each source: what the app needs of each row.
 import { describe, expect, it } from "vitest";
 import { CAMERAS_OF_FINLAND } from "../src/cameras/finland/finland.js";
+import { CAMERAS_OF_AMERICA } from "../src/cameras/america/america.js";
+import americanRivers from "../src/cameras/roads/american-rivers.json";
 import austin from "../src/cameras/roads/austin.json";
 import britishColumbia from "../src/cameras/roads/british-columbia.json";
 import finland from "../src/cameras/roads/finland.json";
@@ -17,6 +19,8 @@ import { findNearest, toSpherePoint } from "../src/globe/sphere.js";
 const APART_KM = 1.5;
 // The lists of America have more of them in the towns.
 const APART_IN_TOWN_KM = 0.7;
+// The lists that hold every crossing.
+const APART_AT_LEAST_KM = 0.1;
 const toSpot = ([, , , latitude, longitude]) => ({ latitude, longitude });
 const toPoint = ({ latitude, longitude }) => toSpherePoint(latitude, longitude);
 
@@ -126,6 +130,18 @@ describe.each([
     west: -66.9,
     east: -52.6,
     chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "the rivers of the United States",
+    rows: americanRivers,
+    apartKm: APART_AT_LEAST_KM,
+    id: /^[A-Z]{2}_[\w-]+$/,
+    road: /^[A-Z\d].{3,}/,
+    south: 18.9,
+    north: 71.4,
+    west: -168,
+    east: -66.9,
+    chosen: [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_AMERICA],
   },
 ])("the road cameras of $country", ({ rows, least = 100, apartKm = APART_KM, ...rest }) => {
   const { id, road, chosen, south, north, west, east } = rest;

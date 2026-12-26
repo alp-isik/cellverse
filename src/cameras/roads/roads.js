@@ -3,14 +3,17 @@
 //
 // A list is a file <country>.json with a row for each camera: [id, name, spot, latitude, longitude, video]. id: the number of the
 // picture at its source. name: the nearest town or place. spot: the road and its direction. video: only for a camera with an open live
-// video, the part of its address that is its own. The scripts tools/build-roads-*.js make them.
+// video, the part of its address that is its own. The scripts tools/build-roads-*.js make them. A list that spans many time zones has the
+// zone of each camera there.
 // What each part of a camera means stands in ../cameras.js.
+import { getRiverPictures } from "../america/pictures.js";
 import { FINNISH_ROADS, getFinnishPictures } from "../finland/pictures.js";
 import { findNearest, toPoints } from "../../globe/sphere.js";
 import {
   AUSTIN,
   DRIVE_BC,
   ICELANDIC_ROADS,
+  RIVERS,
   getAustinPictures,
   getDriveBcPictures,
   getIcelandicPictures,
@@ -36,7 +39,7 @@ const getZoneOfNewfoundland = ({ latitude }) =>
   latitude > 52.5 ? "America/Goose_Bay" : "America/St_Johns";
 
 // By country or by a part of one, and its name stands in the address of its cameras: do not change it. loadRows: its list. box: it holds all
-// places of the list. getZone(place): the time zone there. source: the same for all of its cameras. getPictures(id, video): the parts of a camera that say where its
+// places of the list. getZone(place, video): the time zone there. source: the same for all of its cameras. getPictures(id, video): the parts of a camera that say where its
 // picture and its video are, and what of them shows.
 const COUNTRIES = {
   norway: {
@@ -191,6 +194,14 @@ const COUNTRIES = {
       isImageOnly: true,
     }),
   },
+  // Not roads: the rivers and lakes that the U.S. Geological Survey measures. They fill the globe the same way.
+  "american-rivers": {
+    loadRows: () => import("./american-rivers.json"),
+    box: { south: 21.4, north: 66.3, west: -166.4, east: -69.7 },
+    getZone: (place, zone) => zone,
+    source: RIVERS,
+    getPictures: getRiverPictures,
+  },
 };
 
 const START = "road-";
@@ -236,7 +247,7 @@ export async function loadRoads(country) {
     spot,
     latitude,
     longitude,
-    zone: getZone({ latitude, longitude }),
+    zone: getZone({ latitude, longitude }, video),
     source,
     ...getPictures(id, video),
   }));

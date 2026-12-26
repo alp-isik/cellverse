@@ -4,12 +4,14 @@ import { getPhenoCamPictures, getVolcanoPictures } from "../world/sources.js";
 const RIVERS = "https://usgs-nims-images.s3.amazonaws.com";
 const PARKS = "https://www.nps.gov/webcams-";
 
+export const getRiverPictures = (view) => ({
+  smallPicture: `${RIVERS}/thumbnail/${view}/${view}_newest.jpg`,
+  fullPicture: `${RIVERS}/overlay/${view}/${view}_newest.jpg`,
+  isImageOnly: true,
+});
+
 const PICTURES = {
-  rivers: (view) => ({
-    smallPicture: `${RIVERS}/thumbnail/${view}/${view}_newest.jpg`,
-    fullPicture: `${RIVERS}/overlay/${view}/${view}_newest.jpg`,
-    isImageOnly: true,
-  }),
+  rivers: getRiverPictures,
   nature: getPhenoCamPictures,
   volcanoes: getVolcanoPictures,
   parks: (view) => ({
