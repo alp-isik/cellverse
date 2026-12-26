@@ -1,6 +1,7 @@
 // Which dots have room, checked with places whose way apart is known.
 import { expect, test } from "vitest";
 import { createCameras, loadCameras } from "../src/cameras/cameras.js";
+import { findCamerasHere } from "../src/cameras/cameras-here.js";
 import { ROAD_COUNTRY_NAMES, loadRoads } from "../src/cameras/roads/roads.js";
 import { FILMS } from "../src/films/films.js";
 import { loadMoreFilms } from "../src/films/more-films.js";
@@ -52,28 +53,34 @@ test("two cameras at the same place: one of them has a dot", () => {
   expect([...gaps].sort()).toEqual([0, 9]);
 });
 
-// Each dot of the real lists with its gaps, one list after the other as in the app. savedStep: every so many is saved.
+// Each dot of the real lists with its gaps and the cameras that share it, one list after the other as in the app. savedStep: every so
+// many is saved.
 async function getRealDots(savedStep) {
   const best = createCameras([...FILMS, ...(await loadCameras()).all]);
   const others = await Promise.all([loadMoreFilms(), ...ROAD_COUNTRY_NAMES.map(loadRoads)]);
   const lists = [best, ...others.map((all) => createCameras(all))];
   const looks = [DOT_LOOKS.best, DOT_LOOKS.film, ...ROAD_COUNTRY_NAMES.map(() => DOT_LOOKS.road)];
-  const isSaved = (i) => i % savedStep === 1;
+  const isSaved = (i) => i % savedStep === savedStep - 1;
   const savedPoints = lists.flatMap(({ all }) => [...toPoints(all.filter((_, i) => isSaved(i)))]);
   let before = [];
-  return lists.flatMap(({ all, points }, list) => {
+  const seen = [];
+  const dots = lists.flatMap((cameras, list) => {
+    const { all, points } = cameras;
     const ranks = all.map(({ isGood }, i) => (isGood ? 1 : 0) + (isSaved(i) ? 2 : 0));
     const gaps = getGaps(points, ranks, before);
     const ways = getWays(points, savedPoints);
     before = joinPoints(before, points);
-    return all.map(({ isGood }, i) => ({
+    seen.push({ cameras, dots: { getGap: (index) => gaps[index] } });
+    return all.map((camera, i) => ({
+      camera,
       point: points.subarray(i * 3, i * 3 + 3),
-      full: getFullRadius(looks[list].size, isGood),
+      full: getFullRadius(looks[list].size, camera.isGood),
       gap: gaps[i],
       ringGap: isSaved(i) ? gaps[i] : ways[i],
       isSaved: isSaved(i),
     }));
   });
+  return { dots, seen };
 }
 
 const getWay = (a, b) => Math.hypot(...[0, 1, 2].map((axis) => a.point[axis] - b.point[axis]));
@@ -85,8 +92,9 @@ test.each([
   ["nobody saved a camera", Infinity],
   ["some are saved", 61],
 ])("no two dots touch, at five heights, with all the real cameras: %s", async (_, savedStep) => {
-  const dots = await getRealDots(savedStep);
+  const { dots, seen } = await getRealDots(savedStep);
   expect(dots.length).toBeGreaterThan(7000);
+  let withDot;
   const counts = PIXELS.map((pixel) => {
     const shown = dots
       .map((dot) => ({ ...dot, room: getRoom(dot.gap / pixel, dot.ringGap / pixel) }))
@@ -105,11 +113,16 @@ test.each([
       }
     });
     expect(least).toBeGreaterThan(0.4);
+    withDot = new Set(shown.map(({ camera }) => camera));
     return shown.length;
   });
-  // Nearer, more of them show, and in the end almost every one.
+  // Nearer, more of them show. In the end almost every camera has a dot of its own, or shares one that shows with others of its spot.
   expect(counts).toEqual([...counts].sort((a, b) => a - b));
-  expect(counts.at(-1)).toBeGreaterThan(dots.length * 0.98);
+  const reached = dots.filter(
+    ({ camera }) =>
+      withDot.has(camera) || findCamerasHere(seen, camera).some((one) => withDot.has(one)),
+  );
+  expect(reached.length).toBeGreaterThan(dots.length * 0.98);
 });
 
 test("a dot only grows on the way in, from a fine point to its full size", () => {

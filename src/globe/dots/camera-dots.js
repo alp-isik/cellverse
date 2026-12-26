@@ -181,6 +181,8 @@ export function createCameraDots(globe, { all, points }, { dotColor, sun, look, 
       const pixel = getPixel();
       return isOn && hasRoom(getRoom(gaps.array[index] / pixel, ringGaps.array[index] / pixel));
     },
+    // How far the camera with this number is from every more important one, on a ball of size 1.
+    getGap: (index) => gaps.array[index],
     // The one dot that stands out. index: its number in this list, or -1 when it is in another one. point: where it lies, or null when
     // none stands out.
     choose(index, point) {

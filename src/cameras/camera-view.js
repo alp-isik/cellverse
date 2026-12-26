@@ -39,10 +39,10 @@ const hasPlayer = (camera) => isFilm(camera) || isWindy(camera);
 // Without the time of the camera, the time of loading is all that is known.
 const getTime = ({ takenAtMs, loadedAtMs }) => takenAtMs ?? loadedAtMs;
 
-// So a screen reader says where we are. Who presses random or tour stays on that button, to press it again, and who types in the
+// So a screen reader says where we are. Who presses random, tour or the arrow stays on that button, to press it again, and who types in the
 // search while the tour goes on keeps typing.
 function moveFocus(element) {
-  if (document.activeElement.closest("#controls") === null) {
+  if (document.activeElement.closest("#controls, #next-here") === null) {
     element.focus();
   }
 }

@@ -11,6 +11,12 @@ export function chooseInParts(parts, index, point) {
   });
 }
 
+// The dots of the part that holds this camera: { dots, index }, with its number in that part.
+export function findPart(parts, index) {
+  const { start, dots } = parts.findLast((part) => part.start <= index);
+  return { dots, index: index - start };
+}
+
 // inFront: the points of the dots that all of these give way to.
 // addDots(cameras, inFront): gives the dots of one part, as createCameraDots() does.
 export function createDotParts(inFront, addDots) {
@@ -30,8 +36,12 @@ export function createDotParts(inFront, addDots) {
     setVisible: (isVisible) => forEach((dots) => dots.setVisible(isVisible)),
     choose: (index, point) => chooseInParts(parts, index, point),
     isShown(index) {
-      const part = parts.findLast((one) => one.start <= index);
-      return part.dots.isShown(index - part.start);
+      const part = findPart(parts, index);
+      return part.dots.isShown(part.index);
+    },
+    getGap(index) {
+      const part = findPart(parts, index);
+      return part.dots.getGap(part.index);
     },
   };
 }

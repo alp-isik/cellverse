@@ -1,6 +1,7 @@
 // What happens at the point that the mouse, a finger or the keyboard looks at. The one camera that a press would open there is chosen: its
 // dot stands out, with its name next to it. Where no camera is near, it says which place lies there, and a press flies closer.
 import { findNearestOfAll } from "../cameras/cameras.js";
+import { findCamerasHere } from "../cameras/cameras-here.js";
 import { DEGREES, EARTH_KM, toSpherePoint } from "../globe/sphere.js";
 import { getFullPicture, getSmallPicture } from "../data/camera-pictures.js";
 import { isFilm } from "../films/films.js";
@@ -36,6 +37,8 @@ export function createPointing(globe, { getLists, plus, mark, openCamera, isCalm
   let pressedAt = null;
   // The dots that know which one stands out.
   let told = [];
+  // The camera of the label, with all that share its dot. Worked out only when another dot stands out, or other lists show.
+  let shared = { camera: null, here: [] };
 
   const getDotLists = () => {
     const { cameras, dots, more } = getLists();
@@ -51,6 +54,13 @@ export function createPointing(globe, { getLists, plus, mark, openCamera, isCalm
     const { camera, km } = findNearestOfAll(lists, place);
     const pixels = km / (globe.getDegreesPerPixel() * DEGREES * EARTH_KM);
     return pixels < reach || km < NEAR_KM ? camera : null;
+  }
+
+  function getCamerasHere(camera) {
+    if (shared.camera !== camera) {
+      shared = { camera, here: findCamerasHere(getDotLists(), camera) };
+    }
+    return shared.here;
   }
 
   // Only one dot stands out, of all lists.
@@ -125,7 +135,7 @@ export function createPointing(globe, { getLists, plus, mark, openCamera, isCalm
     const { places } = getLists();
     if (camera !== null) {
       const hand = { x, y, reach: isFinger ? FINGER_ROOM : MOUSE_ROOM };
-      showDotLabel(camera, globe.getPoint(camera), hand, globe.size);
+      showDotLabel(getCamerasHere(camera), camera, globe.getPoint(camera), hand, globe.size);
     } else if (places !== null) {
       const nearest = places.findNearest(place);
       const text = describeWay(nearest.place, nearest.km);
@@ -187,7 +197,10 @@ export function createPointing(globe, { getLists, plus, mark, openCamera, isCalm
   const isOnDot = () => restsOn !== null;
 
   // The kind changed, or more dots came.
-  const listsHaveChanged = () => choose(restsOn ?? held);
+  function listsHaveChanged() {
+    shared = { camera: null, here: [] };
+    choose(restsOn ?? held);
+  }
 
   return {
     isOnDot,

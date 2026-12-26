@@ -6,10 +6,18 @@ vi.mock("../src/data/weather.js", () => ({
   createWeatherWatch: () => ({ watch() {}, update() {} }),
 }));
 vi.mock("../src/screen/temperature.js", () => ({ createTemperature() {} }));
-const { findLabelSpot } = await import("../src/screen/place-label.js");
+const { describeCamerasHere, findLabelSpot } = await import("../src/screen/place-label.js");
 
 const LABEL = { width: 240, height: 48 };
 const WINDOW = { width: 390, height: 844 };
+
+test("the label says how many cameras share the dot, and nothing for one alone", () => {
+  const picture = { id: "teide" };
+  const film = { id: "live-teide", youtube: "abc" };
+  expect(describeCamerasHere([picture])).toBe("");
+  expect(describeCamerasHere([picture, film, film])).toBe("3 cameras here");
+  expect(describeCamerasHere([film, film])).toBe("2 live videos here");
+});
 
 test.each([
   ["the mouse", 16],

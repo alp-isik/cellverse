@@ -98,9 +98,13 @@ vi.mock("../src/screen/words.js", () => ({
 }));
 vi.mock("../src/globe/dots/camera-dots.js", () => ({
   DOT_LOOKS: {},
-  createCameraDots(_, cameras) {
-    parts.withDot.push(...cameras.all.map(({ id }) => id));
-    return { setVisible() {}, showSaved() {} };
+  createCameraDots(_, { all }) {
+    parts.withDot.push(...all.map(({ id }) => id));
+    return {
+      setVisible() {},
+      showSaved() {},
+      getGap: (index) => (all[index].id === FILM_AT_TEIDE.id ? 0 : 1),
+    };
   },
 }));
 vi.mock("../src/globe/sky/space.js", () => ({ createSpace: () => ({ setTime() {} }) }));
@@ -653,6 +657,49 @@ test("a town opens a plain live video, after the question, and a best camera com
   parts.goToPlace({ place: CAMERA, spot: "Spain" });
   await waitABit();
   expect(parts.shown).toBe(CAMERA);
+});
+
+test("the arrow goes round the cameras of one spot in one step of the history, when their lists are here", async () => {
+  await import("../src/main.js");
+  const arrow = elements.get("next-here");
+  const press = () => arrow.dispatchEvent(new Event("click"));
+  location.hash = "teide";
+  await waitABit();
+  // The list of the live videos is not here yet.
+  expect(arrow.hidden).toBe(true);
+  parts.goToPlace({ place: OSLO, spot: "Norway" });
+  await waitABit();
+  expect(arrow.hidden).toBe(true);
+  history.back();
+  await waitABit();
+  expect(arrow.hidden).toBe(false);
+
+  press();
+  expect(getQuestion().open).toBe(true);
+  await answer("no");
+  expect(parts.shown).toBe(CAMERA);
+  press();
+  await answer("yes");
+  expect(parts.shown.id).toBe("live-TEIDE_-abcd");
+  press();
+  expect(parts.shown).toBe(CAMERA);
+  expect(arrow.hidden).toBe(false);
+  history.back();
+  await waitABit();
+  expect(location.hash).toBe("");
+  expect(arrow.hidden).toBe(true);
+});
+
+test("the arrow stays in the chosen kind", async () => {
+  vi.stubGlobal("navigator", { connection: {} });
+  await import("../src/main.js");
+  location.hash = "teide";
+  await vi.waitFor(() => expect(elements.get("next-here").hidden).toBe(false));
+  await parts.chooseKind("pictures");
+  location.hash = "teide";
+  await waitABit();
+  expect(parts.shown).toBe(CAMERA);
+  expect(elements.get("next-here").hidden).toBe(true);
 });
 
 test("a shared link opens a plain live video, and says it when its list does not come", async () => {

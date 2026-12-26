@@ -225,6 +225,11 @@ body:not(.is-in-camera) #camera::before {
   line-height: 1.25;
 }
 
+/* How many cameras share the dot: a line of its own, only where it has words. */
+#place-label > span:last-child {
+  grid-column: 1 / -1;
+}
+
 #place-label.is-left {
   translate: -100% 0;
 }
@@ -578,6 +583,8 @@ body:not(.is-in-camera, .is-at-place) .for-place,
 
 #controls {
   position: relative;
+  /* The open search lies over the arrow too. */
+  z-index: 1;
   display: flex;
   gap: 0.5rem;
   width: fit-content;
@@ -778,11 +785,15 @@ body:not(.is-in-camera, .is-at-place) .for-place,
 }
 
 /* A round button with only its icon. Its name and its key come over it, for a mouse and for the keyboard. */
-#controls .button {
-  position: relative;
+#controls .button,
+#next-here {
   justify-content: center;
   width: var(--row);
   padding: 0;
+}
+
+#controls .button {
+  position: relative;
 }
 
 .tip {
@@ -837,10 +848,33 @@ button:focus-visible .tip {
   display: inline;
 }
 
-/* On a phone the search takes all the room that the buttons leave. */
+/* The arrow stands after the last button of the row, so nothing moves when it comes. */
+#next-here {
+  position: absolute;
+  top: 0;
+  left: calc(var(--search) + 2 * (var(--row) + 0.5rem) + 0.5rem);
+  pointer-events: auto;
+}
+
+/* On a phone the search takes all the room that the buttons leave. The arrow then stands at the right end of the words. */
 @media (width <= 40rem) {
   :root {
     --search: calc(100vw - 2 * var(--side) - 2 * (var(--row) + 0.5rem));
+  }
+
+  #next-here {
+    top: auto;
+    right: 0;
+    bottom: calc((var(--words) - var(--row)) / 2);
+    left: auto;
+  }
+
+  #next-here .tip {
+    display: none;
+  }
+
+  .is-in-camera #panel:has(#next-here:not([hidden])) #words {
+    padding-right: calc(var(--row) + 0.5rem);
   }
 }
 
@@ -1256,6 +1290,7 @@ body:not(.has-windy) #windy-credit,
 /* ---------- Nobody does anything: only the place with its clock, UTC and the number of cameras stay (quiet-screen.js) ---------- */
 
 #controls,
+#next-here,
 #top,
 #words,
 #corner > p,
@@ -1282,7 +1317,8 @@ body:not(.has-windy) #windy-credit,
   transition-duration: 1200ms;
 }
 
-.is-resting :is(#controls, #top, #kinds, #saved, #corner #sun-place, #corner #globe-credit),
+.is-resting
+  :is(#controls, #next-here, #top, #kinds, #saved, #corner #sun-place, #corner #globe-credit),
 .is-resting.is-in-camera #yours,
 .is-resting #globe.is-ready ~ #names {
   opacity: 0;
@@ -1346,6 +1382,7 @@ body:not(.has-windy) #windy-credit,
 @media (prefers-reduced-motion: reduce) {
   #names,
   #controls,
+  #next-here,
   #top,
   #words,
   #saved,
