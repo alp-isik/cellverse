@@ -23,7 +23,7 @@ import {
   readKind,
 } from "./films/youtube-yes.js";
 import { DOT_LOOKS, createCameraDots } from "./globe/dots/camera-dots.js";
-import { createDotParts } from "./globe/dots/dot-parts.js";
+import { createDotParts, cutParts, mixParts } from "./globe/dots/dot-parts.js";
 import { createEarth } from "./globe/earth/earth.js";
 import { getFirstView } from "./globe/first-view.js";
 import { createGlobe } from "./globe/globe.js";
@@ -82,8 +82,6 @@ const ASIDE_MS = 700;
 const SAME_PLACE_KM = 25;
 // A box of Windy at this zoom holds such a place and what lies around it.
 const TOWN_ZOOM = 9;
-// To find the room of so many dots is short enough for one frame, also on a weak laptop.
-const DOTS_AT_ONCE = 300;
 // Who searched a town waits no longer for its lists. Then the place shows without a camera.
 const LISTS_WAIT_MS = 3 * SECOND_MS;
 const PLACE_DISTANCE = 1.9;
@@ -462,11 +460,9 @@ const kindSwitch = createKindSwitch(chooseKind);
 // name: of a list in more. look: of its dots. inFront: the points that they give way to. They come in a few frames, never all in one.
 async function addToMore(name, all, look, inFront) {
   const addPart = (cameras, before) => addDots(cameras, look, before).dots;
-  const count = Math.ceil(all.length / DOTS_AT_ONCE);
-  for (let part = 0; part < count; part++) {
+  for (const part of cutParts(all)) {
     await takeBreath();
-    // Some of the entire list each time, so the first ones do not fill one corner of the map.
-    const next = createCameras(all.filter((_, i) => i % count === part));
+    const next = createCameras(part);
     const { cameras, dots } = more[name] ?? { dots: createDotParts(inFront, addPart) };
     dots.add(next);
     more[name] = { cameras: createCameras([...(cameras?.all ?? []), ...next.all]), dots };
@@ -478,7 +474,7 @@ let moreFilmsLoading = null;
 let areMoreFilmsHere = false;
 
 async function startMoreFilms() {
-  const films = (await loadMoreFilms()).filter(isUp);
+  const films = mixParts((await loadMoreFilms()).filter(isUp));
   await addToMore("films", films, "film", kinds.all.cameras.points);
   await addToMore("filmsAlone", films, "film", kinds.films.cameras.points);
   areMoreFilmsHere = true;

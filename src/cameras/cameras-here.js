@@ -47,10 +47,11 @@ export function findCamerasHere(lists, camera) {
   const point = toSpherePoint(camera.latitude, camera.longitude);
   const around = listAround(lists, point, 3 * REACH);
   const withDot = around.filter(({ hasDot }) => hasDot);
-  const dot = findDot(withDot, point);
+  // Of two dots just as near, its own point in the list finds the same one again.
+  const listed = around.find((one) => one.camera.id === camera.id);
+  const dot = findDot(withDot, listed?.point ?? point);
   const here = around.filter((one) => findDot(withDot, one.point) === dot);
-  const isListed = here.some((one) => one.camera.id === camera.id);
-  return dot !== null && isListed ? here.map((one) => one.camera) : [camera];
+  return dot !== null && listed ? here.map((one) => one.camera) : [camera];
 }
 
 // The one after this camera, and after the last one the first one again.

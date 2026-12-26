@@ -2,6 +2,25 @@
 // few hundred at a time, each part with dots of its own. They give way to all that came before.
 import { joinPoints } from "../sphere.js";
 
+// To find the room of so many dots is short enough for one frame, also on a weak laptop.
+export const DOTS_AT_ONCE = 300;
+
+// The parts of a list, in its order.
+export function cutParts(all) {
+  const count = Math.ceil(all.length / DOTS_AT_ONCE);
+  return Array.from({ length: count }, (_, part) =>
+    all.slice(part * DOTS_AT_ONCE, (part + 1) * DOTS_AT_ONCE),
+  );
+}
+
+// The same list in an order with some of all of it in each part, so the first ones do not fill one corner of the map.
+export function mixParts(all) {
+  const count = Math.ceil(all.length / DOTS_AT_ONCE);
+  return Array.from({ length: count }, (_, part) =>
+    all.filter((_, i) => i % count === part),
+  ).flat();
+}
+
 // Tells each part which dot stands out, and only its own part draws it. parts: a list of { start, cameras, dots }. The rest: as in
 // choose() of createCameraDots().
 export function chooseInParts(parts, index, point) {
