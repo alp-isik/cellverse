@@ -1,5 +1,5 @@
-// What one look at each road camera of America found. build-roads-british-columbia.js, build-roads-iowa.js and build-roads-austin.js
-// leave out a camera that is dead with it, and of two that stand near they take the sharper one.
+// What one look at each road camera of a source found. build-roads.js leaves out a camera that is dead with it, and of two that stand
+// near the sharper one can come first.
 //
 // The folder of a source holds what it was asked for: its lists, addresses.json and pictures.json.
 import fs from "node:fs/promises";
@@ -9,8 +9,11 @@ const DAY_MS = 24 * 3600 * 1000;
 const MIN_BRIGHT = 12;
 const MIN_CONTRAST = 14;
 
-export const readList = async (folder, file) =>
-  JSON.parse(await fs.readFile(`${folder}/${file}`, "utf8"));
+export const readText = (folder, file) => fs.readFile(`${folder}/${file}`, "utf8");
+export const readList = async (folder, file) => JSON.parse(await readText(folder, file));
+
+// Sorts { picture } with the sharpest one first.
+export const bySharp = (a, b) => b.picture.sharp - a.picture.sharp;
 
 // addresses: { id: the address of the picture }. Gives { id: { bytes, width, bright, contrast, sharp, taken } }, or stops with the next step.
 export async function readPictures(folder, addresses) {
