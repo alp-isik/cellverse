@@ -325,6 +325,9 @@ body:not(.is-in-camera) #camera::before {
     calc(var(--top) * 100%) calc(var(--right) * 100%) calc(var(--bottom) * 100%)
       calc(var(--left) * 100%)
   );
+  /* What grows, grows from the middle of the part that shows. */
+  transform-origin: calc((1 + var(--left) - var(--right)) * 50%)
+    calc((1 + var(--top) - var(--bottom)) * 50%);
 }
 
 /* A small picture stays sharp: it shows whole over the words, never larger than --most-width. The same picture lies behind it. */

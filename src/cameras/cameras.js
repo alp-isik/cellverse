@@ -7,6 +7,7 @@
 //   smallPicture, fullPicture: the web addresses of the latest picture. smallPicture is null when there is none.
 //   isImageOnly: true when the source lets a page show its pictures, but not read them or their time.
 //   isNamedInPage: true when each picture has a new address. Then fullPicture is the page that names the newest one first.
+//   nameInPage: for a page with the pictures of many cameras, the words after the picture of this one.
 //   downSign: { page, words }, for a source that shows a notice in place of the picture of a camera that is down. The page tells about
 //     this camera, and has these words while it is down.
 //   isBlackWhenDown: true when the source sends a black picture for a camera that is down.
@@ -15,7 +16,8 @@
 //   timeHeader: the header of the answer with the time of the picture, when it is not "last-modified".
 //   source: { name, link, license, licenseLink }, for the credit line.
 //   crop: most cameras have none. { top, right, bottom, left }, each one optional, in percent of the picture: this edge lies outside
-//     of the screen. Only for a loud bar or badge, and at most 10, so little of the picture is lost.
+//     of the screen. Only for a loud bar or badge, and at most 10, so little of the picture is lost. The buoys (roads/) show one view
+//     of the six in their picture.
 //   focus: where the best part of the picture is, from 0 (left) to 1 (right), for a phone held upright. Without it: the middle.
 //   isWhole: true when the source or its license asks for the whole picture. Then it never fills the window or a small tile by losing
 //     an edge. Nothing more: what else a source asks for has a field of its own, as the next two.

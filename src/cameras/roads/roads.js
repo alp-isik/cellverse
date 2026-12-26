@@ -54,6 +54,10 @@ function getZoneOfOregon({ latitude, longitude }) {
   return isInMalheur ? "America/Boise" : "America/Los_Angeles";
 }
 
+const VIEWS_OF_A_BUOY = 6;
+// Ships far from land keep the hour of their longitude. The sign is the other way around in these names: "Etc/GMT+8" is 8 hours behind.
+const getZoneAtSea = ({ longitude }) => `Etc/GMT+${Math.round(-longitude / 15)}`;
+
 // By country or by a part of one, and its name stands in the address of its cameras: do not change it. loadRows: its list. box: it holds all
 // places of the list, or a few boxes hold them together. getZone(place, video): the time zone there. source: the same for all of its cameras. getPictures(id, video): the parts of a camera that say where its
 // picture and its video are, and what of them shows.
@@ -195,6 +199,26 @@ const COUNTRIES = {
       cardWidth: 917,
     }),
   },
+  singapore: {
+    loadRows: () => import("./singapore.json"),
+    box: { south: 1.2, north: 1.5, west: 103.6, east: 104.1 },
+    getZone: () => "Asia/Singapore",
+    // The words that the licence asks for.
+    source: {
+      name: "Land Transport Authority. Contains information from Traffic Images accessed live from data.gov.sg, which is made available under the terms of the Singapore Open Data Licence version 1.0",
+      link: "https://data.gov.sg/datasets/d_6cdb6b405b25aaaacbaf7689bcc6fae0/view",
+      license: "Singapore Open Data Licence 1.0",
+      licenseLink: "https://data.gov.sg/open-data-licence",
+    },
+    // One list names the newest pictures of all cameras. The end of the address only tells one camera from another.
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://api.data.gov.sg/v1/transport/traffic-images#${id}`,
+      isNamedInPage: true,
+      nameInPage: `"camera_id":"${id}"`,
+      isImageOnly: true,
+    }),
+  },
   toronto: {
     loadRows: () => import("./toronto.json"),
     box: { south: 43.5, north: 43.9, west: -79.7, east: -79.1 },
@@ -309,6 +333,39 @@ const COUNTRIES = {
     source: RIVERS,
     getPictures: getRiverPictures,
   },
+  // Not roads either: the weather buoys of the oceans.
+  buoys: {
+    loadRows: () => import("./buoys.json"),
+    box: [
+      { south: 19.8, north: 29.3, west: -94.5, east: -84.4 },
+      { south: 14.1, north: 32.6, west: -80.3, east: -46 },
+      { south: 35, north: 44.3, west: -75.4, east: -66.5 },
+      { south: 32.4, north: 48.4, west: -131.1, east: -119 },
+      { south: 51.6, north: 57.9, west: -172.2, east: -152.5 },
+      { south: 17, north: 24.5, west: -162.1, east: -152.1 },
+    ],
+    getZone: getZoneAtSea,
+    source: {
+      name: "NOAA National Data Buoy Center",
+      link: "https://www.ndbc.noaa.gov/buoycams.shtml",
+      license: "public domain",
+      licenseLink: "https://www.weather.gov/disclaimer",
+    },
+    // The picture holds six views side by side, on a black bar with the time. view: the number of the one that shows, from the left.
+    getPictures: (id, view) => ({
+      before: "in the",
+      crop: {
+        left: ((view - 1) * 100) / VIEWS_OF_A_BUOY,
+        right: ((VIEWS_OF_A_BUOY - view) * 100) / VIEWS_OF_A_BUOY,
+        bottom: 12.5,
+      },
+      smallPicture: null,
+      fullPicture: `https://www.ndbc.noaa.gov/buoycam.php?station=${id}`,
+      isImageOnly: true,
+      // "BuoyCAM photo for this station is older than 16 hours".
+      cardWidth: 2000,
+    }),
+  },
   spain: {
     loadRows: () => import("./spain.json"),
     box: { south: 35.8, north: 43.8, west: -9.3, east: 4.4 },
@@ -372,6 +429,23 @@ const COUNTRIES = {
     getPictures: (id) => ({
       smallPicture: null,
       fullPicture: `https://trafficcam.calgary.ca/loc${id}.jpg`,
+      isImageOnly: true,
+    }),
+  },
+  surrey: {
+    loadRows: () => import("./surrey.json"),
+    box: { south: 49, north: 49.23, west: -122.93, east: -122.67 },
+    getZone: () => "America/Vancouver",
+    source: {
+      name: "City of Surrey, British Columbia. Contains information licensed under the Open Government License – City of Surrey",
+      link: "https://www.arcgis.com/home/item.html?id=94b17026e83d49d58b41fd75933166db",
+      license: "OGL - City of Surrey",
+      licenseLink: "https://opendata-surrey.hub.arcgis.com/pages/55089a19491a4fe59a41e059fd8af708",
+    },
+    // id: with its folder, such as "TMCNVR02/enc_60_188_cam1".
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://stcameleonprod.blob.core.windows.net/prodcameleon-blob/${id}.jpg`,
       isImageOnly: true,
     }),
   },

@@ -8,6 +8,9 @@ import britishColumbia from "../src/cameras/roads/british-columbia.json";
 import finland from "../src/cameras/roads/finland.json";
 import iceland from "../src/cameras/roads/iceland.json";
 import iowa from "../src/cameras/roads/iowa.json";
+import buoys from "../src/cameras/roads/buoys.json";
+import surrey from "../src/cameras/roads/surrey.json";
+import singapore from "../src/cameras/roads/singapore.json";
 import calgary from "../src/cameras/roads/calgary.json";
 import california from "../src/cameras/roads/california.json";
 import ohio from "../src/cameras/roads/ohio.json";
@@ -133,6 +136,19 @@ describe.each([
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
+    country: "Singapore",
+    list: "singapore",
+    rows: singapore,
+    least: 7,
+    id: /^\d{4}$/,
+    road: /^[A-Z].{5,}/,
+    south: 1.2,
+    north: 1.5,
+    west: 103.6,
+    east: 104.1,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
     country: "Toronto",
     list: "toronto",
     rows: toronto,
@@ -218,6 +234,19 @@ describe.each([
     chosen: [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_AMERICA],
   },
   {
+    country: "the oceans",
+    list: "buoys",
+    rows: buoys,
+    least: 50,
+    id: /^\d{5}$/,
+    road: /^buoy \d{5}, .{5,}/,
+    south: 14,
+    north: 58,
+    west: -172.2,
+    east: -46,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
     country: "Spain",
     list: "spain",
     rows: spain,
@@ -264,6 +293,18 @@ describe.each([
     north: 51.3,
     west: -114.4,
     east: -113.8,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Surrey",
+    list: "surrey",
+    rows: surrey,
+    id: /^TMCNVR\d\d\/enc_[\w-]+$/,
+    road: /^[A-Z\d].{4,}/,
+    south: 49,
+    north: 49.23,
+    west: -122.93,
+    east: -122.67,
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
