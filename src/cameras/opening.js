@@ -116,6 +116,14 @@ export function createOpening(globe, room, isCalm) {
       draw();
       globe.requestDraw();
     },
+    // Another camera takes the place of this one, and the hole does not move for that. It closes into the new dot.
+    moveTo(camera) {
+      place = camera;
+      if (goal === 1) {
+        open = 1;
+        draw();
+      }
+    },
     // It also starts a new way: a hurry from before does not count for it.
     close() {
       pace = 1;

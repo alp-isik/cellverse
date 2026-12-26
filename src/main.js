@@ -44,13 +44,13 @@ import { startGlobeCredit } from "./screen/credits.js";
 import { getLabelBox, updateLabel } from "./screen/place-label.js";
 import { onKey } from "./screen/keys.js";
 import { createKindSwitch } from "./screen/kind-switch.js";
-import { createNextHere } from "./screen/next-here.js";
 import { createPointing } from "./screen/pointing.js";
 import { createQuietScreen } from "./screen/quiet-screen.js";
 import { createSearch } from "./search/search-box.js";
 import { startSunLine } from "./screen/sun-line.js";
 import { followFixedBoxes } from "./screen/fixed-boxes.js";
 import { createTour } from "./screen/tour.js";
+import { createWalkButtons } from "./screen/walk-buttons.js";
 import { createWindowStep } from "./screen/window-step.js";
 import { getCountryName } from "./search/countries.js";
 import { getBox } from "./windy/boxes.js";
@@ -76,6 +76,8 @@ const MINUTE_MS = 60 * SECOND_MS;
 const FROM_CLICK = { headMs: 160, flightMs: 900 };
 const FROM_FAR = { headMs: 1000, flightMs: 1700 };
 const AT_ONCE = { headMs: 0, flightMs: 0 };
+// From camera to camera: the globe never shows between them.
+const IN_PLACE = { ...AT_ONCE, isInPlace: true };
 // How long the Earth takes to move aside for a window.
 const ASIDE_MS = 700;
 // A place that someone searched has a camera of its own when one is so near.
@@ -184,10 +186,12 @@ const savedList = createSavedList({
   findCamera,
 });
 const star = createStar(savedList, cameraView.getCamera);
-const nextHere = createNextHere(document.getElementById("next-here"), {
+const walk = createWalkButtons({
   getLists: () => (lists.cameras === null ? [] : [lists, ...lists.more]),
   getCamera: cameraView.getCamera,
-  goTo: goToNextHere,
+  // The whole walk is one step in the history, so Back leaves it with one press.
+  goTo: (camera) => goInPlace(camera, IN_PLACE),
+  isWaiting: cameraView.isWaiting,
 });
 const tour = createTour(document.getElementById("tour"), goToNextOfTour, getStayMs);
 const turn = createTurn(globe, mayTurn);
@@ -251,6 +255,7 @@ async function askAboutFilm() {
     return;
   }
   if (!isYes) {
+    walk.leaveFilmsOut();
     // Back to what is still open. Not a new step in the history: the button Back would lead to the question again.
     history.replaceState(null, "", location.pathname + location.search + getHashHere());
   }
@@ -304,7 +309,7 @@ function followAddress() {
     }
   }
   star.show();
-  nextHere.show();
+  walk.show();
   placeAfter = null;
   placeOfFilm = null;
   howToGo = FROM_CLICK;
@@ -402,7 +407,7 @@ function showMore() {
   }
   cameraWays.clear();
   pointing.listsHaveChanged();
-  nextHere.show();
+  walk.update();
   showWindyCredit();
 }
 
@@ -589,7 +594,7 @@ function hearWindyDots() {
   showWindyCredit();
   cameraWays.clear();
   pointing.listsHaveChanged();
-  nextHere.show();
+  walk.update();
 }
 
 // As long as one of their dots shows, Windy asks for its words.
@@ -728,11 +733,6 @@ function goInPlace(camera, how) {
   followAddress();
 }
 
-// All cameras of one spot are one step in the history, so Back leaves them with one press.
-function goToNextHere(camera) {
-  goInPlace(camera, FROM_CLICK);
-}
-
 // The whole tour is one step in the history too.
 function showInTour(camera) {
   isTourStep = true;
@@ -752,7 +752,13 @@ randomButton.addEventListener("pointerenter", nextCamera.loadFully);
 randomButton.addEventListener("focus", nextCamera.loadFully);
 onKey("r", () => randomButton.click());
 onKey("t", () => document.getElementById("tour").click());
-onKey("n", () => document.getElementById("next-here").click());
+for (const [key, id] of [
+  ["arrowright", "walk-next"],
+  ["n", "walk-next"],
+  ["arrowleft", "walk-back"],
+]) {
+  onKey(key, () => document.getElementById(id).click());
+}
 
 // ---------- The saved cameras ----------
 
@@ -764,7 +770,7 @@ function showSavedDots() {
   }
   // A saved one keeps its dot, and the others beside it share that one.
   pointing.listsHaveChanged();
-  nextHere.show();
+  walk.update();
 }
 
 let savedListsTimer;
@@ -908,6 +914,7 @@ setInterval(() => {
   updateLabel();
   savedPanel.update();
   cameraView.renew();
+  walk.loadAhead();
 }, SECOND_MS);
 
 // ---------- What loads, in the order that a visitor needs it ----------

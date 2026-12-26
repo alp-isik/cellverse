@@ -32,6 +32,8 @@ const RENEW_WAIT_MS = 5 * MINUTE_MS;
 // Who sees no picture for so long gets a word about it.
 const LATE_MS = 1500;
 const FADE_MS = 400;
+// A video that stops keeps its last frame for so long, until the next picture lies over it.
+const KEEP_MS = LATE_MS + FADE_MS;
 const RETURN_MS = 900;
 
 const hasPlayer = (camera) => isFilm(camera) || isWindy(camera);
@@ -39,10 +41,10 @@ const hasPlayer = (camera) => isFilm(camera) || isWindy(camera);
 // Without the time of the camera, the time of loading is all that is known.
 const getTime = ({ takenAtMs, loadedAtMs }) => takenAtMs ?? loadedAtMs;
 
-// So a screen reader says where we are. Who presses random, tour or the arrow stays on that button, to press it again, and who types in the
+// So a screen reader says where we are. Who presses random, tour or an arrow stays on that button, to press it again, and who types in the
 // search while the tour goes on keeps typing.
 function moveFocus(element) {
-  if (document.activeElement.closest("#controls, #next-here") === null) {
+  if (document.activeElement.closest("#controls, #walk") === null) {
     element.focus();
   }
 }
@@ -68,6 +70,8 @@ export function createCameraView(globe, isCalm, films, askWebcam) {
   // From how far the visitor looked at the globe before. Infinity: the whole Earth, also when the window turns meanwhile.
   let globeDistance = Infinity;
   let isReturning = false;
+  // The way came from another camera, and the dark of space lies between them, never the globe.
+  let isInPlace = false;
   let endHead = () => {};
 
   // The first moments belong to the globe, so it is clear where we go. A click or a key ends them.
@@ -135,10 +139,31 @@ export function createCameraView(globe, isCalm, films, askWebcam) {
     showPictureLink(null);
   }
 
-  // Without a picture the globe shows, and it is free.
+  // The picture of the camera before stays until the next one fades in over it.
+  function clearFilm() {
+    films.hide();
+    player?.stop(KEEP_MS);
+    player = null;
+    showPictureLink(null);
+  }
+
+  function fadeOld() {
+    for (const picture of room.children) {
+      picture.classList.add("is-leaving");
+      setTimeout(() => picture.remove(), FADE_MS);
+    }
+    delete layer.dataset.shows;
+  }
+
+  // Without a picture the globe shows, and it is free. Not between two cameras.
   function showWhyNot(text) {
-    clear();
-    globeCanvas.inert = false;
+    if (isInPlace) {
+      clearFilm();
+      fadeOld();
+    } else {
+      clear();
+      globeCanvas.inert = false;
+    }
     showNote(text);
   }
 
@@ -185,7 +210,7 @@ export function createCameraView(globe, isCalm, films, askWebcam) {
     }
   }
 
-  async function open(nextCamera, { headMs, flightMs }) {
+  async function open(nextCamera, { headMs, flightMs, isInPlace: isNextInPlace = false }) {
     const mine = ++way;
     const isWanted = () => mine === way;
     // On the way back from a camera the globe is not yet as far as the visitor had it.
@@ -195,13 +220,20 @@ export function createCameraView(globe, isCalm, films, askWebcam) {
     }
     camera = nextCamera;
     isStill = isCalm() || flightMs === 0;
+    isInPlace = isNextInPlace;
+    layer.classList.toggle("hides-globe", isInPlace);
     // The picture of the camera before goes back into its own dot first.
-    const leaveMs = room.children.length > 0 ? CLOSE_MS : 0;
+    const leaveMs = room.children.length > 0 && !isInPlace ? CLOSE_MS : 0;
     shown = null;
     isOnItsWay = true;
     hasFailed = false;
     nextAsk.asks(RENEW_WAIT_MS);
-    clear();
+    if (isInPlace) {
+      clearFilm();
+      opening.moveTo(camera);
+    } else {
+      clear();
+    }
     document.body.classList.add("is-in-camera");
     // The next click is for the picture that comes, not for the globe under the mouse.
     globeCanvas.inert = true;
@@ -210,6 +242,9 @@ export function createCameraView(globe, isCalm, films, askWebcam) {
     const distance = Math.min(DISTANCE, 1 + (globeDistance - 1) * NEARER);
     globe.flyTo({ ...camera, distance }, isCalm() ? 0 : flightMs);
 
+    if (isInPlace && hasPlayer(camera)) {
+      fadeOld();
+    }
     if (isFilm(camera)) {
       await waitForHead(flightMs);
       if (isWanted()) {
@@ -234,16 +269,25 @@ export function createCameraView(globe, isCalm, films, askWebcam) {
         : [getFullPicture(camera), getSharp(player, camera)];
     const head = waitForHead(Math.max(headMs, leaveMs));
     let isFullAnswered = false;
+    let hasNews = false;
     setTimeout(() => {
-      if (isWanted() && !isFullAnswered && layer.dataset.shows === undefined) {
+      if (!isWanted() || isFullAnswered) {
+        return;
+      }
+      // The old picture must not stand too long over the name of the new place.
+      if (isInPlace && !hasNews) {
+        fadeOld();
+      }
+      if (layer.dataset.shows === undefined) {
         showNote("The picture is on its way.");
-        globeCanvas.inert = false;
+        globeCanvas.inert = isInPlace;
       }
     }, LATE_MS);
     small
       .then(async (picture) => {
         await head;
         if (isWanted() && !isFullAnswered) {
+          hasNews = true;
           await put(picture, () => isWanted() && !isFullAnswered, true);
         }
       })
@@ -273,6 +317,7 @@ export function createCameraView(globe, isCalm, films, askWebcam) {
   function leave() {
     way += 1;
     camera = null;
+    layer.classList.remove("hides-globe");
     clear();
     document.body.classList.remove("is-in-camera");
     globeCanvas.inert = false;
