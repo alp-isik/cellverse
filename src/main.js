@@ -86,6 +86,8 @@ const SAME_PLACE_KM = 25;
 const TOWN_ZOOM = 9;
 // Who searched a town waits no longer for its lists. Then the place shows without a camera.
 const LISTS_WAIT_MS = 3 * SECOND_MS;
+// The camera of an address opens at once when its list is here so soon. Else the globe shows, and a line says what it waits for.
+const QUICK_LIST_MS = 400;
 const PLACE_DISTANCE = 1.9;
 const COUNTRY_DISTANCE = 2.6;
 // How long the tour stays at one place.
@@ -227,7 +229,8 @@ function mayTurn() {
 
 const quietScreen = createQuietScreen({
   isTour: tour.isOn,
-  isLoading: () => cameraView.isWaiting() || !canvas.classList.contains("is-ready"),
+  isLoading: () =>
+    hashOnItsWay !== null || cameraView.isWaiting() || !canvas.classList.contains("is-ready"),
   onRest() {
     pointing.leave();
   },
@@ -243,6 +246,8 @@ let placeAfter = null;
 let placeOfFilm = null;
 // The place that someone searched, as long as it waits for a list. Who goes on to something else in that time stays there.
 let placeOnItsWay = null;
+// The address whose camera waits for its list, or null.
+let hashOnItsWay = null;
 // Counts the addresses, so an answer about an older one changes nothing.
 let addressCount = 0;
 
@@ -254,7 +259,10 @@ async function askAboutFilm() {
   if (mine !== addressCount) {
     return;
   }
+  // Only the tour of the saved ones asks. It goes on after the answer, and after a no without the live videos.
+  isTourStep = tour.isOn();
   if (!isYes) {
+    hasTourNoFilms = true;
     walk.leaveFilmsOut();
     // Back to what is still open. Not a new step in the history: the button Back would lead to the question again.
     history.replaceState(null, "", location.pathname + location.search + getHashHere());
@@ -262,6 +270,8 @@ async function askAboutFilm() {
   followAddress();
   if (!isYes && place !== null) {
     goToPlace(place, "pictures");
+  } else if (!isYes && tour.isOn() && cameraView.getCamera() === null) {
+    tour.skip();
   }
 }
 
@@ -343,15 +353,38 @@ function askListOf(id) {
   return country === null ? askMoreFilms() : askRoads([country]);
 }
 
-// A road camera or a plain live video waits for its list.
+// The globe is free while an address waits, and the camera then comes from far.
+function showWait() {
+  if (howToGo === AT_ONCE) {
+    howToGo = FROM_FAR;
+  }
+  showNote("The camera is on its way.");
+  document.documentElement.classList.remove("is-opening");
+}
+
+// Who goes on to something else while an address waits stays there.
+function forgetWaitingAddress() {
+  if (hashOnItsWay !== null && location.hash === hashOnItsWay) {
+    hashOnItsWay = null;
+    showNote("");
+    history.replaceState(null, "", location.pathname + location.search + getHashHere());
+  }
+}
+
+// A road camera, a plain live video or a webcam of Windy waits for its list.
 async function hearAddress() {
   const { hash } = location;
   const id = hash.slice(1);
+  hashOnItsWay = null;
   if (isWaitingForList(id)) {
+    hashOnItsWay = hash;
+    const late = setTimeout(showWait, QUICK_LIST_MS);
     const isHere = await askListOf(id);
+    clearTimeout(late);
     if (location.hash !== hash) {
       return;
     }
+    hashOnItsWay = null;
     if (isWindyAddress(id) && findCamera(id) === null) {
       followAddress();
       showNote(isHere ? "This webcam is gone from Windy." : "Windy does not answer right now.");
@@ -485,6 +518,7 @@ async function startMoreFilms() {
   kinds.all.cameras.addToRound(films);
   kinds.films.cameras.addToRound(films);
   areMoreFilmsHere = true;
+  more.windy?.giveWay();
   showSavedDots();
   search.camerasHaveChanged();
   savedPanel.listsHaveCome();
@@ -511,7 +545,8 @@ const roadsLoading = new Map();
 let lastTurn = Promise.resolve();
 
 function getPointsBeforeRoads() {
-  const { points } = kinds.all.cameras;
+  // Without the list of the cameras, the webcams of Windy still come.
+  const points = kinds.all?.cameras.points ?? new Float32Array();
   return more.films === null ? points : joinPoints(points, more.films.cameras.points);
 }
 
@@ -519,11 +554,14 @@ async function startRoads(country) {
   // The live videos keep their place before the roads.
   const [rows] = await Promise.all([loadRoads(country), askMoreFilms()]);
   // The dots of two countries never come in one frame.
-  lastTurn = lastTurn.then(() =>
+  const added = lastTurn.then(() =>
     addToMore("roads", rows.filter(isUp), "road", getPointsBeforeRoads()),
   );
-  await lastTurn;
+  // One that fails holds up no other country.
+  lastTurn = added.catch(() => {});
+  await added;
   roadCountriesHere.add(country);
+  more.windy?.giveWay();
   showSavedDots();
   savedPanel.listsHaveCome();
 }
@@ -567,7 +605,8 @@ async function loadAllLists() {
 
 // ---------- The webcams of Windy, for who comes close ----------
 
-// They give way to all of ours, so they come after our last list.
+// They give way to all of ours, so they come after our last list. One that comes later still, such as for who saves data, takes its room
+// from them.
 let areOurListsHere = false;
 
 function getPointsBeforeWindy() {
@@ -645,6 +684,7 @@ async function findMoreInTown(place, inKind) {
 async function goToPlace(entry, inKind = kind) {
   // Its next step would lead away from the place.
   tour.stop();
+  forgetWaitingAddress();
   placeOnItsWay = entry;
   let camera = null;
   // The cameras may still be on their way, or never come.
@@ -687,6 +727,7 @@ const search = createSearch({
 function lookAt(what) {
   const fly = () => {
     placeOnItsWay = null;
+    forgetWaitingAddress();
     mark.putOn(null);
     showGlobeWords();
     globe.flyTo(getLook(what, new Date(), globe), isCalm() ? 0 : FROM_FAR.flightMs);
@@ -786,13 +827,24 @@ async function askSavedLists() {
   }
 }
 
+// Who said no to YouTube is not asked again in the same tour.
+let hasTourNoFilms = false;
+const isInTour = (camera) => !hasTourNoFilms || !isFilm(camera) || hasYoutubeYes();
+
 function goToNextSaved() {
-  const camera = savedList.getNext(cameraView.getCamera());
+  const camera = savedList.getNext(cameraView.getCamera(), isInTour);
   // The visitor may have taken the others out by now.
   if (camera !== null) {
     showInTour(camera);
-    getFullPicture(savedList.getNext(camera) ?? camera).catch(() => {});
+    getFullPicture(savedList.getNext(camera, isInTour) ?? camera).catch(() => {});
+  } else if (cameraView.getCamera() === null) {
+    tour.stop();
   }
+}
+
+function playSaved() {
+  hasTourNoFilms = false;
+  tour.play(goToNextSaved);
 }
 
 // The country of its time zone: near a border the nearest town may lie on the other side. A far island has a zone without a town.
@@ -813,7 +865,7 @@ const savedPanel = createSavedPanel({
   hasCameras: () => lists.cameras !== null,
   describeCountry,
   goToCamera: (camera) => goTo(camera, FROM_FAR),
-  play: () => tour.play(goToNextSaved),
+  play: playSaved,
   windowStep,
 });
 addEventListener("storage", savedList.readAgain);
@@ -839,6 +891,7 @@ addEventListener("keydown", (event) => {
     return;
   }
   placeOnItsWay = null;
+  forgetWaitingAddress();
   if (cameraView.getCamera() === null) {
     mark.putOn(null);
     showGlobeWords();
@@ -949,7 +1002,8 @@ async function startCameras() {
   addEventListener("hashchange", hearAddress);
   // Nobody waits for these.
   askSavedLists();
-  await hearAddress();
+  // The first Earth waits only a moment for an address whose list is slow.
+  await Promise.race([hearAddress(), new Promise((end) => setTimeout(end, QUICK_LIST_MS))]);
 }
 
 async function startPlaces() {

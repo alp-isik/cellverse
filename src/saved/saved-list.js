@@ -57,11 +57,13 @@ export function createSavedList({ getStorage, findCamera }) {
       write();
       tell();
     },
-    // The one that the tour shows after this camera, round and round. null: there is no other one.
-    getNext(camera) {
+    // The one that the tour shows after this camera, round and round. null: there is no other one. mayPlay(camera): false for one that
+    // the tour passes by.
+    getNext(camera, mayPlay = () => true) {
       const cameras = getCameras();
-      const next = cameras[(cameras.indexOf(camera) + 1) % cameras.length] ?? null;
-      return next === camera ? null : next;
+      const at = cameras.indexOf(camera);
+      const others = [...cameras.slice(at + 1), ...cameras.slice(0, Math.max(at, 0))];
+      return others.find(mayPlay) ?? null;
     },
     onChange: (listener) => listeners.push(listener),
     readAgain() {

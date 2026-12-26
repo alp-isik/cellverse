@@ -21,7 +21,9 @@ vi.mock("../src/globe/earth/earth.js", () => ({
   createEarth: () => ({
     uniforms: { uSun: {} },
     setTime() {},
-    showFirst: async () => {},
+    showFirst: async () => {
+      parts.hasFirstEarth = true;
+    },
     showFine: async () => {},
     showClouds: async () => null,
   }),
@@ -101,6 +103,9 @@ vi.mock("../src/screen/words.js", () => ({
 vi.mock("../src/globe/dots/camera-dots.js", () => ({
   DOT_LOOKS: {},
   createCameraDots(_, { all }) {
+    if (all.some(({ id }) => id === parts.badDot)) {
+      throw new Error("no room");
+    }
     parts.withDot.push(...all.map(({ id }) => id));
     return {
       setVisible() {},
@@ -126,6 +131,23 @@ vi.mock("../src/windy/windy.js", async (importOriginal) => ({
     return parts.windyService;
   },
 }));
+vi.mock("../src/windy/windy-dots.js", () => ({
+  createWindyDots(_, __, { getPointsBefore }) {
+    parts.getPointsBeforeWindy = getPointsBefore;
+    return {
+      cameras: {
+        all: [],
+        points: new Float32Array(),
+        findByAddress: () => null,
+        findInTown: () => null,
+      },
+      hasDots: () => false,
+      // What stands before the dots of Windy when they make room.
+      giveWay: () => parts.windyGaveWayTo.push(getPointsBefore().length / 3),
+      dots: { setVisible() {}, showSaved() {} },
+    };
+  },
+}));
 vi.mock("../src/places/places.js", async (importOriginal) => ({
   ...(await importOriginal()),
   loadPlaces: async () => ({ all: [], addSmall: async () => true }),
@@ -135,7 +157,8 @@ vi.mock("../src/films/film-screen.js", () => ({
 }));
 vi.mock("../src/saved/star.js", () => ({ createStar: () => ({ show() {} }) }));
 vi.mock("../src/saved/saved-panel.js", () => ({
-  createSavedPanel({ savedList }) {
+  createSavedPanel({ savedList, play }) {
+    parts.playSaved = play;
     parts.savedList = savedList;
     return { close() {}, listsHaveCome() {}, update() {} };
   },
@@ -179,8 +202,12 @@ vi.mock("../src/screen/tour.js", () => ({
     return {
       stop: () => (parts.isTourOn = false),
       isOn: () => parts.isTourOn,
-      play() {},
-      skip() {},
+      play(goTo) {
+        parts.isTourOn = true;
+        parts.goToNext = goTo;
+        goTo();
+      },
+      skip: () => parts.goToNext(),
     };
   },
 }));
@@ -328,6 +355,10 @@ beforeEach(async () => {
     flyTo: vi.fn(),
     isAboutOpen: false,
     isTourOn: false,
+    hasFirstEarth: false,
+    badDot: null,
+    getPointsBeforeWindy: null,
+    windyGaveWayTo: [],
   });
   elements = new Map();
   page = new EventTarget();
@@ -665,6 +696,141 @@ test("who moves the globe or presses Escape while a search waits for its list st
     expect(location.hash).toBe("");
     expect(parts.placeWords).toBeNull();
   }
+});
+
+describe("a shared link whose list is slow", () => {
+  const LINE = "The camera is on its way.";
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  test("shows the globe and a quiet line, and the camera of the road comes when it is here", async () => {
+    let come;
+    parts.roadsWait = new Promise((resolve) => (come = resolve));
+    steps = ["#road-norway-oslo"];
+    await import("../src/main.js");
+    expect(parts.hasFirstEarth).toBe(true);
+    expect(parts.note).toBe(LINE);
+    expect(parts.shown).toBeNull();
+    come();
+    await waitABit();
+    expect(parts.shown.id).toBe("road-norway-oslo");
+    expect(parts.how.flightMs).toBeGreaterThan(0);
+  });
+
+  test("shows the globe while Windy is slow, and says when it does not answer", async () => {
+    let fail;
+    parts.windyService = "/windy-service";
+    const slow = new Promise((_, reject) => (fail = reject));
+    vi.stubGlobal("fetch", async (path) => (path === "down.json" ? new Response("") : slow));
+    steps = ["#windy-1234567"];
+    await import("../src/main.js");
+    expect(parts.hasFirstEarth).toBe(true);
+    expect(parts.note).toBe(LINE);
+    fail(new Error("too late"));
+    await waitABit();
+    expect(parts.note).toBe("Windy does not answer right now.");
+  });
+
+  test("opens at once, with no line and no flight, when the list is quick", async () => {
+    steps = ["#road-norway-oslo"];
+    await import("../src/main.js");
+    expect(parts.shown.id).toBe("road-norway-oslo");
+    expect(parts.how.flightMs).toBe(0);
+    await wait(500);
+    expect(parts.note).toBe("");
+  });
+
+  test.each([
+    [
+      "presses Escape",
+      () => page.dispatchEvent(Object.assign(new Event("keydown"), { key: "Escape" })),
+    ],
+    ["searches a place", () => parts.goToPlace({ place: LISBON, spot: "", isCountry: true })],
+  ])("stays away when the visitor %s in that time", async (_, goOn) => {
+    let come;
+    parts.roadsWait = new Promise((resolve) => (come = resolve));
+    steps = ["#road-norway-oslo"];
+    await import("../src/main.js");
+    goOn();
+    come();
+    await waitABit();
+    expect(location.hash).toBe("");
+    expect(parts.note).toBe("");
+    expect(parts.shown).toBeNull();
+  });
+});
+
+describe('"Play these" and live videos', () => {
+  const play = async (...ids) => {
+    keepSaved(...ids);
+    await import("../src/main.js");
+    await waitABit();
+    parts.playSaved();
+  };
+
+  test("after a no the tour goes on with the pictures, round and round, and never asks again", async () => {
+    await play("teide", "live-kilauea", "road-norway-oslo");
+    expect(parts.shown).toBe(CAMERA);
+    parts.goToNext();
+    expect(getQuestion().open).toBe(true);
+    await answer("no");
+    expect(parts.shown).toBe(CAMERA);
+    for (const id of ["road-norway-oslo", "teide", "road-norway-oslo"]) {
+      parts.goToNext();
+      await waitABit();
+      expect(getQuestion().open).toBe(false);
+      expect(parts.shown.id).toBe(id);
+    }
+    expect(parts.isTourOn).toBe(true);
+  });
+
+  test("a no at the first one leads to the first picture", async () => {
+    await play("live-kilauea", "teide");
+    await answer("no");
+    expect(parts.shown).toBe(CAMERA);
+    expect(parts.isTourOn).toBe(true);
+  });
+
+  test("a no stops the tour when nothing else is saved", async () => {
+    await play("live-kilauea", "live-monterey");
+    await answer("no");
+    expect(parts.shown).toBeNull();
+    expect(parts.isTourOn).toBe(false);
+  });
+
+  test("after a yes the live video is a stop of the tour", async () => {
+    await play("teide", "live-kilauea");
+    parts.goToNext();
+    await answer("yes");
+    expect(parts.shown.id).toBe("live-kilauea");
+    expect(parts.isTourOn).toBe(true);
+  });
+});
+
+test("the dots of Windy make room when a list of ours comes later", async () => {
+  parts.windyService = "/windy-service";
+  await import("../src/main.js");
+  const before = parts.getPointsBeforeWindy().length / 3;
+  parts.goToPlace({ place: OSLO, spot: "Norway" });
+  await waitABit();
+  // Three live videos, then one road camera.
+  expect(parts.windyGaveWayTo).toEqual([before + 3, before + 4]);
+});
+
+test("the dots of Windy come also without the list of the cameras", async () => {
+  parts.windyService = "/windy-service";
+  parts.canLoadCameras = false;
+  await import("../src/main.js");
+  expect(parts.getPointsBeforeWindy()).toHaveLength(0);
+});
+
+test("a road list that fails holds up no other country", async () => {
+  parts.badDot = "road-norway-oslo";
+  await import("../src/main.js");
+  parts.goToPlace({ place: OSLO, spot: "Norway" });
+  await waitABit();
+  parts.goToPlace({ place: AMES, spot: "Iowa" });
+  await waitABit();
+  expect(parts.shown?.id).toBe("road-iowa-ames");
 });
 
 test("a search stops the tour, so its next step does not take the place away", async () => {
