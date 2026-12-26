@@ -90,7 +90,7 @@ export function createAbout({ getCameras, getCounts, lookAt, setCover, windowSte
     // The Earth beside it stays in use, so this is no modal window.
     dialog.show();
     showCover();
-    windowStep.open();
+    windowStep.open(closeByStep);
   }
 
   function close() {
@@ -102,8 +102,11 @@ export function createAbout({ getCameras, getCounts, lookAt, setCover, windowSte
     root.classList.remove("is-about-open");
     dialog.close();
     setCover({ right: 0, bottom: 0 });
-    windowStep.leave();
+    windowStep.leave(closeByStep);
   }
+
+  // The button Back of the browser, or a camera that opens.
+  const closeByStep = () => !isLeavingCamera && close();
 
   function press(line) {
     mark(line);
@@ -144,8 +147,6 @@ export function createAbout({ getCameras, getCounts, lookAt, setCover, windowSte
     },
     { capture: true },
   );
-  // The button Back of the browser, or a camera that opens.
-  addEventListener("popstate", () => !isLeavingCamera && close());
 
   return {
     isOpen: () => dialog.open,

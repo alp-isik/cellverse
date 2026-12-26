@@ -435,6 +435,71 @@ test("'Stay with pictures' after a search shows the place when no camera with pi
   expect(parts.placeWords[0]).toBe(HILO);
 });
 
+describe("after 'Stay with pictures'", () => {
+  async function sayNo() {
+    await import("../src/main.js");
+    location.hash = FILM;
+    await answer("no");
+  }
+
+  test("a search of a town opens a camera with a picture there, and asks nothing", async () => {
+    await sayNo();
+    parts.goToPlace({ place: HILO, spot: "Hawaii" });
+    await waitABit();
+    expect(getQuestion().open).toBe(false);
+    expect(parts.shown.id).toBe("road-iowa-hilo");
+  });
+
+  test("a town with only a live video shows the way to the nearest camera with a picture", async () => {
+    await sayNo();
+    parts.goToPlace({ place: TIMBUKTU, spot: "Mali" });
+    await waitABit();
+    expect(getQuestion().open).toBe(false);
+    expect(parts.shown).toBeNull();
+    expect(parts.placeWords[0]).toBe(TIMBUKTU);
+    expect(parts.placeWords[2].camera).toBe(CAMERA);
+  });
+
+  test("the search that led to the question offers a camera with a picture too", async () => {
+    await import("../src/main.js");
+    parts.goToPlace({ place: TIMBUKTU, spot: "Mali" });
+    await waitABit();
+    await answer("no");
+    await waitABit();
+    expect(parts.placeWords[2].camera).toBe(CAMERA);
+  });
+
+  test("who opens a live video by itself gets the question, and a yes ends the no", async () => {
+    await sayNo();
+    location.hash = FILM;
+    expect(getQuestion().open).toBe(true);
+    await answer("yes");
+    expect(location.hash).toBe(FILM);
+    parts.goToPlace({ place: TIMBUKTU, spot: "Mali" });
+    await waitABit();
+    expect(parts.shown.id).toBe(FILM_OF_TIMBUKTU.id);
+  });
+
+  test("the filter shows the live videos, and only one of them asks", async () => {
+    await sayNo();
+    await parts.chooseKind("films");
+    expect(parts.kind).toBe("films");
+    expect(getQuestion().open).toBe(false);
+    location.hash = FILM;
+    expect(getQuestion().open).toBe(true);
+  });
+
+  test("the button Back is no answer: the next search asks", async () => {
+    await import("../src/main.js");
+    location.hash = FILM;
+    history.back();
+    await waitABit();
+    parts.goToPlace({ place: HILO, spot: "Hawaii" });
+    await waitABit();
+    expect(getQuestion().open).toBe(true);
+  });
+});
+
 test("the tour goes on when the address comes back to the camera that shows", async () => {
   await import("../src/main.js");
   location.hash = "teide";
@@ -964,6 +1029,12 @@ describe("the walk from camera to camera", () => {
     expect(parts.shown.id).toBe("road-norway-oslo");
     press("walk-back");
     expect(parts.shown).toBe(CAMERA);
+    // A new walk asks nothing either.
+    history.back();
+    location.hash = "teide";
+    press("walk-next");
+    expect(getQuestion().open).toBe(false);
+    expect(parts.shown.id).toBe("road-norway-oslo");
   });
 
   test("after a yes to the question the live video is a step of the walk", async () => {
