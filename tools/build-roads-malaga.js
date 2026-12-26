@@ -9,7 +9,7 @@ import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { findWorking, readPictures } from "./road-pictures.js";
-import { pickRows, writeRows } from "./road-rows.js";
+import { pickRows, readPlacesOf, writeRows } from "./road-rows.js";
 
 const OUT = new URL("../src/cameras/roads/malaga.json", import.meta.url);
 const SPAIN = new URL("../src/cameras/roads/spain.json", import.meta.url);
@@ -44,11 +44,9 @@ const getSharp = ([id]) => working.get(id).sharp;
 const rows = cameras
   .filter(([id]) => working.has(id))
   .toSorted((a, b) => getSharp(b) - getSharp(a));
-const roads = JSON.parse(await fs.readFile(SPAIN, "utf8")).map(([, , , latitude, longitude]) => ({
-  latitude,
-  longitude,
-}));
-const views = rows.map((row) => ({ row, way: null }));
-const kept = await pickRows(OUT, views, [...CAMERAS_OF_THE_WORLD, ...roads]);
+const kept = await pickRows(OUT, rows, {
+  inTheApp: CAMERAS_OF_THE_WORLD,
+  otherList: await readPlacesOf(SPAIN),
+});
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${cameras.length} cameras to ${fileURLToPath(OUT)}`);

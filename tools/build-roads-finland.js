@@ -157,17 +157,14 @@ function pickViews(presets, isFresh) {
   return [...roads, ...others].slice(0, 2);
 }
 
-function toView({ geometry, properties }, view, towns) {
+function toRow({ geometry, properties }, view, towns) {
   const { names, municipality, roadAddress } = properties;
   const [longitude, latitude] = geometry.coordinates.map((degrees) => Number(degrees.toFixed(4)));
   const spot = getSpot(names.en ?? names.fi, municipality);
   const name = view.presentationName ?? "";
   const number = /^(?:tie|vt|kt|st) *(\d+)/i.exec(name)?.[1] ?? roadAddress.roadNumber;
   const road = `road ${number}${nameWay(name, towns)}`;
-  return {
-    row: [view.id, municipality, spot === "" ? road : `${spot}, ${road}`, latitude, longitude],
-    way: view.id,
-  };
+  return [view.id, municipality, spot === "" ? road : `${spot}, ${road}`, latitude, longitude];
 }
 
 const { features } = await askStations();
@@ -186,9 +183,9 @@ for (const { id } of features) {
 const towns = new Set(stations.map(({ properties }) => properties.municipality));
 const chosen = JSON.parse(await fs.readFile(IN_THE_APP, "utf8"));
 const working = stations.filter(({ id }) => !BROKEN_STATIONS.includes(id));
-const views = working.flatMap((station) =>
-  pickViews(station.properties.presets, isFresh).map((view) => toView(station, view, towns)),
+const rows = working.flatMap((station) =>
+  pickViews(station.properties.presets, isFresh).map((view) => toRow(station, view, towns)),
 );
-const kept = await pickRows(OUT, views, chosen);
+const kept = await pickRows(OUT, rows, { inTheApp: chosen });
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} views of ${stations.length} stations to ${fileURLToPath(OUT)}`);

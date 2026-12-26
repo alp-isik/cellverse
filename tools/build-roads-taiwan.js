@@ -14,8 +14,6 @@ import { nameTown, pickRows, writeRows } from "./road-rows.js";
 const OUT = new URL("../src/cameras/roads/taiwan.json", import.meta.url);
 // "https://cctv-ss02.thb.gov.tw:443/T62-9K+020/snapshot": the number of the server and the camera.
 const PICTURE = /^https:\/\/cctv-ss(\d+)\.thb\.gov\.tw(?::443)?\/([^/]+)\/snapshot$/;
-// Two cameras of one pole have the way or a number at the end of their name: "T9E-13K+050(S)", "T9-80K+850-1".
-const WAY = /(?:\([NSEW]\)|-\d)$/;
 const CARD_WIDTH = 1024;
 // In a tunnel, or only asphalt.
 const BAD_VIEWS =
@@ -77,7 +75,6 @@ const working = findWorking(
   ({ width }) => width === CARD_WIDTH,
 );
 const rows = cameras.filter(({ id }) => working.has(id) && !BAD_VIEWS.includes(id)).map(toRow);
-const views = rows.map((row) => ({ row, way: WAY.exec(row[0])?.[0] ?? "without a mark" }));
-const kept = await pickRows(OUT, views, CAMERAS_OF_THE_WORLD);
+const kept = await pickRows(OUT, rows, { inTheApp: CAMERAS_OF_THE_WORLD });
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${list.length} cameras to ${fileURLToPath(OUT)}`);

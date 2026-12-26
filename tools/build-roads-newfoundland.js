@@ -30,7 +30,6 @@ function toRow({ geometry, properties: { location, url } }) {
 const folder = process.argv[2];
 const { features } = await readList(folder, "list.json");
 const rows = features.filter(({ properties }) => !NO_VIEW.test(properties.location)).map(toRow);
-const views = rows.map((row) => ({ row, way: null }));
-const kept = await pickRows(OUT, views, CAMERAS_OF_THE_WORLD);
+const kept = await pickRows(OUT, rows, { inTheApp: CAMERAS_OF_THE_WORLD });
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${features.length} cameras to ${fileURLToPath(OUT)}`);

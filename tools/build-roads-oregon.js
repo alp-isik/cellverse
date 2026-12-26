@@ -44,7 +44,6 @@ const addresses = cameras.map(({ filename }) => [
 ]);
 const working = findWorking(await readPictures(folder, Object.fromEntries(addresses)), isCard);
 const rows = cameras.map(toRow).filter(([id]) => working.has(id));
-const views = rows.map((row) => ({ row, way: null }));
-const kept = await pickRows(OUT, views, CAMERAS_OF_THE_WORLD);
+const kept = await pickRows(OUT, rows, { inTheApp: CAMERAS_OF_THE_WORLD });
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${features.length} cameras to ${fileURLToPath(OUT)}`);

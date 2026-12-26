@@ -107,7 +107,6 @@ const rows = list
     return !NO_VIEW.test(words) && !DEAD.has(camId);
   })
   .map(toRow);
-const views = rows.map((row) => ({ row, way: null }));
-const kept = await pickRows(OUT, views, [...CAMERAS_OF_THE_WORLD, ...chosen]);
+const kept = await pickRows(OUT, rows, { inTheApp: [...CAMERAS_OF_THE_WORLD, ...chosen] });
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${list.length} cameras to ${fileURLToPath(OUT)}`);

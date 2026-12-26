@@ -28,18 +28,13 @@ import lyon from "../src/cameras/roads/lyon.json";
 import brenner from "../src/cameras/roads/brenner.json";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { CAMERAS_OF_ICELAND } from "../src/cameras/world/iceland.js";
-import { findNearest, toSpherePoint } from "../src/globe/sphere.js";
-
-// From the nearest height two dots closer than this cannot both show.
-const APART_KM = 0.55;
-// A city shows each corner.
-const APART_IN_STREETS_KM = 0.35;
-const toSpot = ([, , , latitude, longitude]) => ({ latitude, longitude });
-const toPoint = ({ latitude, longitude }) => toSpherePoint(latitude, longitude);
+import { getRoadPictures } from "../src/cameras/roads/roads.js";
+import { MOST_ON_A_SPOT, findSpots } from "../tools/road-rows.js";
 
 describe.each([
   {
     country: "Finland",
+    list: "finland",
     rows: finland,
     id: /^C\d{7}$/,
     road: /road \d|^looking /,
@@ -51,6 +46,7 @@ describe.each([
   },
   {
     country: "Iceland",
+    list: "iceland",
     rows: iceland,
     id: /^[a-z_-]+_\d$/,
     road: /road \d|^looking /,
@@ -62,9 +58,10 @@ describe.each([
   },
   {
     country: "British Columbia",
+    list: "british-columbia",
     rows: britishColumbia,
     id: /^\d+$/,
-    road: /highway|looking|Road|Ferry/,
+    road: /highway|looking|Road|Ferry|Lake$/,
     chosen: CAMERAS_OF_THE_WORLD,
     south: 48.3,
     north: 60.1,
@@ -73,6 +70,7 @@ describe.each([
   },
   {
     country: "Iowa",
+    list: "iowa",
     rows: iowa,
     id: /^(metro|rural|rwis)\/[\w-]+\.jpe?g$/,
     road: /, mile \d| at /,
@@ -84,6 +82,7 @@ describe.each([
   },
   {
     country: "Austin",
+    list: "austin",
     rows: austin,
     id: /^\d+$/,
     road: /^[\w./ -]+$/,
@@ -95,6 +94,7 @@ describe.each([
   },
   {
     country: "California",
+    list: "california",
     rows: california,
     id: /^d\d+\/[a-z0-9]+$/,
     road: /^(I|US)-\d|^Highway \d/,
@@ -106,6 +106,7 @@ describe.each([
   },
   {
     country: "Taiwan",
+    list: "taiwan",
     rows: taiwan,
     id: /^0[1-8]\/[\w+()-]+$/,
     road: /^((Highway|Freeway) \d+[A-G]?, )?km \d+$/,
@@ -117,6 +118,7 @@ describe.each([
   },
   {
     country: "Keelung",
+    list: "keelung",
     rows: keelung,
     least: 15,
     id: /^[0-9a-f]{8}$/,
@@ -129,6 +131,7 @@ describe.each([
   },
   {
     country: "Toronto",
+    list: "toronto",
     rows: toronto,
     id: /^\d{4}$/,
     road: / at /,
@@ -140,6 +143,7 @@ describe.each([
   },
   {
     country: "Newfoundland and Labrador",
+    list: "newfoundland",
     rows: newfoundland,
     least: 40,
     id: /^[a-z]+(_amec)?$/,
@@ -152,6 +156,7 @@ describe.each([
   },
   {
     country: "Oregon",
+    list: "oregon",
     rows: oregon,
     id: /_pid\d+\.jpg$/i,
     road: /^[\w(].{3,}/,
@@ -163,6 +168,7 @@ describe.each([
   },
   {
     country: "Ohio",
+    list: "ohio",
     rows: ohio,
     id: /^\w+\/[\w. &-]+\.jpg$/i,
     road: /^[A-Z\d].{3,}/,
@@ -174,6 +180,7 @@ describe.each([
   },
   {
     country: "Ontario",
+    list: "ontario",
     rows: ontario,
     id: /^\d+$/,
     road: /^[\w(].{2,}/,
@@ -185,6 +192,7 @@ describe.each([
   },
   {
     country: "the rivers of the United States",
+    list: "american-rivers",
     rows: americanRivers,
     id: /^[A-Z]{2}_[\w-]+$/,
     road: /^[A-Z\d].{3,}/,
@@ -196,6 +204,7 @@ describe.each([
   },
   {
     country: "Spain",
+    list: "spain",
     rows: spain,
     id: /^\d+$/,
     road: /^[A-Z][\w.-]+, km \d+$/,
@@ -207,6 +216,7 @@ describe.each([
   },
   {
     country: "Málaga",
+    list: "malaga",
     rows: malaga,
     least: 30,
     id: /^TV-\d+$/,
@@ -215,10 +225,11 @@ describe.each([
     north: 36.8,
     west: -4.6,
     east: -4.3,
-    chosen: [...CAMERAS_OF_THE_WORLD, ...spain.map(toSpot)],
+    chosen: CAMERAS_OF_THE_WORLD,
   },
   {
     country: "New South Wales",
+    list: "new-south-wales",
     rows: newSouthWales,
     id: /^[\w-]+$/,
     road: /^[\w' /(),-]+$/,
@@ -230,6 +241,7 @@ describe.each([
   },
   {
     country: "Calgary",
+    list: "calgary",
     rows: calgary,
     id: /^\d+$/,
     road: / at /,
@@ -241,8 +253,8 @@ describe.each([
   },
   {
     country: "London",
+    list: "london",
     rows: london,
-    apartKm: APART_IN_STREETS_KM,
     id: /^0000[12]\.\d{5}$/,
     road: /^[\w].{3,}$/,
     south: 51.3,
@@ -253,9 +265,9 @@ describe.each([
   },
   {
     country: "Luxembourg",
+    list: "luxembourg",
     rows: luxembourg,
     least: 70,
-    apartKm: APART_IN_STREETS_KM,
     id: /^\d+$/,
     road: /^Motorway A\d+$/,
     south: 49.4,
@@ -266,9 +278,9 @@ describe.each([
   },
   {
     country: "Biscay",
+    list: "biscay",
     rows: biscay,
     least: 40,
-    apartKm: APART_IN_STREETS_KM,
     id: /^\d+$/,
     road: /^(A|AP|N|BI)-\d+/,
     south: 43.1,
@@ -279,9 +291,9 @@ describe.each([
   },
   {
     country: "Catalonia",
+    list: "catalonia",
     rows: catalonia,
     least: 20,
-    apartKm: APART_IN_STREETS_KM,
     id: /^[ns]c\d+$/,
     road: /^Road [A-Z]+-\d+, km \d+$/,
     south: 41.2,
@@ -292,9 +304,9 @@ describe.each([
   },
   {
     country: "Lyon",
+    list: "lyon",
     rows: lyon,
     least: 10,
-    apartKm: APART_IN_STREETS_KM,
     id: /^CW[A-Z0-9]+$/,
     road: /^[A-Z].{3,}$/,
     south: 45.7,
@@ -305,9 +317,9 @@ describe.each([
   },
   {
     country: "the Brenner motorway",
+    list: "brenner",
     rows: brenner,
     least: 10,
-    apartKm: APART_IN_STREETS_KM,
     id: /^km\d+$/,
     road: /^Brenner motorway A22, km \d+$/,
     south: 44.6,
@@ -316,8 +328,8 @@ describe.each([
     east: 11.6,
     chosen: CAMERAS_OF_THE_WORLD,
   },
-])("the road cameras of $country", ({ rows, least = 100, apartKm = APART_KM, ...rest }) => {
-  const { id, road, chosen, south, north, west, east } = rest;
+])("the road cameras of $country", ({ rows, least = 100, ...rest }) => {
+  const { list, id, road, chosen, south, north, west, east } = rest;
   it("each have an id for the picture, a name, a spot and a place in the country", () => {
     expect(rows.length).toBeGreaterThan(least);
     for (const [row, name, spot, latitude, longitude] of rows) {
@@ -334,12 +346,18 @@ describe.each([
     expect(new Set(rows.map(([row]) => row)).size).toBe(rows.length);
   });
 
-  it("stand apart from each other and from the chosen cameras", () => {
-    const spots = [...chosen, ...rows.map(toSpot)];
-    const near = rows.filter((row, index) => {
-      const others = spots.toSpliced(chosen.length + index, 1).flatMap(toPoint);
-      return findNearest(others, toSpot(row)).km < apartKm;
-    });
-    expect(near).toEqual([]);
+  it("share a dot with 5 others at most, and each one has a dot or shares one", () => {
+    const spots = findSpots(chosen, rows);
+    expect(Math.max(...spots.map(({ here }) => here.length))).toBeLessThanOrEqual(MOST_ON_A_SPOT);
+    const lost = rows.filter((_, i) => !spots[i].hasDot && spots[i].here.length === 1);
+    expect(lost).toEqual([]);
+  });
+
+  it("are none of the chosen cameras", () => {
+    const pictures = new Set(chosen.map(({ fullPicture, view }) => fullPicture ?? view));
+    const twice = rows.filter(
+      (row) => pictures.has(row[0]) || pictures.has(getRoadPictures(list, row).fullPicture),
+    );
+    expect(twice).toEqual([]);
   });
 });

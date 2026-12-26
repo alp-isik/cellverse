@@ -106,7 +106,7 @@ function nameSpot({ locationName, route }) {
   return isSaid ? place : [road, place].filter(Boolean).join(", ");
 }
 
-function toView({ id, location, video }) {
+function toRow({ id, location, video }) {
   const [latitude, longitude] = [location.latitude, location.longitude].map((degrees) =>
     Number(Number(degrees).toFixed(4)),
   );
@@ -117,12 +117,8 @@ function toView({ id, location, video }) {
     .replace("Culver city", "Culver City")
     .replace(/^orange$/, "Orange");
   const name = NO_TOWN.test(town) ? nameTown({ latitude, longitude }) : town;
-  const spot = nameSpot(location);
-  const row = [id, name ?? nameRoad(location.route), spot, latitude, longitude];
-  return {
-    row: video === null ? row : [...row, video],
-    way: /looking (\w+)/.exec(spot)?.[1] ?? null,
-  };
+  const row = [id, name ?? nameRoad(location.route), nameSpot(location), latitude, longitude];
+  return video === null ? row : [...row, video];
 }
 
 function toCamera({ cctv: { inService, location, imageData } }) {
@@ -147,14 +143,14 @@ const addresses = Object.fromEntries(cameras.map(({ id, address }) => [id, addre
 const working = findWorking(await readPictures(folder, addresses), isCard);
 // A camera with a live video goes before one that has only the small picture. Three of ten videos do not answer, while their picture
 // works, and the source does not say which.
-const views = cameras
+const rows = cameras
   .filter(({ id }) => working.has(id))
   .toSorted(
     (a, b) =>
       Number(b.video !== null) - Number(a.video !== null) ||
       working.get(b.id).sharp - working.get(a.id).sharp,
   )
-  .map(toView);
-const kept = await pickRows(OUT, views, CAMERAS_OF_THE_WORLD);
+  .map(toRow);
+const kept = await pickRows(OUT, rows, { inTheApp: CAMERAS_OF_THE_WORLD });
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${list.length} cameras to ${fileURLToPath(OUT)}`);

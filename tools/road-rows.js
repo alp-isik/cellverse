@@ -1,13 +1,15 @@
 // What the lists of road cameras share. A row is [id, name, spot, latitude, longitude], see src/cameras/roads/roads.js.
 import fs from "node:fs/promises";
+import path from "node:path";
+import { SPOT_KM, findCamerasHere } from "../src/cameras/cameras-here.js";
+import { getRoadPictures } from "../src/cameras/roads/roads.js";
 import { readPlaces } from "../src/places/places.js";
-import { DEGREES, EARTH_KM, findNearest, toPoints, toSpherePoint } from "../src/globe/sphere.js";
+import { getGaps } from "../src/globe/dots/dot-gaps.js";
+import { cutParts, mixParts } from "../src/globe/dots/dot-parts.js";
+import { EARTH_KM, findNearest, joinPoints, toPoints, toSpherePoint } from "../src/globe/sphere.js";
 
-// Two cameras of a list stand at least this far apart. From the nearest height of the globe two dots within 0.5 km cannot both show, so
-// a nearer camera could never be pressed. With 0.1 here the nearer ones come in too, and a second view of a spot that looks another way.
-const APART_KM = 0.55;
-// In a list that shows the streets of a city, the next corner is another view.
-export const APART_IN_STREETS_KM = 0.35;
+// So many cameras share one dot at most: a visitor goes through them one after the other.
+export const MOST_ON_A_SPOT = 6;
 // A town with so many thousand people gives its name to what lies so near. Further out the nearest place does, also a small one.
 const TOWN_THOUSANDS = 5;
 const TOWN_KM = 8;
@@ -31,58 +33,94 @@ export function nameTown(spot) {
   return place.km < PLACE_KM ? places[place.index].name : null;
 }
 
-// A second view of a spot would stand this far to the east of the first, or its dot would hide under the other one.
-const BESIDE_KM = 0.11;
+const toPlace = ([, , , latitude, longitude]) => ({ latitude, longitude });
+export const readPlacesOf = async (file) =>
+  JSON.parse(await fs.readFile(file, "utf8")).map(toPlace);
 
-function moveBeside([id, name, spot], [, , , latitude, longitude]) {
-  const degrees = BESIDE_KM / (EARTH_KM * DEGREES * Math.cos(latitude * DEGREES));
-  return [id, name, spot, latitude, Number((longitude + degrees).toFixed(4))];
+// By their numbers, and then mixed, so the first dots of a list do not fill one corner of the map.
+const sortRows = (rows) => mixParts(rows.toSorted(([a], [b]) => a.localeCompare(b, "en")));
+
+// For each row the cameras that share its dot, itself too, and if it has the dot: { here, hasDot }. As on the globe: the cameras of the app come first, and then
+// the rows, a part after the other.
+export function findSpots(inTheApp, rows) {
+  const roads = rows.map((row) => ({ id: row[0], ...toPlace(row) }));
+  let before = [];
+  const lists = [inTheApp, ...cutParts(roads)].map((all) => {
+    const points = toPoints(all);
+    const gaps = getGaps(points, new Array(all.length).fill(0), before);
+    before = joinPoints(before, points);
+    return { cameras: { all, points }, gaps, dots: { getGap: (index) => gaps[index] } };
+  });
+  const gaps = lists.slice(1).flatMap(({ gaps }) => [...gaps]);
+  return roads.map((road, i) => ({
+    here: findCamerasHere(lists, road),
+    hasDot: gaps[i] * EARTH_KM >= SPOT_KM,
+  }));
 }
 
-// Of the cameras of a source the ones for its list. found: { row, way }, the best ones first. way: where it looks, or null when the
-// source does not tell. inTheApp: the cameras of other lists. A camera of the list of today stays, also when the source has it no more,
-// so no address gets lost. To take one out, delete its row in the file too. A source can name one picture twice: the first counts.
-export async function pickRows(file, found, inTheApp = [], apartKm = APART_KM) {
+// Of the cameras of a source the ones for its list. found: their rows, the best ones first. Cameras within SPOT_KM of another one share its
+// dot, at most MOST_ON_A_SPOT with it. First come the rows with a dot of their own, because the app gives the dots in this order.
+//
+// A camera of the list of today stays, also when the source has it no more, so no address gets lost. To take one out, delete its row in
+// the file too. A source can name one picture or one live video twice: the first counts.
+// inTheApp: the best cameras of the app, that have a dot before all roads. A camera whose picture is one of them stays out.
+// otherList: the places of a list that shows some of the same cameras under other numbers. A camera near one of them stays out.
+export async function pickRows(file, found, { inTheApp = [], otherList = [] } = {}) {
   const today = JSON.parse(await fs.readFile(file, "utf8"));
-  const views = new Map(found.toReversed().map((view) => [view.row[0], view]));
-  const ofToday = today.map((row) => views.get(row[0]) ?? { row, way: null });
+  const newest = new Map(found.toReversed().map((row) => [row[0], row]));
+  const ofToday = today.map((row) => newest.get(row[0]) ?? row);
   const idsOfToday = new Set(today.map(([id]) => id));
-  const others = found.filter((view) => {
-    const [id] = view.row;
-    return !idsOfToday.has(id) && views.get(id) === view;
-  });
+  const others = toPoints(otherList);
+  const country = path.basename(file.pathname ?? file, ".json");
+  // The numbers, the pictures and the live videos of a camera, and the ones that the app has.
+  const listMarks = (row) => {
+    const { fullPicture, video } = getRoadPictures(country, row);
+    return [row[0], fullPicture, video].filter(Boolean);
+  };
+  const taken = new Set([
+    ...inTheApp.map(({ fullPicture, view }) => fullPicture ?? view),
+    ...ofToday.flatMap(listMarks),
+  ]);
+  const isNew = (row) => {
+    const marks = listMarks(row);
+    const isTaken = marks.some((mark) => taken.has(mark));
+    marks.forEach((mark) => taken.add(mark));
+    return !isTaken && findNearest(others, toPlace(row)).km >= SPOT_KM;
+  };
+  const rows = [...ofToday, ...found.filter(isNew)];
+
   const points = [...toPoints(inTheApp)];
-  const spots = inTheApp.map(() => ({ isFull: true }));
-  const findSpot = ([, , , latitude, longitude]) => {
-    const { index, km } = findNearest(points, { latitude, longitude });
-    return km < apartKm ? spots[index] : null;
-  };
-  const keep = (row, spot) => {
-    spots.push(spot);
-    points.push(...toSpherePoint(row[3], row[4]));
-  };
-  for (const { row, way } of ofToday) {
-    keep(row, { row, way, isFull: false });
-  }
-  for (const { row, way } of others) {
-    const spot = findSpot(row);
-    if (spot === null) {
-      keep(row, { row, way, isFull: false });
-    } else if (!spot.isFull && way && spot.way && way !== spot.way) {
-      const beside = moveBeside(row, spot.row);
-      if (findSpot(beside) === null) {
-        spot.isFull = true;
-        keep(beside, { row: beside, isFull: true });
-      }
+  const withDot = [];
+  let sharing = [];
+  for (const row of rows) {
+    if (findNearest(points, toPlace(row)).km < SPOT_KM) {
+      sharing.push(row);
+    } else {
+      withDot.push(row);
+      points.push(...toSpherePoint(row[3], row[4]));
     }
   }
-  return spots.filter(({ row }) => row).map(({ row }) => row);
+  const sort = () => [...sortRows(withDot), ...sortRows(sharing)];
+  // One that goes can move a dot, so it looks again until no dot has too many.
+  let tooMany;
+  do {
+    const order = new Map(sharing.map(([id], index) => [id, index]));
+    const mayGo = ({ id }) => order.has(id) && !idsOfToday.has(id);
+    tooMany = new Set(
+      findSpots(inTheApp, sort()).flatMap(({ here }) =>
+        here
+          .filter(mayGo)
+          .toSorted((a, b) => order.get(a.id) - order.get(b.id))
+          .slice(Math.max(0, MOST_ON_A_SPOT - here.filter((one) => !mayGo(one)).length))
+          .map(({ id }) => id),
+      ),
+    );
+    sharing = sharing.filter(([id]) => !tooMany.has(id));
+  } while (tooMany.size > 0);
+  return sort();
 }
 
-// One row on each line, in the order of their numbers, so a change is easy to see.
+// One row on each line.
 export async function writeRows(file, rows) {
-  const lines = rows
-    .toSorted(([a], [b]) => a.localeCompare(b, "en"))
-    .map((row) => JSON.stringify(row));
-  await fs.writeFile(file, `[\n${lines.join(",\n")}\n]\n`);
+  await fs.writeFile(file, `[\n${rows.map((row) => JSON.stringify(row)).join(",\n")}\n]\n`);
 }

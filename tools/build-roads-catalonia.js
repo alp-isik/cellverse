@@ -8,7 +8,7 @@ import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { findWorking, readPictures } from "./road-pictures.js";
-import { APART_IN_STREETS_KM, nameTown, pickRows, writeRows } from "./road-rows.js";
+import { nameTown, pickRows, writeRows } from "./road-rows.js";
 
 const OUT = new URL("../src/cameras/roads/catalonia.json", import.meta.url);
 // "Imatges no disponibles" is a small file, and "Servei no disponible" a small picture. A real picture has over 100 KB.
@@ -16,7 +16,7 @@ const LEAST_BYTES = 20_000;
 const LEAST_WIDTH = 704;
 // The camera in Andorra has another owner, and no such address.
 const CAMERA =
-  /<gml:coordinates[^>]*>([\d.]+),([\d.]+)<(?:(?!<\/gml:featureMember).)*?<cite:carretera>(.*?)<.*?<cite:pk>([\d.]+)<.*?<cite:link>(?:http:\/\/mct\.gencat\.cat\/\S*?sctidcam=(\w+)\.gif)?/gs;
+  /<gml:coordinates[^>]*>([\d.]+),([\d.]+)<(?:(?!<\/gml:featureMember).)*?<cite:carretera>([^<]*)<(?:(?!<\/gml:featureMember).)*?<cite:pk>([\d.]+)<(?:(?!<\/gml:featureMember).)*?<cite:link>(?:http:\/\/mct\.gencat\.cat\/\S*?sctidcam=(\w+)\.gif)?/gs;
 
 const folder = process.argv[2];
 const list = [...(await fs.readFile(`${folder}/list.xml`, "utf8")).matchAll(CAMERA)].filter(
@@ -37,7 +37,6 @@ function toRow([, east, north, road, km, id]) {
 }
 
 const rows = list.filter(([, , , , , id]) => working.has(id)).map(toRow);
-const views = rows.map((row) => ({ row, way: null }));
-const kept = await pickRows(OUT, views, CAMERAS_OF_THE_WORLD, APART_IN_STREETS_KM);
+const kept = await pickRows(OUT, rows, { inTheApp: CAMERAS_OF_THE_WORLD });
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${list.length} cameras to ${fileURLToPath(OUT)}`);

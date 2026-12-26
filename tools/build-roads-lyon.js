@@ -7,7 +7,7 @@
 import { fileURLToPath } from "node:url";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { findWorking, readList, readPictures } from "./road-pictures.js";
-import { APART_IN_STREETS_KM, pickRows, writeRows } from "./road-rows.js";
+import { pickRows, writeRows } from "./road-rows.js";
 
 const OUT = new URL("../src/cameras/roads/lyon.json", import.meta.url);
 // "Image indisponible".
@@ -25,7 +25,6 @@ function toRow({ geometry, properties }) {
 }
 
 const rows = features.map(toRow).filter(([id]) => working.has(id));
-const views = rows.map((row) => ({ row, way: null }));
-const kept = await pickRows(OUT, views, CAMERAS_OF_THE_WORLD, APART_IN_STREETS_KM);
+const kept = await pickRows(OUT, rows, { inTheApp: CAMERAS_OF_THE_WORLD });
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${features.length} cameras to ${fileURLToPath(OUT)}`);

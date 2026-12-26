@@ -35,7 +35,7 @@ const cameras = list.filter(({ Cameras }) => PICTURE.test(Cameras[0]?.LargeURL))
 const rows = cameras.map(toRow);
 const addresses = Object.fromEntries(rows.map(([id]) => [id, FOLDER + encodeURI(id)]));
 const working = findWorking(await readPictures(folder, addresses));
-const views = rows.filter(([id]) => working.has(id)).map((row) => ({ row, way: null }));
-const kept = await pickRows(OUT, views, CAMERAS_OF_THE_WORLD);
+const good = rows.filter(([id]) => working.has(id));
+const kept = await pickRows(OUT, good, { inTheApp: CAMERAS_OF_THE_WORLD });
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${list.length} cameras to ${fileURLToPath(OUT)}`);

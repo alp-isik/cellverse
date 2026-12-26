@@ -57,7 +57,7 @@ function sortViews(views) {
     .toSorted((a, b) => isNamed(b) - isNamed(a));
 }
 
-function toView({ Myndavel, NrVegur, Skyring, Slod, Breidd, Lengd }) {
+function toRow({ Myndavel, NrVegur, Skyring, Slod, Breidd, Lengd }) {
   const [latitude, longitude] = [Breidd, Lengd].map((degrees) => Number(degrees.toFixed(4)));
   const place = nameSpot(Myndavel);
   const town = nameTown({ latitude, longitude }) ?? place;
@@ -66,12 +66,12 @@ function toView({ Myndavel, NrVegur, Skyring, Slod, Breidd, Lengd }) {
     .filter(Boolean)
     .join(" ");
   const spot = town === place ? road : [place, road].filter(Boolean).join(", ");
-  return { row: [readId(Slod), town, spot, latitude, longitude], way };
+  return [readId(Slod), town, spot, latitude, longitude];
 }
 
 const list = JSON.parse(await fs.readFile(process.argv[2], "utf8"));
 const stations = [...Map.groupBy(list, ({ Maelist_nr }) => Maelist_nr).values()];
-const views = stations.flatMap(sortViews).map(toView);
-const kept = await pickRows(OUT, views, CAMERAS_OF_ICELAND);
+const rows = stations.flatMap(sortViews).map(toRow);
+const kept = await pickRows(OUT, rows, { inTheApp: CAMERAS_OF_ICELAND });
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${list.length} views to ${fileURLToPath(OUT)}`);

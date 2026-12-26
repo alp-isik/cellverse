@@ -9,9 +9,11 @@ import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { findWorking, readPictures } from "./road-pictures.js";
-import { nameTown, pickRows, writeRows } from "./road-rows.js";
+import { nameTown, pickRows, readPlacesOf, writeRows } from "./road-rows.js";
 
 const OUT = new URL("../src/cameras/roads/spain.json", import.meta.url);
+// The city has its own list, and some cameras stand in both.
+const MALAGA = new URL("../src/cameras/roads/malaga.json", import.meta.url);
 // A grey card, and a black one with "No video".
 const CARD_WIDTHS = [639, 587];
 
@@ -40,7 +42,9 @@ const rows = cameras
   .map(toRow)
   .filter(([id]) => working.has(id))
   .toSorted((a, b) => getSharp(b) - getSharp(a));
-const views = rows.map((row) => ({ row, way: null }));
-const kept = await pickRows(OUT, views, CAMERAS_OF_THE_WORLD);
+const kept = await pickRows(OUT, rows, {
+  inTheApp: CAMERAS_OF_THE_WORLD,
+  otherList: await readPlacesOf(MALAGA),
+});
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${cameras.length} cameras to ${fileURLToPath(OUT)}`);

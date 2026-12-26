@@ -496,6 +496,10 @@ function toAddress(country, id) {
   return getStart(country) + name.replace(/[^a-z0-9]/g, "-");
 }
 
+// The parts of a camera that say where its picture and its video are, from its row in the list.
+export const getRoadPictures = (country, [id, , , , , video]) =>
+  COUNTRIES[country].getPictures(id, video);
+
 // The road cameras of one country as plain data.
 export async function loadRoads(country) {
   const { loadRows, getZone, source, getPictures } = COUNTRIES[country];

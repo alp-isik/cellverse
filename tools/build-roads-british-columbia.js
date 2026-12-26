@@ -16,12 +16,12 @@ const DAY_MS = 24 * 3600 * 1000;
 
 // The license covers what the province owns, so the cameras of a partner stay out. A credit can also be a note on the ferry or the view.
 const PARTNER = /courtesy|provided|co-?operation|installed and maintained/i;
-// The line of cars at a ferry, or the road that crosses: only when a place has no other view.
+// The line of cars at a ferry, or the road that crosses: after the other views of its place.
 const SIDE_VIEW = /lineup|parking|onto|on-ramp|off-ramp/i;
 // A view of a lake, a river or the sea: it goes before the other views of its place.
 const WATER_VIEWS = "140 198 860 1030 1031 1049 1117 1150".split(" ");
-// A cracked or colored lens, or a pole right in front.
-const BAD_VIEWS = ["101", "353", "463", "488", "491", "493", "784"];
+// A cracked or colored lens, one that sees nothing but a blur or the water, or a pole right in front.
+const BAD_VIEWS = "101 353 463 488 491 493 784 592 979 1076 1094".split(" ");
 const WAYS = {
   N: "north",
   NE: "northeast",
@@ -62,7 +62,7 @@ const nameSpot = (name) =>
     .replace(/ (north|south|east|west)(bound|ound)?$/i, "")
     .replace(/\bHwy\b/g, "Highway");
 
-function toView({ id, camName, caption, highway_number: highway, orientation, ...camera }) {
+function toRow({ id, camName, caption, highway_number: highway, orientation, ...camera }) {
   const [latitude, longitude] = [camera.latitude, camera.longitude].map((degrees) =>
     Number(Number(degrees).toFixed(4)),
   );
@@ -72,7 +72,7 @@ function toView({ id, camName, caption, highway_number: highway, orientation, ..
   const way = /looking (?:at|toward)/i.test(caption) ? "" : ` looking ${WAYS[orientation]}`;
   const isSaid = place === town || place.toLowerCase().includes(road.toLowerCase());
   const spot = place === town ? `${road}${way}` : `${place}${isSaid ? "" : `, ${road}`}${way}`;
-  return { row: [id, town, spot, latitude, longitude], way: orientation };
+  return [id, town, spot, latitude, longitude];
 }
 
 const folder = process.argv[2];
@@ -91,12 +91,12 @@ const addresses = cameras.map(({ id }) => [id, `https://www.drivebc.ca/images/${
 const working = findWorking(await readPictures(folder, Object.fromEntries(addresses)));
 const getOrder = ({ id, caption }) =>
   WATER_VIEWS.includes(id) ? 0 : SIDE_VIEW.test(caption) ? 2 : 1;
-const views = cameras
+const rows = cameras
   .filter(({ id }) => working.has(id) && !BAD_VIEWS.includes(id))
   .toSorted(
     (a, b) => getOrder(a) - getOrder(b) || working.get(b.id).sharp - working.get(a.id).sharp,
   )
-  .map(toView);
-const kept = await pickRows(OUT, views, CAMERAS_OF_THE_WORLD);
+  .map(toRow);
+const kept = await pickRows(OUT, rows, { inTheApp: CAMERAS_OF_THE_WORLD });
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${list.length} cameras to ${fileURLToPath(OUT)}`);

@@ -190,7 +190,6 @@ const rows = stations
   .filter((view) => view && getPicture(view))
   .toSorted((a, b) => getPicture(b).sharp - getPicture(a).sharp)
   .map(toRow);
-const views = rows.map((row) => ({ row, way: null }));
-const kept = await pickRows(OUT, views, CAMERAS_OF_THE_WORLD);
+const kept = await pickRows(OUT, rows, { inTheApp: CAMERAS_OF_THE_WORLD });
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${features.length} cameras to ${fileURLToPath(OUT)}`);

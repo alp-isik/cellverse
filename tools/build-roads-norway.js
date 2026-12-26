@@ -1,6 +1,5 @@
 // Makes src/cameras/roads/norway.json: the road cameras of Norway, from the open list of the Norwegian Public Roads Administration
-// (NLOD). It asks nobody: load the list first, one time, with the address below. Of the cameras at one spot at most two stay, when they
-// look different ways.
+// (NLOD). It asks nobody: load the list first, one time, with the address below.
 //
 //   node tools/build-roads-norway.js <list.json>
 //
@@ -42,17 +41,14 @@ function nameWay(direction, spot) {
   return ` towards ${isShouted ? place[0] + place.slice(1).toLowerCase() : place}`;
 }
 
-function toView({ geometry, properties }) {
+function toRow({ geometry, properties }) {
   const { cameraId, description, orientationDescription, roadNumber, countyNumber } = properties;
   const [longitude, latitude] = geometry.coordinates.map((degrees) => Number(degrees.toFixed(4)));
   const spot = description.trim();
   const town = countyNumber === OSLO ? "Oslo" : (nameTown({ latitude, longitude }) ?? spot);
   const way = nameWay(orientationDescription ?? "", spot);
   const road = `${nameRoad(roadNumber)}${way}`;
-  return {
-    row: [cameraId, town, town === spot ? road : `${spot}, ${road}`, latitude, longitude],
-    way,
-  };
+  return [cameraId, town, town === spot ? road : `${spot}, ${road}`, latitude, longitude];
 }
 
 const { features } = JSON.parse(await fs.readFile(process.argv[2], "utf8"));
@@ -60,6 +56,6 @@ const doesWork = ({ properties }) => properties["status.stillImageAvailability"]
 const inOrder = features
   .filter(doesWork)
   .toSorted((a, b) => a.properties.cameraId.localeCompare(b.properties.cameraId, "en"));
-const rows = await pickRows(OUT, inOrder.map(toView));
+const rows = await pickRows(OUT, inOrder.map(toRow));
 await writeRows(OUT, rows);
 console.log(`Wrote ${rows.length} of ${features.length} cameras to ${fileURLToPath(OUT)}`);
