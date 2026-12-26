@@ -88,6 +88,21 @@ function scoreFit({ key, moreKey }, typed, words) {
   return isInBoth ? LATER_WORD : null;
 }
 
+const getKeys = ({ key, secondKeys = [] }) => [key, ...secondKeys];
+
+// The best fit of all names of an entry, or null.
+function scoreNames(entry, typed, words) {
+  const fit = scoreFit(entry, typed, words);
+  if (entry.secondKeys === undefined) {
+    return fit;
+  }
+  const { secondKeys, moreKey } = entry;
+  const fits = secondKeys.map((key) => scoreFit({ key, moreKey }, typed, words));
+  return [fit, ...fits].reduce((best, one) =>
+    one !== null && one > (best ?? -Infinity) ? one : best,
+  );
+}
+
 function findWithMistakes(entries, typed) {
   const allowed = MISTAKES.find(({ letters }) => typed.length >= letters)?.allowed ?? 0;
   if (allowed === 0) {
@@ -95,19 +110,21 @@ function findWithMistakes(entries, typed) {
   }
   // One of the first letters is right, near its place: a cheap look that leaves out most entries.
   const starts = [...typed.slice(0, allowed + 1)];
-  const canFit = ({ key, weight }) =>
-    weight >= LEAST_WEIGHT_WITH_MISTAKE &&
+  const canFit = (key) =>
     key.length >= typed.length - allowed &&
     starts.some((letter) => key.slice(0, 2 * allowed + 1).includes(letter));
-  return entries.filter(canFit).flatMap((entry) => {
-    const mistakes = countMistakes(typed, entry.key);
+  const large = entries.filter(({ weight }) => weight >= LEAST_WEIGHT_WITH_MISTAKE);
+  return large.flatMap((entry) => {
+    const keys = getKeys(entry).filter(canFit);
+    const mistakes = Math.min(...keys.map((key) => countMistakes(typed, key)));
     return mistakes > 0 && mistakes <= allowed
       ? [{ entry, score: entry.weight + WITH_MISTAKE * mistakes }]
       : [];
   });
 }
 
-// entries: { key, moreKey, weight }. key and moreKey are folded, weight says how important the entry is.
+// entries: { key, secondKeys, moreKey, weight }. All keys are folded. secondKeys: its other names, if it has some. weight says how
+// important the entry is.
 // Gives the best ones, the best first.
 export function findBest(entries, text, most) {
   const typed = fold(text);
@@ -118,7 +135,7 @@ export function findBest(entries, text, most) {
   const words = typed.split(" ").map(toStart);
   const found = [];
   for (const entry of entries) {
-    const fit = scoreFit(entry, start, words);
+    const fit = scoreNames(entry, start, words);
     if (fit !== null) {
       found.push({ entry, score: entry.weight + fit });
     }

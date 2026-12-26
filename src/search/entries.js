@@ -1,6 +1,6 @@
 // What the search can find: the countries, the places and the cameras. An entry is:
 //   name, detail: the two texts of its line. camera, or place with spot: where it goes, and the line under its name.
-//   key, moreKey, weight: for match.js.
+//   key, secondKeys, moreKey, weight: for match.js.
 import { isFilm } from "../films/films.js";
 import { getCountryName, getOtherNames, nameInText } from "./countries.js";
 import { fold } from "./match.js";
@@ -25,15 +25,26 @@ function getCountry(country) {
 
 export function toPlaceEntry(place) {
   const { name, key } = getCountry(place.country);
+  const { state, secondNames } = place;
+  // "Texas, United States" tells one Paris from the other.
+  const region = state === undefined ? name : `${state}, ${name}`;
   return {
     name: place.name,
-    detail: name,
+    detail: region,
     place,
-    spot: name,
+    spot: region,
     key: fold(place.name),
-    moreKey: key,
+    secondKeys: secondNames?.map(fold),
+    moreKey: state === undefined ? key : `${fold(state)} ${key}`,
     weight: weighPeople(place.thousands),
   };
+}
+
+// The same entry, with the second names and the state of its place when these came after it.
+export function renewEntry(entry) {
+  const { place, isCountry } = entry;
+  const hasMore = place?.secondNames !== undefined || place?.state !== undefined;
+  return hasMore && !isCountry ? toPlaceEntry(place) : entry;
 }
 
 export function toCameraEntry(camera) {
