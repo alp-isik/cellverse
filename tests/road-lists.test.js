@@ -6,7 +6,11 @@ import britishColumbia from "../src/cameras/roads/british-columbia.json";
 import finland from "../src/cameras/roads/finland.json";
 import iceland from "../src/cameras/roads/iceland.json";
 import iowa from "../src/cameras/roads/iowa.json";
+import calgary from "../src/cameras/roads/calgary.json";
 import california from "../src/cameras/roads/california.json";
+import malaga from "../src/cameras/roads/malaga.json";
+import newSouthWales from "../src/cameras/roads/new-south-wales.json";
+import spain from "../src/cameras/roads/spain.json";
 import taiwan from "../src/cameras/roads/taiwan.json";
 import keelung from "../src/cameras/roads/keelung.json";
 import toronto from "../src/cameras/roads/toronto.json";
@@ -18,8 +22,8 @@ import { findNearest, toSpherePoint } from "../src/globe/sphere.js";
 const APART_KM = 1.5;
 // The lists of America have more of them in the towns.
 const APART_IN_TOWN_KM = 0.7;
-// The lists that hold every crossing.
-const APART_AT_LEAST_KM = 0.1;
+// The lists that keep every place whose dot has room.
+const APART_AT_LEAST_KM = 0.55;
 const toSpot = ([, , , latitude, longitude]) => ({ latitude, longitude });
 const toPoint = ({ latitude, longitude }) => toSpherePoint(latitude, longitude);
 
@@ -109,7 +113,7 @@ describe.each([
   {
     country: "Keelung",
     rows: keelung,
-    least: 30,
+    least: 15,
     apartKm: APART_AT_LEAST_KM,
     id: /^[0-9a-f]{8}$/,
     road: /Road|Street/,
@@ -141,6 +145,55 @@ describe.each([
     north: 53.7,
     west: -66.9,
     east: -52.6,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Spain",
+    rows: spain,
+    apartKm: APART_IN_TOWN_KM,
+    id: /^\d+$/,
+    road: /^[A-Z][\w.-]+, km \d+$/,
+    south: 35.8,
+    north: 43.8,
+    west: -9.3,
+    east: 4.4,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Málaga",
+    rows: malaga,
+    least: 30,
+    apartKm: APART_IN_TOWN_KM,
+    id: /^TV-\d+$/,
+    road: /^[\p{L}\d]/u,
+    south: 36.6,
+    north: 36.8,
+    west: -4.6,
+    east: -4.3,
+    chosen: [...CAMERAS_OF_THE_WORLD, ...spain.map(toSpot)],
+  },
+  {
+    country: "New South Wales",
+    rows: newSouthWales,
+    apartKm: APART_IN_TOWN_KM,
+    id: /^[\w-]+$/,
+    road: /^[\w' /(),-]+$/,
+    south: -37.6,
+    north: -28.1,
+    west: 141,
+    east: 153.7,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Calgary",
+    rows: calgary,
+    apartKm: APART_IN_TOWN_KM,
+    id: /^\d+$/,
+    road: / at /,
+    south: 50.8,
+    north: 51.3,
+    west: -114.4,
+    east: -113.8,
     chosen: CAMERAS_OF_THE_WORLD,
   },
 ])("the road cameras of $country", ({ rows, least = 100, apartKm = APART_KM, ...rest }) => {

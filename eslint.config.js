@@ -10,5 +10,6 @@ export default [
     files: ["tests/**/*.js"],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },
+  { files: ["windy/**/*.js"], languageOptions: { globals: globals["shared-node-browser"] } },
   { files: ["*.js", "tools/**/*.js"], languageOptions: { globals: globals.node } },
 ];
