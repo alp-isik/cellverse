@@ -45,7 +45,15 @@ beforeEach(async () => {
   vi.stubGlobal("addEventListener", () => {});
   vi.stubGlobal("cancelAnimationFrame", () => {});
   vi.stubGlobal("requestAnimationFrame", (run) => run());
-  lists = { cameras: null, places: { all: [LISBON], addSmall: async () => true } };
+  const places = {
+    all: [LISBON],
+    addSmall: async () => true,
+    addMoreNames: async () => {
+      LISBON.secondNames = ["Lisboa"];
+      return true;
+    },
+  };
+  lists = { cameras: null, places };
   goToPlace = vi.fn();
   const { createSearch } = await import("../src/search/search-box.js");
   search = createSearch({ getLists: () => lists, goToCamera: vi.fn(), goToPlace });
@@ -59,6 +67,11 @@ test("without the cameras the search still finds a place, and goes there", () =>
   expect(getResults()).toEqual(["Portugal"]);
   press("Enter");
   expect(goToPlace.mock.calls[0][0].place).toBe(LISBON);
+});
+
+test("a second name is found as soon as it is here", async () => {
+  get("search-text").value = "lisboa";
+  await vi.waitFor(() => expect(getResults()).toEqual(["Portugal"]));
 });
 
 test("cameras that come late join the results", async () => {

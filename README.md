@@ -9,7 +9,7 @@ A calm window on the entire world, like a screensaver: clean live camera views, 
 - The globe shows the Earth as it is now: day and night, the city lights, the snow of the month and the latest clouds.
 - The sun and the moon stand where they really are, and the moon has the phase of this moment. Turn the globe to find them, or press **The sun** or **The moon** in **About**.
 - Each light blue dot is a live camera. Where many stand close, the dots get smaller, and they grow as you come closer. The one that a click or a tap opens has a white ring, with its name next to it. They stand at volcanoes in Hawaii, Alaska, Japan and New Zealand, by the red cliffs of Arizona, on the rivers and in the national parks of the United States, at the telescopes of Chile, above the clouds of Tenerife, in the Alps and the Pyrenees, on Svalbard, at the South Pole, and by the lakes, islands and fells of Finland. More follow.
-- Smaller dots fill the rest of the globe: plain live videos of squares, coasts, railways and ski lifts, and the road cameras of whole countries. A search for a town opens the best view of it, else the nearest of these. Random and the tour never go there.
+- Smaller dots fill the rest of the globe: plain live videos of squares, coasts, railways and ski lifts, and the road cameras of whole countries. A search for a town opens the best view of it, else the nearest of these. Random and the tour go to the live videos of them where something happens, never to the road cameras.
 - Cameras that stand on the same spot share one dot, and its label says how many there are. In the camera the arrows go to these first.
 - Walk from camera to camera: in a camera the two arrows (or the Left and Right keys) go to the nearest one you have not seen, and back. The walk fills the town first, then goes wider.
 - Closer still, more dots come in from the 67,000 webcams of Windy, for the part of the globe in the window. They open in the player of Windy, with the pictures of the last 24 hours.
@@ -105,7 +105,7 @@ The name of its channel stands under each live video, with a link.
 
 `tools/` holds the scripts. The app never needs them, and most of them run once. One runs every day. The head of each file says how.
 
-- `build-places.js` makes `src/places/big-places.json` and `small-places.json` from a list of GeoNames.
+- `build-places.js` makes `src/places/big-places.json`, `small-places.json` and `more-names.json` from the lists of GeoNames.
 - `build-america.js` makes `src/cameras/america/cameras.json` from `america-views.txt`: the cameras of the Americas, picked by eye from the lists of the U.S. Geological Survey, the National Park Service and PhenoCam.
 - `build-stations.js` makes `src/cameras/finland/stations.json` from `finland-views.txt`: the views of the road cameras of Finland that show a lake, the sea, a fell or a town, 23 out of 2,251, picked by eye.
 - `build-roads-norway.js` makes `src/cameras/roads/norway.json` from the open list of the Norwegian Public Roads Administration, and `road-rows.js` holds what such lists share.

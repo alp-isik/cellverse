@@ -1,6 +1,6 @@
 // The search: one line of text in the row of the buttons, always in the same place. The best matches stand over it while someone
 // types, the best one nearest to the line. The arrow keys choose one, Enter goes there, Escape closes it, and "/" begins.
-import { toCameraEntry, toCountryEntries, toPlaceEntry } from "./entries.js";
+import { renewEntry, toCameraEntry, toCountryEntries, toPlaceEntry } from "./entries.js";
 import { findBest } from "./match.js";
 import { onKey } from "../screen/keys.js";
 import { takeBreath } from "../take-breath.js";
@@ -86,13 +86,17 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
       ...(cameras ?? []).map(toCameraEntry),
     ];
     search();
-    const hasSmall = await places.addSmall();
+    const smallAreComing = places.addSmall();
+    const hasMoreNames = await places.addMoreNames();
+    entries = entries.map(renewEntry);
+    search();
+    const hasSmall = await smallAreComing;
     for (let start = big.length; start < places.all.length; start += PORTION) {
       entries.push(...places.all.slice(start, start + PORTION).map(toPlaceEntry));
       await takeBreath();
     }
     isFilling = false;
-    hasAll = hasSmall;
+    hasAll = hasSmall && hasMoreNames;
     search();
   }
 

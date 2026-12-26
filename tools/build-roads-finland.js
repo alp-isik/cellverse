@@ -44,6 +44,9 @@ const WORDS = {
   liittymä: "junction",
   kirkko: "the church",
   channel: "canal",
+  // The source writes "Arctic circl".
+  arctic: "Arctic",
+  circl: "Circle",
 };
 const NO_WORDS =
   /(?<![a-zäöå])(testi|kam\d|lka\w+|yps|l?ramppi|puomi|boom|masto|tl|road|tunne)(?![a-zäöå])/gi;

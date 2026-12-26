@@ -7,6 +7,7 @@ src/cameras/finland/stations.json
 src/cameras/roads/*.json
 src/films/more-films.json
 src/places/big-places.json
+src/places/more-names.json
 src/places/small-places.json
 src/cameras/roads/*.json
 src/films/more-films.json
