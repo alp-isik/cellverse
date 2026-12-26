@@ -2,6 +2,7 @@
 import { beforeAll, expect, test } from "vitest";
 import { createCameras, loadCameras } from "../src/cameras/cameras.js";
 import { findCamerasHere } from "../src/cameras/cameras-here.js";
+import { getHappening } from "../src/cameras/happenings.js";
 import { FILMS } from "../src/films/films.js";
 import { loadMoreFilms, looksLikeMoreFilm } from "../src/films/more-films.js";
 import { getGaps } from "../src/globe/dots/dot-gaps.js";
@@ -22,8 +23,11 @@ test("each one has a place, a time zone, words and its channel", () => {
   }
 });
 
-test("random and the tour never go there", () => {
+test("none counts as a view, and only the chosen ones where something happens show in the dark", () => {
   expect(films.some(({ isGood }) => isGood)).toBe(false);
+  const lit = films.filter(({ isGoodAtNight }) => isGoodAtNight);
+  expect(lit.length).toBeGreaterThan(0);
+  expect(lit.every(({ id }) => getHappening(id) !== null)).toBe(true);
 });
 
 test("no video is there twice, and at most 6 share a dot", async () => {

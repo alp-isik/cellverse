@@ -481,6 +481,8 @@ async function startMoreFilms() {
   const films = (await loadMoreFilms()).filter(isUp);
   await addToMore("films", films, "film", kinds.all.cameras.points);
   await addToMore("filmsAlone", films, "film", kinds.films.cameras.points);
+  kinds.all.cameras.addToRound(films);
+  kinds.films.cameras.addToRound(films);
   areMoreFilmsHere = true;
   showSavedDots();
   search.camerasHaveChanged();

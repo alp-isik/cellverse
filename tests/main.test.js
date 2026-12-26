@@ -79,7 +79,7 @@ vi.mock("../src/films/more-films.js", async (importOriginal) => ({
     if (!parts.canLoadFilms) {
       throw new Error("no line");
     }
-    return [FILM_OF_TIMBUKTU, FILM_AT_TEIDE];
+    return [FILM_OF_TIMBUKTU, FILM_AT_TEIDE, FILM_OF_SHIBUYA];
   },
 }));
 vi.mock("../src/search/search-box.js", () => ({
@@ -216,6 +216,16 @@ const OSLO = { name: "Oslo", latitude: 59.91, longitude: 10.75, zone: "Europe/Os
 const TIMBUKTU = { name: "Timbuktu", latitude: 16.77, longitude: -3, zone: "Africa/Bamako" };
 const FILM_OF_TIMBUKTU = { ...ROAD, ...TIMBUKTU, id: "live-TOWN__-abcd", youtube: "TOWN__-abcd" };
 const FILM_AT_TEIDE = { ...CAMERA, isGood: false, id: "live-TEIDE_-abcd", youtube: "TEIDE_-abcd" };
+// Its address is one of those where something happens (happenings.js).
+const FILM_OF_SHIBUYA = {
+  ...FILM_OF_TIMBUKTU,
+  name: "Tokyo",
+  latitude: 35.66,
+  longitude: 139.7,
+  id: "live-dfVK7ld38Ys",
+  youtube: "dfVK7ld38Ys",
+  isGoodAtNight: true,
+};
 const LISBON = { name: "Lisbon", latitude: 38.7, longitude: -9.1, zone: "Europe/Lisbon" };
 const FILM = "#live-kilauea";
 
@@ -531,6 +541,32 @@ test("random and the tour never go to a road camera, also from one", async () =>
     goOn();
     expect(parts.shown).toBe(CAMERA);
   }
+});
+
+test("random and the tour go to a plain live video where something happens, as soon as the list is here", async () => {
+  await import("../src/main.js");
+  parts.chooseKind("films");
+  await answer("yes");
+  const goOn = [
+    () => elements.get("random").dispatchEvent(new Event("click")),
+    () => parts.goToNext(),
+  ];
+  const listStops = () =>
+    Array.from({ length: 200 }, (_, i) => {
+      goOn[i % 2]();
+      return parts.shown.id;
+    });
+  // The list does not come.
+  parts.canLoadFilms = false;
+  parts.goToPlace({ place: TIMBUKTU, spot: "Mali" });
+  await waitABit();
+  expect(listStops()).not.toContain(FILM_OF_SHIBUYA.id);
+  parts.canLoadFilms = true;
+  parts.goToPlace({ place: TIMBUKTU, spot: "Mali" });
+  await waitABit();
+  const stops = listStops();
+  expect(stops).toContain(FILM_OF_SHIBUYA.id);
+  expect(stops).not.toContain(FILM_OF_TIMBUKTU.id);
 });
 
 test("a shared link opens a road camera", async () => {
