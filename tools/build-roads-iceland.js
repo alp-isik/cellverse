@@ -1,6 +1,6 @@
-// Makes src/cameras/roads/iceland.json: one view at each road camera of the Icelandic Road and Coastal Administration (CC BY 4.0), for
+// Makes src/cameras/roads/iceland.json: the views of each road camera of the Icelandic Road and Coastal Administration (CC BY 4.0), for
 // who looks up their own town. It asks nobody: load the list first, one time, with the address below. The stations that the app has
-// already stay out. The list does not tell the age of a picture.
+// already stay out, and of one station at most two views stay, that look different ways. The list does not tell the age of a picture.
 //
 //   node tools/build-roads-iceland.js <list.json>
 //
@@ -8,7 +8,7 @@
 import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { CAMERAS_OF_ICELAND } from "../src/cameras/world/iceland.js";
-import { keepApart, nameTown, writeRows } from "./road-rows.js";
+import { nameTown, pickRows, writeRows } from "./road-rows.js";
 
 const OUT = new URL("../src/cameras/roads/iceland.json", import.meta.url);
 
@@ -49,27 +49,29 @@ function nameSpot(station) {
 
 const readId = (address) => address.split("/").at(-1).replace(".jpg", "");
 
-// The first view that says where it looks. The one that has only the name of its station looks down at the road, as a rule.
-function pickView(views) {
-  const ahead = views.filter(({ Skyring }) => !DOWN.test(Skyring));
-  return ahead.find(({ Myndavel, Skyring }) => Skyring.trim() !== Myndavel) ?? ahead[0];
+// The views that say where they look come first. The one that has only the name of its station looks down at the road, as a rule.
+function sortViews(views) {
+  const isNamed = ({ Myndavel, Skyring }) => Skyring.trim() !== Myndavel;
+  return views
+    .filter(({ Skyring }) => !DOWN.test(Skyring))
+    .toSorted((a, b) => isNamed(b) - isNamed(a));
 }
 
-function toRow({ Myndavel, NrVegur, Skyring, Slod, Breidd, Lengd }) {
+function toView({ Myndavel, NrVegur, Skyring, Slod, Breidd, Lengd }) {
   const [latitude, longitude] = [Breidd, Lengd].map((degrees) => Number(degrees.toFixed(4)));
   const place = nameSpot(Myndavel);
   const town = nameTown({ latitude, longitude }) ?? place;
-  const way = WAYS.find(([words]) => words.test(Skyring))?.[1];
+  const way = WAYS.find(([words]) => words.test(Skyring))?.[1] ?? null;
   const road = [NrVegur && `road ${NrVegur.trim()}`, way && `looking ${way}`]
     .filter(Boolean)
     .join(" ");
   const spot = town === place ? road : [place, road].filter(Boolean).join(", ");
-  return [readId(Slod), town, spot, latitude, longitude];
+  return { row: [readId(Slod), town, spot, latitude, longitude], way };
 }
 
 const list = JSON.parse(await fs.readFile(process.argv[2], "utf8"));
 const stations = [...Map.groupBy(list, ({ Maelist_nr }) => Maelist_nr).values()];
-const rows = stations.map(pickView).filter(Boolean).map(toRow);
-const kept = keepApart(rows, CAMERAS_OF_ICELAND);
+const views = stations.flatMap(sortViews).map(toView);
+const kept = await pickRows(OUT, views, CAMERAS_OF_ICELAND);
 await writeRows(OUT, kept);
-console.log(`Wrote ${kept.length} of ${stations.length} stations to ${fileURLToPath(OUT)}`);
+console.log(`Wrote ${kept.length} of ${list.length} views to ${fileURLToPath(OUT)}`);
