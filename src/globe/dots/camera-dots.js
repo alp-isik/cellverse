@@ -75,8 +75,9 @@ void main() {
   color = mix(color, vec4(1.0), ring) * vShare;
 }`;
 
-// sun: the direction of the sun, from earth.js. look: one of DOT_LOOKS. inFront: the points of the dots that these give way to.
-export function createCameraDots(globe, { all, points }, { dotColor, sun, look, inFront = [] }) {
+// sun: the direction of the sun, from earth.js. look: one of DOT_LOOKS. inFront: the dots that these give way to, from now() of a crowd in
+// dot-gaps.js.
+export function createCameraDots(globe, { all, points }, { dotColor, sun, look, inFront }) {
   const corners = new PlaneGeometry(2, 2);
   const geometry = new InstancedBufferGeometry();
   geometry.index = corners.index;

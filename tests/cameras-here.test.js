@@ -2,19 +2,18 @@
 import { expect, test } from "vitest";
 import { createCameras } from "../src/cameras/cameras.js";
 import { findCamerasHere } from "../src/cameras/cameras-here.js";
-import { getGaps } from "../src/globe/dots/dot-gaps.js";
-import { joinPoints } from "../src/globe/sphere.js";
+import { createCrowd, getGaps } from "../src/globe/dots/dot-gaps.js";
 
 // On the equator one km is so many degrees.
 const at = (id, km) => ({ id, latitude: 0, longitude: (km * 360) / 40030 });
 
 // Lists as on the globe, the most important first.
 function makeLists(...lists) {
-  let before = [];
+  const crowd = createCrowd();
   return lists.map((all) => {
     const cameras = createCameras(all);
-    const gaps = getGaps(cameras.points, new Array(all.length).fill(0), before);
-    before = joinPoints(before, cameras.points);
+    const gaps = getGaps(cameras.points, new Array(all.length).fill(0), crowd.now());
+    crowd.add(cameras.points);
     return { cameras, dots: { getGap: (index) => gaps[index] } };
   });
 }

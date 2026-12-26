@@ -16,6 +16,20 @@ const cameras = createCameras(ALL);
 const NOON = new Date("2026-06-21T10:00:00Z");
 const NIGHT = new Date("2026-12-25T22:00:00Z");
 
+test("cameras that come later are found as the ones before them", () => {
+  const list = createCameras(ALL.slice(0, 5));
+  for (let start = 5; start < ALL.length; start += 100) {
+    list.add(createCameras(ALL.slice(start, start + 100)));
+  }
+  expect(list.all).toEqual(ALL);
+  expect(list.points).toEqual(cameras.points);
+  for (const camera of [ALL[0], ALL[5], ALL.at(-1)]) {
+    expect(list.findByAddress(camera.id)).toBe(camera);
+    expect(list.findNearest(camera).km).toBeCloseTo(0, 1);
+    expect(list.findInTown(camera, 25)).toBe(cameras.findInTown(camera, 25));
+  }
+});
+
 test("the cameras of Finland stand in Finland, each with its own address", () => {
   expect(new Set(ALL.map(({ id }) => id)).size).toBe(ALL.length);
   for (const { id, name, latitude, longitude } of CAMERAS_OF_FINLAND) {
