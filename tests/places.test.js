@@ -2,6 +2,7 @@
 import { expect, test } from "vitest";
 import bigColumns from "../src/places/big-places.json";
 import smallColumns from "../src/places/small-places.json";
+import moreColumns from "../src/places/more-names.json";
 import { createPlaces, describeWay, readPlaces } from "../src/places/places.js";
 
 const big = readPlaces(bigColumns);
@@ -44,6 +45,33 @@ test("when the small places do not come, the big ones stay and a later try can w
   expect(places.all).toHaveLength(big.length);
   expect(await places.addSmall()).toBe(true);
   expect(places.all).toHaveLength(big.length + small.length);
+});
+
+test("the second names and the states reach the big and the small places, whichever list comes first", async () => {
+  const PARIS = { latitude: 33.66, longitude: -95.56 };
+  for (const order of [
+    ["addSmall", "addMoreNames"],
+    ["addMoreNames", "addSmall"],
+  ]) {
+    const places = createPlaces(
+      readPlaces(bigColumns),
+      async () => readPlaces(smallColumns),
+      async () => moreColumns,
+    );
+    for (const step of order) {
+      expect(await places[step]()).toBe(true);
+    }
+    expect(places.all.find(({ name }) => name === "Köln").secondNames).toContain("Cologne");
+    expect(places.findNearest(PARIS).place).toMatchObject({ name: "Paris", state: "Texas" });
+    expect(places.all.find(({ name }) => name === "Oslo").state).toBeUndefined();
+  }
+});
+
+test("when the second names do not come, a later try can work", async () => {
+  const answers = [Promise.reject(new Error("no line")), Promise.resolve(moreColumns)];
+  const places = createPlaces(readPlaces(bigColumns), null, () => answers.shift());
+  expect(await places.addMoreNames()).toBe(false);
+  expect(await places.addMoreNames()).toBe(true);
 });
 
 test("a place is named by how far away it is", () => {

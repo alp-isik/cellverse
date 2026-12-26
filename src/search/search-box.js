@@ -1,6 +1,6 @@
 // The search: one line of text in the row of the buttons, always in the same place. The best matches stand over it while someone
 // types, the best one nearest to the line. The arrow keys choose one, Enter goes there, Escape closes it, and "/" begins.
-import { toCameraEntry, toCountryEntries, toPlaceEntry } from "./entries.js";
+import { renewEntry, toCameraEntry, toCountryEntries, toPlaceEntry } from "./entries.js";
 import { findBest } from "./match.js";
 import { onKey } from "../screen/keys.js";
 import { takeBreath } from "../take-breath.js";
@@ -18,10 +18,10 @@ const [box, text, list, message] = [
   "search-message",
 ].map(get);
 
-// The lists make their entries anew when they change, so the same entry can be another object. Two places can share name and country.
+// The lists make their entries anew when they change, so the same entry can be another object. Two places can share name and country,
+// and the detail of one changes when its state comes.
 const isSameEntry = (a, b) =>
   a.name === b.name &&
-  a.detail === b.detail &&
   a.camera?.id === b.camera?.id &&
   a.place?.latitude === b.place?.latitude &&
   a.place?.longitude === b.place?.longitude;
@@ -145,13 +145,17 @@ export function createSearch({ getLists, goToCamera, goToPlace, windowStep }) {
     search();
     await takeBreath();
     fillCameras();
-    const hasSmall = await places.addSmall();
+    const smallAreComing = places.addSmall();
+    const hasMoreNames = await places.addMoreNames();
+    placeEntries = placeEntries.map(renewEntry);
+    search();
+    const hasSmall = await smallAreComing;
     for (let start = first.length; start < places.all.length; start += PLACES_AT_ONCE) {
       await takeBreath();
       placeEntries.push(...places.all.slice(start, start + PLACES_AT_ONCE).map(toPlaceEntry));
     }
     isFilling = false;
-    hasAllPlaces = hasSmall;
+    hasAllPlaces = hasSmall && hasMoreNames;
     search();
   }
 

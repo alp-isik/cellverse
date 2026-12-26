@@ -46,9 +46,11 @@ function getZoneOfOntario({ latitude, longitude }) {
   return longitude < -90 ? "America/Winnipeg" : "America/Toronto";
 }
 
-// The southeast corner of Oregon has the time of Idaho, but the desert below it does not.
+// Malheur County in the southeast of Oregon has the time of Idaho, but the desert below it does not. Its north edge lies higher in
+// the hills than by the Snake River.
 function getZoneOfOregon({ latitude, longitude }) {
-  const isInMalheur = longitude > -118.2 && latitude > 42.45 && latitude < 44.27;
+  const north = longitude > -118.05 && longitude < -117.35 ? 44.4 : 44.28;
+  const isInMalheur = longitude > -118.2 && latitude > 42.45 && latitude < north;
   return isInMalheur ? "America/Boise" : "America/Los_Angeles";
 }
 
