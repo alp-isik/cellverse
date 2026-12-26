@@ -135,9 +135,9 @@ const windy =
         getStorage: () => localStorage,
       });
 
-// The camera or the film with this address, or null.
+// The camera or the film with this address, or null. The lists come in any order, so each one may still be missing.
 const findCamera = (id) =>
-  kinds.all.cameras.findByAddress(id) ??
+  kinds.all?.cameras.findByAddress(id) ??
   more.films?.cameras.findByAddress(id) ??
   more.roads?.cameras.findByAddress(id) ??
   windy?.find(id) ??

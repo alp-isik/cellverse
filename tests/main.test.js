@@ -44,6 +44,7 @@ vi.mock("../src/cameras/cameras.js", async (importOriginal) => {
     createCameras,
     findNearestOfAll,
     async loadCameras() {
+      await parts.camerasWait;
       if (!parts.canLoadCameras) {
         throw new Error("no line");
       }
@@ -107,7 +108,14 @@ vi.mock("../src/globe/turn.js", () => ({
   },
 }));
 vi.mock("../src/globe/hands.js", () => ({ addHands() {} }));
-vi.mock("../src/places/names.js", () => ({ createNames() {} }));
+vi.mock("../src/places/names.js", () => ({ createNames: () => (parts.hasNames = true) }));
+vi.mock("../src/windy/windy.js", async (importOriginal) => ({
+  ...(await importOriginal()),
+  // "" as in the app that is online: no webcams of Windy.
+  get WINDY_SERVICE() {
+    return parts.windyService;
+  },
+}));
 vi.mock("../src/places/places.js", () => ({
   loadPlaces: async () => ({ all: [], addSmall: async () => true }),
 }));
@@ -235,7 +243,7 @@ function makeElement() {
   const element = Object.assign(new EventTarget(), {
     open: false,
     returnValue: "",
-    classList: { add() {}, remove() {}, contains: () => true },
+    classList: { add() {}, remove() {}, toggle() {}, contains: () => true },
     focus: vi.fn(),
     contains: (other) => other === element,
     showModal() {
@@ -264,6 +272,9 @@ beforeEach(async () => {
   vi.resetModules();
   Object.assign(parts, {
     canLoadCameras: true,
+    camerasWait: null,
+    hasNames: false,
+    windyService: "",
     canLoadRoads: true,
     canLoadFilms: true,
     filmLoads: 0,
@@ -528,6 +539,15 @@ test("a saved road camera whose list does not come holds up no other camera", as
   await import("../src/main.js");
   expect(parts.roadLoads).toEqual(["norway"]);
   expect(parts.shown).toBe(CAMERA);
+});
+
+test("the names of the towns come also when the cameras are slow and one is saved", async () => {
+  keepSaved("teide");
+  parts.windyService = "/windy-service";
+  parts.camerasWait = waitABit();
+  await import("../src/main.js");
+  expect(parts.hasNames).toBe(true);
+  expect(console.error).not.toHaveBeenCalled();
 });
 
 test("the list of a saved road camera is asked again a minute after it did not come", async () => {

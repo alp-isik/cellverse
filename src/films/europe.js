@@ -110,7 +110,7 @@ export const EUROPE = [
     latitude: 59.44,
     longitude: 24.75,
     zone: "Europe/Tallinn",
-    youtube: "weYnxd1C5Ao",
+    youtube: "t1r5cK1KBv4",
     by: "360PANO",
     isGoodAtNight: true,
   },
