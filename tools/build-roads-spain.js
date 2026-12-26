@@ -1,4 +1,4 @@
-// Makes src/cameras/roads/spain.json: one view at each place of the road cameras of Spain (Dirección General de Tráfico, CC BY), for who
+// Makes src/cameras/roads/spain.json: the road cameras of Spain (Dirección General de Tráfico, CC BY), for who
 // looks up their own town. The Basque Country and Catalonia have their own road offices, and are not in it. It asks nobody: load the
 // list into the folder first, one time, with the address below.
 //

@@ -108,7 +108,7 @@ The name of its channel stands under each live video, with a link.
 - `build-america.js` makes `src/cameras/america/cameras.json` from `america-views.txt`: the cameras of the Americas, picked by eye from the lists of the U.S. Geological Survey, the National Park Service and PhenoCam.
 - `build-stations.js` makes `src/cameras/finland/stations.json` from `finland-views.txt`: the views of the road cameras of Finland that show a lake, the sea, a fell or a town, 23 out of 2,251, picked by eye.
 - `build-roads-norway.js` makes `src/cameras/roads/norway.json` from the open list of the Norwegian Public Roads Administration, and `road-rows.js` holds what such lists share.
-- `build-roads-finland.js` and `build-roads-iceland.js` make `src/cameras/roads/finland.json` and `iceland.json`: plain views of the road. Two cameras of a list stand 550 m or more apart (`APART_KM` in `road-rows.js`).
+- `build-roads-finland.js` and `build-roads-iceland.js` make `src/cameras/roads/finland.json` and `iceland.json`: plain views of the road. Cameras within 550 m of each other share a dot, 6 at most (`MOST_ON_A_SPOT` in `road-rows.js`).
 - `build-roads-british-columbia.js`, `build-roads-iowa.js` and `build-roads-austin.js` make the same lists for North America. `look-at-road-pictures.py` looks at each camera once for them, and `road-pictures.js` leaves out the dead ones.
 - `build-roads-california.js` makes the list of California, with the addresses of its live videos.
 - `build-roads-taiwan.js` makes the list of Taiwan.

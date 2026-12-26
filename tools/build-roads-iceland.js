@@ -1,6 +1,6 @@
 // Makes src/cameras/roads/iceland.json: the views of each road camera of the Icelandic Road and Coastal Administration (CC BY 4.0), for
 // who looks up their own town. It asks nobody: load the list first, one time, with the address below. The stations that the app has
-// already stay out, and of one station at most two views stay, that look different ways. The list does not tell the age of a picture.
+// already stay out. The list does not tell the age of a picture.
 //
 //   node tools/build-roads-iceland.js <list.json>
 //
