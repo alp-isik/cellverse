@@ -5,9 +5,9 @@
 const ALONE = 9;
 
 // A crowd of dots is kept in small cells of space. A power of two, so a place at the edge of a cell never falls in the wrong one.
-const CELL = 1 / 32;
+const CELL = 1 / 64;
 // More cells than the ball is wide, and one more to each side.
-const CELLS = 128;
+const CELLS = 256;
 const toCell = (value) => Math.floor((value + 2) / CELL);
 const toKey = (x, y, z) => (x * CELLS + y) * CELLS + z;
 
