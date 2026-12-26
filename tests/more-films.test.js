@@ -1,8 +1,10 @@
 // The plain live videos: each row is right, and none is there twice.
 import { beforeAll, expect, test } from "vitest";
-import { loadCameras } from "../src/cameras/cameras.js";
+import { createCameras, loadCameras } from "../src/cameras/cameras.js";
+import { findCamerasHere } from "../src/cameras/cameras-here.js";
 import { FILMS } from "../src/films/films.js";
 import { loadMoreFilms, looksLikeMoreFilm } from "../src/films/more-films.js";
+import { getGaps } from "../src/globe/dots/dot-gaps.js";
 
 let films;
 beforeAll(async () => {
@@ -24,12 +26,16 @@ test("random and the tour never go there", () => {
   expect(films.some(({ isGood }) => isGood)).toBe(false);
 });
 
-test("no video is there twice, and no two stand on one spot", async () => {
+test("no video is there twice, and at most 6 share a dot", async () => {
   const best = new Set(FILMS.map(({ youtube }) => youtube));
   expect(films.filter(({ youtube }) => best.has(youtube))).toEqual([]);
   expect(new Set(films.map(({ id }) => id)).size).toBe(films.length);
-  const spots = films.map(({ latitude, longitude }) => `${latitude},${longitude}`);
-  expect(new Set(spots).size).toBe(films.length);
+  const all = createCameras([...FILMS, ...films]);
+  const gaps = getGaps(all.points, new Array(all.all.length).fill(0));
+  const lists = [{ cameras: all, dots: { getGap: (index) => gaps[index] } }];
+  const most = Math.max(...films.map((film) => findCamerasHere(lists, film).length));
+  expect(most).toBeGreaterThan(1);
+  expect(most).toBeLessThanOrEqual(6);
   const { findByAddress } = await loadCameras();
   expect(films.filter(({ id }) => findByAddress(id) !== null)).toEqual([]);
 });
