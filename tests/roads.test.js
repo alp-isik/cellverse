@@ -146,6 +146,16 @@ test("the rivers of the United States each have the time of their own place", ()
   );
 });
 
+test("Oregon has the time of the Pacific, and its southeast corner the time of Idaho", () => {
+  const list = lists[ROAD_COUNTRY_NAMES.indexOf("oregon")];
+  const zoneOf = (words) => list.find(({ spot }) => spot.includes(words)).zone;
+  expect(zoneOf("Jordan Valley")).toBe("America/Boise");
+  expect(zoneOf("Snake River")).toBe("America/Boise");
+  for (const place of ["Nevada State Line", "Sweet Home", "Cabbage Hill"]) {
+    expect(zoneOf(place)).toBe("America/Los_Angeles");
+  }
+});
+
 test("Labrador has the time of the Atlantic, and the island and the south coast have their own", () => {
   const list = lists[ROAD_COUNTRY_NAMES.indexOf("newfoundland")];
   const getZone = (name) => list.find((camera) => camera.name === name).zone;

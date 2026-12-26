@@ -38,6 +38,12 @@ function getZoneOfBritishColumbia({ latitude, longitude }) {
 const getZoneOfNewfoundland = ({ latitude }) =>
   latitude > 52.5 ? "America/Goose_Bay" : "America/St_Johns";
 
+// The southeast corner of Oregon has the time of Idaho, but the desert below it does not.
+function getZoneOfOregon({ latitude, longitude }) {
+  const isInMalheur = longitude > -118.2 && latitude > 42.45 && latitude < 44.27;
+  return isInMalheur ? "America/Boise" : "America/Los_Angeles";
+}
+
 // By country or by a part of one, and its name stands in the address of its cameras: do not change it. loadRows: its list. box: it holds all
 // places of the list. getZone(place, video): the time zone there. source: the same for all of its cameras. getPictures(id, video): the parts of a camera that say where its
 // picture and its video are, and what of them shows.
@@ -191,6 +197,40 @@ const COUNTRIES = {
     getPictures: (id) => ({
       smallPicture: null,
       fullPicture: `https://www.gov.nl.ca/ti/highway-cams/cameras/sites/${id}/current.jpg`,
+      isImageOnly: true,
+    }),
+  },
+  oregon: {
+    loadRows: () => import("./oregon.json"),
+    box: { south: 41.9, north: 46.3, west: -124.6, east: -116.8 },
+    getZone: getZoneOfOregon,
+    source: {
+      name: "Camera courtesy of ODOT, Oregon Department of Transportation",
+      link: "https://tripcheck.com/",
+      license: "free to use with credit",
+      licenseLink: "https://www.tripcheck.com/Pages/Frequently-Asked-Questions",
+    },
+    // id: the name of its file. The bar below the picture names the owner, so it stays.
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://tripcheck.com/RoadCams/cams/${encodeURIComponent(id)}`,
+      isImageOnly: true,
+    }),
+  },
+  ohio: {
+    loadRows: () => import("./ohio.json"),
+    box: { south: 38.3, north: 42, west: -84.9, east: -80.5 },
+    getZone: () => "America/New_York",
+    source: {
+      name: "Ohio Department of Transportation (OHGO)",
+      link: "https://www.ohgo.com/",
+      license: "public domain",
+      licenseLink: "https://publicapi.ohgo.com/",
+    },
+    // id: with its folder, such as "CMH/High-Goodale.jpg".
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://itscameras.dot.state.oh.us/images/${encodeURI(id)}`,
       isImageOnly: true,
     }),
   },

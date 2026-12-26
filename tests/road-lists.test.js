@@ -9,6 +9,8 @@ import finland from "../src/cameras/roads/finland.json";
 import iceland from "../src/cameras/roads/iceland.json";
 import iowa from "../src/cameras/roads/iowa.json";
 import california from "../src/cameras/roads/california.json";
+import ohio from "../src/cameras/roads/ohio.json";
+import oregon from "../src/cameras/roads/oregon.json";
 import taiwan from "../src/cameras/roads/taiwan.json";
 import toronto from "../src/cameras/roads/toronto.json";
 import newfoundland from "../src/cameras/roads/newfoundland.json";
@@ -129,6 +131,30 @@ describe.each([
     north: 53.7,
     west: -66.9,
     east: -52.6,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Oregon",
+    rows: oregon,
+    apartKm: APART_AT_LEAST_KM,
+    id: /_pid\d+\.jpg$/i,
+    road: /^[\w(].{3,}/,
+    south: 41.9,
+    north: 46.3,
+    west: -124.6,
+    east: -116.8,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Ohio",
+    rows: ohio,
+    apartKm: APART_AT_LEAST_KM,
+    id: /^\w+\/[\w. &-]+\.jpg$/i,
+    road: /^[A-Z\d].{3,}/,
+    south: 38.3,
+    north: 42.1,
+    west: -84.9,
+    east: -80.4,
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
