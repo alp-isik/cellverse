@@ -1,6 +1,7 @@
 // The star with the number of saved cameras at the top right of the globe, and the list that it opens: a click on a camera goes there, its star takes it out, and "Play these" starts a
 // tour of them.
 import { createWeatherWatchOfAll } from "../data/weather.js";
+import { nameAlone } from "../places/places.js";
 import { createSavedRow } from "./saved-row.js";
 
 const get = (id) => document.getElementById(id);
@@ -46,13 +47,13 @@ export function createSavedPanel({
   function toggle(camera) {
     if (savedList.has(camera)) {
       savedList.toggle(camera);
-      message.textContent = `${camera.name} is not saved any more.`;
+      message.textContent = `${nameAlone(camera)} is not saved any more.`;
     } else {
       savedList.putBack(
         camera,
         rows.map((row) => row.camera),
       );
-      message.textContent = `${camera.name} is saved.`;
+      message.textContent = `${nameAlone(camera)} is saved.`;
     }
   }
 

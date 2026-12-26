@@ -72,3 +72,9 @@ test("nothing typed, or nothing like it, finds nothing", () => {
   expect(findBest(entries, "qqqqxxxx", 7)).toEqual([]);
   expect(findBest(entries, "<b>", 7).length).toBeLessThanOrEqual(7);
 });
+
+test("a name that begins with a small word begins large in its line, and is found by it", () => {
+  const eibsee = { id: "eibsee", name: "the Eibsee", spot: "A lake under the Zugspitze" };
+  const [entry] = findBest([toCameraEntry(eibsee)], "the eibsee", 1);
+  expect(entry.name).toBe("The Eibsee");
+});

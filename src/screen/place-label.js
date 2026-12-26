@@ -1,6 +1,7 @@
 // The text next to the plus: the place, its time and its temperature. Or next to the dot that a press would open: what it shows.
 import { createWeatherWatch } from "../data/weather.js";
 import { isFilm } from "../films/films.js";
+import { nameAlone } from "../places/places.js";
 import { formatTime } from "./clock.js";
 import { createTemperature } from "./temperature.js";
 
@@ -111,7 +112,7 @@ export function showDotLabel(here, camera, dot, hand, { width, height, seat }) {
   const wasForDot = label.classList.contains("is-for-dot");
   label.classList.add("is-on", "is-for-dot");
   label.classList.remove("is-left");
-  const text = [camera.name, camera.spot].filter(Boolean).join(" - ");
+  const text = [nameAlone(camera), camera.spot].filter(Boolean).join(" - ");
   const words = describeCamerasHere(here);
   const isNewCount = count.textContent !== words;
   count.textContent = words;

@@ -5,7 +5,7 @@ import { getFullPicture } from "../data/camera-pictures.js";
 import { isFilm } from "../films/films.js";
 import { hasYoutubeYes } from "../films/youtube-yes.js";
 import { findNearest, toPoints } from "../globe/sphere.js";
-import { formatKm } from "../places/places.js";
+import { formatKm, nameAlone } from "../places/places.js";
 
 const HERE_KM = 0.05;
 
@@ -26,7 +26,7 @@ const TOWN_KM = 10;
 // { name: "Bergen", way: "300 km" }, and in the same town the spot: { name: "Bygdøy", way: "2 km" }.
 function describeStep(from, to) {
   const { km } = findNearest(toPoints([to]), from);
-  const name = to.name === from.name || km < TOWN_KM ? to.spot : to.name;
+  const name = to.name === from.name || km < TOWN_KM ? to.spot : nameAlone(to);
   return { name, way: formatStep(km) };
 }
 
@@ -91,7 +91,7 @@ export function createWalkButtons({ getLists, getCamera, goTo, isWaiting }) {
     hasNoFilms = hasNoFilms && news !== "new";
     update();
     // The focus stays on the arrow, so a screen reader hears here where it is now.
-    message.textContent = news === "step" ? `${camera.name}: ${camera.spot}` : "";
+    message.textContent = news === "step" ? `${nameAlone(camera)}: ${camera.spot}` : "";
   }
 
   // Who walks gets the next picture before the press, one ahead and only after the one on the screen. Runs each second.
