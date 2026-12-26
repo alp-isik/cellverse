@@ -7,8 +7,9 @@ const HOUR_MS = 60 * 60 * 1000;
 const MINUTE_MS = 60 * 1000;
 const elements = new Map();
 let degrees;
-// What the page does when the browser is online again.
+// What the page does when the browser is online again, and when it is not any more.
 let onlineParts;
+let offlineParts;
 // The classes of <html>, as index.html leaves them for the address of a camera.
 let rootClasses;
 
@@ -50,6 +51,7 @@ beforeEach(() => {
   vi.useFakeTimers({ now: Date.parse("2026-12-25T12:00:00Z") });
   elements.clear();
   onlineParts = [];
+  offlineParts = [];
   rootClasses = new Set(["is-opening"]);
   vi.stubGlobal("document", {
     getElementById: get,
@@ -59,7 +61,10 @@ beforeEach(() => {
     fonts: { ready: Promise.resolve() },
     hidden: false,
   });
-  vi.stubGlobal("addEventListener", (type, run) => type === "online" && onlineParts.push(run));
+  vi.stubGlobal("addEventListener", (type, run) => {
+    ({ online: onlineParts, offline: offlineParts })[type]?.push(run);
+  });
+  vi.stubGlobal("navigator", { onLine: true });
   degrees = 19;
   const answer = () => ({ current: { temperature_2m: degrees, weather_code: 3 } });
   vi.stubGlobal("fetch", async () => {
@@ -195,4 +200,58 @@ test("a searched place shows its clock without the list of the cameras, and name
   expect(get("title").textContent).toBe("Hilo");
   expect(get("fact-time").textContent).toBe("02:00");
   expect(get("note").textContent).toBe("");
+});
+
+const loseNetwork = () => {
+  navigator.onLine = false;
+  offlineParts.forEach((run) => run());
+};
+const getNetwork = () => {
+  navigator.onLine = true;
+  onlineParts.forEach((run) => run());
+};
+const EIBSEE = { ...CAMERA, id: "eibsee", name: "the Eibsee" };
+
+test("without a network a camera says so, and the last note comes back with the network", async () => {
+  const { showCameraWords, showNote } = await import("../src/screen/words.js");
+  showCameraWords(CAMERA);
+  loseNetwork();
+  expect(get("note").textContent).toBe("No network. It goes on by itself.");
+  showNote("No picture right now. Trying again soon.");
+  expect(get("note").textContent).toBe("No network. It goes on by itself.");
+  getNetwork();
+  expect(get("note").textContent).toBe("No picture right now. Trying again soon.");
+  loseNetwork();
+  showNote("");
+  getNetwork();
+  expect(get("note").textContent).toBe("");
+});
+
+test("without a network a place says so, and then names its nearest camera again", async () => {
+  const { showPlaceWords, showGlobeWords } = await import("../src/screen/words.js");
+  navigator.onLine = false;
+  showPlaceWords(HILO, "United States", { camera: EIBSEE, km: 1912 });
+  expect(get("note").textContent).toBe("No network. It goes on by itself.");
+  getNetwork();
+  expect(get("note").textContent).toBe("Nearest camera: The Eibsee, 1,900 km away.");
+  loseNetwork();
+  showGlobeWords();
+  expect(get("note").textContent).toBe("");
+});
+
+test.each([
+  [0.4, "Nearest camera: The Eibsee, here."],
+  [3.2, "Nearest camera: The Eibsee, 3 km away."],
+  [42, "Nearest camera: The Eibsee, 40 km away."],
+])("the nearest camera at %s km", async (km, text) => {
+  const { showPlaceWords } = await import("../src/screen/words.js");
+  showPlaceWords(HILO, "United States", { camera: EIBSEE, km });
+  expect(get("note").textContent).toBe(text);
+});
+
+test("the title begins large, and the sentence of the page keeps its small word", async () => {
+  const { showCameraWords } = await import("../src/screen/words.js");
+  showCameraWords({ ...EIBSEE, before: "at" });
+  expect(get("title").textContent).toBe("The Eibsee");
+  expect(document.title).toBe("Meanwhile at the Eibsee");
 });
