@@ -234,15 +234,28 @@ describe("the pictures", () => {
 describe("a check that cannot be right", () => {
   const LAST = { checkedAt: "2026-12-24T04:23:00Z", hidden: ["live-v9"], failing: {} };
 
-  it("keeps the last file when more than 10% of the videos would go", async () => {
+  it("hides nothing new when more than 10% of the videos would go, and says so in the job", async () => {
     videos = videos.slice(6);
     expect((await check(LAST, DAY_1)).hidden).toHaveLength(6);
     videos = videos.slice(1);
-    expect(await check(LAST, DAY_1)).toEqual(LAST);
-    expect(lines.at(-1)).toBe("It would hide 7: that is too much, so the last file stays.");
+    const last = { ...LAST, hidden: ["live-v3"], failing: { "live-v3": "2026-12-20" } };
+    expect(await check(last, DAY_1)).toEqual({ ...last, checkedAt: "2026-12-25T04:23:00Z" });
+    expect(lines.at(-1)).toBe(
+      "::warning::The check would hide 7: that is too much, so it hides nothing new. 1 stay hidden, 0 show again.",
+    );
   });
 
-  it("keeps the last file when more than 5% of everything would go", async () => {
+  it("still shows again what works when too much would go", async () => {
+    videos = videos.slice(7);
+    const days = { "live-v3": "2026-12-20", "live-v9": "2026-12-20", a: "2026-12-20" };
+    const last = { ...LAST, hidden: ["live-v3", "live-v9", "a"], failing: days };
+    const down = await check(last, DAY_1);
+    expect(down.hidden).toEqual(["live-v3"]);
+    expect(down.failing).toEqual({ "live-v3": "2026-12-20" });
+    expect(lines.at(-1)).toMatch(/^::warning::.* 1 stay hidden, 2 show again\.$/);
+  });
+
+  it("hides nothing new when more than 5% of everything would go", async () => {
     // 60 videos, 100 rivers and 40 roads: 5% are 10.
     const roads = makeCameras(40);
     const days = Object.fromEntries(roads.map(({ id }) => [id, "2026-12-24"]));
@@ -250,7 +263,10 @@ describe("a check that cannot be right", () => {
     fail(...roads.slice(0, 10).map(({ id }) => id));
     expect((await check(last, DAY_1, roads)).hidden).toHaveLength(10);
     fail(...roads.slice(0, 11).map(({ id }) => id));
-    expect(await check(last, DAY_1, roads)).toEqual(last);
+    const down = await check(last, DAY_1, roads);
+    expect(down.hidden).toEqual([]);
+    // The first day of those that still fail stays, and a check that may be wrong begins no new one.
+    expect(Object.keys(down.failing)).toHaveLength(11);
   });
 });
 

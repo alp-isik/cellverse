@@ -1,5 +1,6 @@
-// Checks all live videos and picture cameras, prints what it found, and gives the new down.json, or the last one when the new one cannot be right.
-import { EMPTY, hidesTooMuch, isSourceOut, makeDownList } from "./down-list.js";
+// Checks all live videos and picture cameras, prints what it found, and gives the new down.json, or the last one without what works again, when
+// the new one cannot be right.
+import { EMPTY, hidesTooMuch, isSourceOut, keepLastDown, makeDownList } from "./down-list.js";
 import { lookAtPictures } from "./picture-state.js";
 import { findDeadFilms, printDeadFilms } from "./youtube-state.js";
 
@@ -79,8 +80,12 @@ export async function checkCameras({ pictures, films }, last, now, mostOfSource 
   sources.forEach(printSource);
   const down = makeDownList(sources, last, now);
   if (hidesTooMuch(down, films, cameras)) {
-    console.log(`It would hide ${down.hidden.length}: that is too much, so the last file stays.`);
-    return last;
+    const kept = keepLastDown(down, last);
+    // GitHub shows a line that starts like this on the page of the job.
+    console.log(
+      `::warning::The check would hide ${down.hidden.length}: that is too much, so it hides nothing new. ${kept.hidden.length} stay hidden, ${last.hidden.length - kept.hidden.length} show again.`,
+    );
+    return kept;
   }
   console.log(
     `${Object.keys(down.failing).length} fail, ${down.hidden.length} of ${films.length + cameras.length} are hidden.`,
