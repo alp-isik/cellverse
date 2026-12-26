@@ -4,8 +4,10 @@ import { windyService } from "./windy/plugin.js";
 
 const PLUGINS = {
   saved: () => [savedAnswers()],
-  // The key stays in the server: it has no name that Vite puts into a page.
-  development: () => [windyService(loadEnv("development", process.cwd(), "WINDY_").WINDY_KEY)],
+  // The key stays in the server: it has no name that Vite puts into a page. The server may start in another folder.
+  development: () => [
+    windyService(loadEnv("development", import.meta.dirname, "WINDY_").WINDY_KEY),
+  ],
 };
 
 // "npm run dev:saved" shows the app with saved answers, and blocks every other host.
