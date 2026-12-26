@@ -39,10 +39,12 @@ function keepNear(points, around) {
 // mayShow(): false in a camera, or while only live videos show. getPointsBefore(): the points of all other dots.
 // addDots(cameras, inFront): as in createCameraDots() in ../globe/dots/camera-dots.js. onChange(): there are other webcams now.
 export function createWindyDots(globe, windy, { mayShow, getPointsBefore, addDots, onChange }) {
-  // { start, cameras, dots } of each rest.
+  // { start, cameras, dots, before } of each rest. before: the points of our dots around them.
   let parts = [];
   let cameras = createCameras([]);
   let isShown = false;
+  // What setVisible() heard last, for the dots that come after it.
+  let isVisible = true;
   // What showSaved() heard last, for the dots that come after it.
   let saved = [() => false, []];
   let timer = null;
@@ -61,18 +63,45 @@ export function createWindyDots(globe, windy, { mayShow, getPointsBefore, addDot
     onChange();
   }
 
-  function addPart(found) {
-    const fresh = createCameras(found);
-    const own = joinPoints(getPointsBefore(), cameras.points);
-    const dots = addDots(fresh, keepNear(own, fresh.points));
+  // before: the points of our dots around the fresh ones. windyBefore: of all dots of Windy that came before them.
+  function createPart(fresh, before, windyBefore) {
+    const dots = addDots(fresh, joinPoints(before, keepNear(windyBefore, fresh.points)));
     dots.showSaved(...saved);
     dots.setOn(isShown);
-    parts.push({ cameras: fresh, dots });
+    dots.setVisible(isVisible);
+    return { cameras: fresh, dots, before };
+  }
+
+  function addPart(found) {
+    const fresh = createCameras(found);
+    const before = keepNear(getPointsBefore(), fresh.points);
+    parts.push(createPart(fresh, before, cameras.points));
     for (const old of parts.slice(0, -MOST_PARTS)) {
       old.dots.remove();
     }
     parts = parts.slice(-MOST_PARTS);
     countAll();
+  }
+
+  // A list of ours came after them. Only the parts with new dots of ours around them are built again, so the others stand still.
+  function giveWay() {
+    const all = parts.length === 0 ? [] : getPointsBefore();
+    let windyBefore = new Float32Array();
+    let hasNews = false;
+    parts = parts.map((part) => {
+      const before = keepNear(all, part.cameras.points);
+      const isSame = before.length === part.before.length;
+      const next = isSame ? part : createPart(part.cameras, before, windyBefore);
+      if (!isSame) {
+        part.dots.remove();
+        hasNews = true;
+      }
+      windyBefore = joinPoints(windyBefore, part.cameras.points);
+      return next;
+    });
+    if (hasNews) {
+      countAll();
+    }
   }
 
   // The places under some points of the window.
@@ -148,8 +177,12 @@ export function createWindyDots(globe, windy, { mayShow, getPointsBefore, addDot
     },
     // True while some of them show, or show as soon as someone is near a dot of theirs.
     hasDots: () => isShown && parts.length > 0,
+    giveWay,
     dots: {
-      setVisible: (isVisible) => parts.forEach(({ dots }) => dots.setVisible(isVisible)),
+      setVisible(next) {
+        isVisible = next;
+        parts.forEach(({ dots }) => dots.setVisible(next));
+      },
       choose: (index, point) => chooseInParts(parts, index, point),
       showSaved(...next) {
         saved = next;

@@ -112,3 +112,20 @@ test("a stopped one stays stopped when the tab comes back", () => {
   expect(video.pause).toHaveBeenCalled();
   expect(video.src).toBeUndefined();
 });
+
+test("in a tab that opened in the background it waits, and plays when someone looks", async () => {
+  page.hidden = true;
+  const onStart = vi.fn();
+  const onFail = vi.fn();
+  createOpenVideo(ADDRESS, () => {}).started.then(onStart, onFail);
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(video.play).not.toHaveBeenCalled();
+  expect(onFail).not.toHaveBeenCalled();
+
+  setHidden(false);
+  expect(video.src).toBe(ADDRESS);
+  video.moveTo(0);
+  video.moveTo(0.2);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(onStart).toHaveBeenCalled();
+});

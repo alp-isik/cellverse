@@ -89,6 +89,20 @@ test("the tour goes round, and stops at the last one that is left", () => {
   expect(list.getNext(teide)).toBe(null);
 });
 
+test("the tour goes on behind a camera that was just taken out, here or in another tab", () => {
+  const list = openList();
+  [kilauea, paranal, teide].forEach(list.toggle);
+  list.toggle(paranal);
+  expect(list.getNext(paranal)).toBe(kilauea);
+  list.putBack(paranal, [teide, paranal, kilauea]);
+  openList().toggle(paranal);
+  list.hearStorage({ key: KEY });
+  expect(list.getNext(paranal)).toBe(kilauea);
+  // Nothing stands behind the last one any more, so the round starts again.
+  list.toggle(kilauea);
+  expect(list.getNext(paranal)).toBe(teide);
+});
+
 test("undo puts cameras back in their old places, in any order", () => {
   const list = openList();
   const order = [teide, paranal, kilauea];

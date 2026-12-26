@@ -103,3 +103,29 @@ test("a worker that stops is an error for all that waits, and the next question 
   workers[1].dispatchEvent(Object.assign(new Event("message"), { data }));
   expect((await again).lights).toBe("the lights");
 });
+
+// An answer that never comes, but ends with its signal, as in a browser.
+const hang = (address, { signal: ending }) =>
+  new Promise((_, reject) => {
+    ending?.addEventListener("abort", () => reject(ending.reason));
+  });
+
+test("a file that never comes is an error after 30 seconds, for our own list too", async () => {
+  const limit = new AbortController();
+  const setLimit = vi.spyOn(AbortSignal, "timeout").mockReturnValue(limit.signal);
+  vi.stubGlobal("fetch", hang);
+  const answers = Promise.allSettled([loadTile(DEEP, signal), loadTile(SEA, signal)]);
+  expect(setLimit).toHaveBeenCalledWith(30_000);
+  limit.abort(new DOMException("Too late", "TimeoutError"));
+  const reasons = (await answers).map(({ reason }) => reason.name);
+  expect(reasons).toEqual(["TimeoutError", "TimeoutError"]);
+  setLimit.mockRestore();
+});
+
+test("a view that moves on still ends its questions at once", async () => {
+  vi.stubGlobal("fetch", hang);
+  const stop = new AbortController();
+  const answer = loadTile(DEEP, stop.signal);
+  stop.abort();
+  await expect(answer).rejects.toMatchObject({ name: "AbortError" });
+});

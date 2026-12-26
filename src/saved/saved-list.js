@@ -16,6 +16,8 @@ function parse(text) {
 export function createSavedList({ getStorage, findCamera, details = null }) {
   const listeners = [];
   let ids = [];
+  // By address of one that was taken out: the addresses that stood behind it.
+  const behindGone = new Map();
   let canKeep = true;
 
   function tryToKeep(act) {
@@ -28,7 +30,16 @@ export function createSavedList({ getStorage, findCamera, details = null }) {
     }
   }
 
-  const read = () => tryToKeep((storage) => (ids = parse(storage.getItem(KEY))));
+  function setIds(next) {
+    ids.forEach((id, i) => {
+      if (!next.includes(id)) {
+        behindGone.set(id, ids.slice(i + 1));
+      }
+    });
+    ids = next;
+  }
+
+  const read = () => tryToKeep((storage) => setIds(parse(storage.getItem(KEY))));
   // The details come first: another tab that hears of the new list finds them there.
   function write() {
     details?.keep(ids);
@@ -48,7 +59,7 @@ export function createSavedList({ getStorage, findCamera, details = null }) {
     toggle({ id }) {
       // Another tab may have changed it.
       read();
-      ids = ids.includes(id) ? ids.filter((one) => one !== id) : [id, ...ids];
+      setIds(ids.includes(id) ? ids.filter((one) => one !== id) : [id, ...ids]);
       write();
       tell();
     },
@@ -58,15 +69,23 @@ export function createSavedList({ getStorage, findCamera, details = null }) {
       const behind = order.slice(order.findIndex((camera) => camera.id === id) + 1);
       const others = ids.filter((one) => one !== id);
       const at = others.findIndex((one) => behind.some((camera) => camera.id === one));
-      ids = others.toSpliced(at === -1 ? others.length : at, 0, id);
+      setIds(others.toSpliced(at === -1 ? others.length : at, 0, id));
       write();
       tell();
     },
-    // The one that the tour shows after this camera, round and round. null: there is no other one.
-    getNext(camera) {
+    // The one that the tour shows after this camera, round and round, also when this one was just taken out. null: there is no other
+    // one. mayPlay(camera): false for one that the tour passes by.
+    getNext(camera, mayPlay = () => true) {
       const cameras = getCameras();
-      const next = cameras[(cameras.indexOf(camera) + 1) % cameras.length] ?? null;
-      return next === camera ? null : next;
+      const behind = behindGone.get(camera?.id) ?? [];
+      const start = cameras.includes(camera)
+        ? cameras.indexOf(camera) + 1
+        : Math.max(
+            0,
+            cameras.findIndex(({ id }) => behind.includes(id)),
+          );
+      const round = [...cameras.slice(start), ...cameras.slice(0, start)];
+      return round.find((one) => one !== camera && mayPlay(one)) ?? null;
     },
     onChange: (listener) => listeners.push(listener),
     // The event "storage": another tab changed something. key: null when it cleared the store. This never writes, or two tabs would
