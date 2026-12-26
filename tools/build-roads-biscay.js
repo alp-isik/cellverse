@@ -68,7 +68,13 @@ const addresses = list.map((camera) => [
 ]);
 const pictures = await readPictures(folder, Object.fromEntries(addresses));
 const working = findWorking(pictures, ({ width }) => width === CARD_WIDTH, true);
-const rows = list.filter((camera) => working.has(getId(camera))).map(toRow);
+// Two entries can share one picture.
+const isFirst = (camera, index) =>
+  index === list.findIndex((other) => getId(other) === getId(camera));
+const rows = list
+  .filter(isFirst)
+  .filter((camera) => working.has(getId(camera)))
+  .map(toRow);
 const kept = keepEachCorner(rows, CAMERAS_OF_THE_WORLD);
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${list.length} cameras to ${fileURLToPath(OUT)}`);
