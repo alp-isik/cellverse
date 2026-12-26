@@ -56,12 +56,15 @@ export function createPointing(globe, { getLists, plus, mark, openCamera, isCalm
   // Only one dot stands out, of all lists.
   function choose(camera) {
     const lists = getDotLists();
-    const point = camera && toSpherePoint(camera.latitude, camera.longitude);
+    // By its address: a list that came again holds the same camera as another object.
+    const places = lists.map(({ cameras }) =>
+      camera === null ? -1 : cameras.all.findIndex(({ id }) => id === camera.id),
+    );
+    const hasDot = places.some((index) => index !== -1);
+    const point = hasDot ? toSpherePoint(camera.latitude, camera.longitude) : null;
     const next = lists.map(({ dots }) => dots);
     told.filter((dots) => !next.includes(dots)).forEach((dots) => dots.choose(-1, null));
-    lists.forEach(({ cameras, dots }) =>
-      dots.choose(camera ? cameras.all.indexOf(camera) : -1, point),
-    );
+    lists.forEach(({ dots }, i) => dots.choose(places[i], point));
     told = next;
   }
 

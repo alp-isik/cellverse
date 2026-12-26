@@ -25,6 +25,8 @@ export const DOT_LOOKS = {
   film: { size: 0.9, share: 0.9 },
   road: { size: 0.75, share: 0.7 },
 };
+// How long a new list takes to come, or to go.
+const COME_MS = 180;
 const NOWHERE = [9, 9, 9];
 
 const VERTEX = `
@@ -32,7 +34,7 @@ in vec3 place;
 in float full, saved, gap, ringGap;
 out vec2 vAt;
 out float vRadius, vDay, vSaved, vShare, vChosen;
-uniform float uPixel, uMost;
+uniform float uPixel, uMost, uOn;
 // Where the chosen dot lies, of this list or of another one. Far away from every dot when there is none.
 uniform vec3 uChosen, uSun;
 uniform int uIndex;
@@ -40,11 +42,11 @@ ${DOT_SIZE}
 void main() {
   vChosen = gl_InstanceID == uIndex ? 1.0 : 0.0;
   vec3 toEye = normalize(cameraPosition - place);
-  float room = getRoom(gap, ringGap) / uPixel;
+  float room = getRoom(gap / uPixel, ringGap / uPixel);
   float away = distance(place, uChosen) / uPixel;
   float alone = getRadius(room, full);
   float beside = getRadiusBeside(alone, away);
-  float share = getShare(room) * uMost * beside / max(0.001, alone) * mix(0.55, 1.0, smoothstep(12.0, 40.0, away));
+  float share = getShare(room) * uMost * uOn * beside / max(0.001, alone) * mix(0.55, 1.0, smoothstep(12.0, 40.0, away));
   vRadius = mix(beside, CHOSEN_RADIUS, vChosen);
   vShare = mix(share, 1.0, vChosen) * smoothstep(0.02, 0.2, dot(place, toEye));
   vSaved = saved * (1.0 - vChosen);
@@ -99,6 +101,8 @@ export function createCameraDots(globe, { all, points }, { dotColor, sun, look, 
     // How long one pixel of the page is on the Earth.
     uPixel: { value: 0 },
     uMost: { value: look.share },
+    // How much of the entire list shows, while it comes or goes.
+    uOn: { value: 0 },
     uChosen: { value: new Vector3(...NOWHERE) },
     uIndex: { value: -1 },
     uSun: { value: sun },
@@ -125,6 +129,17 @@ export function createCameraDots(globe, { all, points }, { dotColor, sun, look, 
     material.uniformsNeedUpdate = true;
   };
   globe.scene.add(mesh);
+
+  // Only new dots, and a list that comes or goes, change with the time.
+  let isOn = true;
+  let lastMs = 0;
+  const endFrames = globe.onFrame((nowMs) => {
+    const { uOn } = uniforms;
+    const step = Math.min(50, nowMs - lastMs) / COME_MS;
+    lastMs = nowMs;
+    uOn.value = isOn ? Math.min(1, uOn.value + step) : Math.max(0, uOn.value - step);
+    return uOn.value !== (isOn ? 1 : 0);
+  });
   globe.requestDraw();
 
   return {
@@ -148,20 +163,29 @@ export function createCameraDots(globe, { all, points }, { dotColor, sun, look, 
       mesh.visible = isVisible;
       globe.requestDraw();
     },
+    // The same, but they come and go softly.
+    setOn(nextIsOn) {
+      isOn = nextIsOn;
+      globe.requestDraw();
+    },
+    // For dots that never come back.
+    remove() {
+      endFrames();
+      globe.scene.remove(mesh);
+      geometry.dispose();
+      material.dispose();
+      globe.requestDraw();
+    },
     // If the camera with this number in the list has a dot, from where we look now.
-    isShown: (index) => hasRoom(getRoom(gaps.array[index], ringGaps.array[index]) / getPixel()),
+    isShown(index) {
+      const pixel = getPixel();
+      return isOn && hasRoom(getRoom(gaps.array[index] / pixel, ringGaps.array[index] / pixel));
+    },
     // The one dot that stands out. index: its number in this list, or -1 when it is in another one. point: where it lies, or null when
     // none stands out.
     choose(index, point) {
       uniforms.uIndex.value = index;
       uniforms.uChosen.value.set(...(point ?? NOWHERE));
-      globe.requestDraw();
-    },
-    // For a list that comes and goes.
-    remove() {
-      globe.scene.remove(mesh);
-      geometry.dispose();
-      material.dispose();
       globe.requestDraw();
     },
   };

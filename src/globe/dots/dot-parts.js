@@ -2,6 +2,15 @@
 // few hundred at a time, each part with dots of its own. They give way to all that came before.
 import { joinPoints } from "../sphere.js";
 
+// Tells each part which dot stands out, and only its own part draws it. parts: a list of { start, cameras, dots }. The rest: as in
+// choose() of createCameraDots().
+export function chooseInParts(parts, index, point) {
+  parts.forEach(({ start, cameras, dots }) => {
+    const isHere = index >= start && index < start + cameras.all.length;
+    dots.choose(isHere ? index - start : -1, point);
+  });
+}
+
 // inFront: the points of the dots that all of these give way to.
 // addDots(cameras, inFront): gives the dots of one part, as createCameraDots() does.
 export function createDotParts(inFront, addDots) {
@@ -13,19 +22,13 @@ export function createDotParts(inFront, addDots) {
   return {
     // cameras: { all, points } of a part, from createCameras().
     add(cameras) {
-      parts.push({ start, count: cameras.all.length, dots: addDots(cameras, before) });
+      parts.push({ start, cameras, dots: addDots(cameras, before) });
       start += cameras.all.length;
       before = joinPoints(before, cameras.points);
     },
     showSaved: (isSaved, savedPoints) => forEach((dots) => dots.showSaved(isSaved, savedPoints)),
     setVisible: (isVisible) => forEach((dots) => dots.setVisible(isVisible)),
-    choose(index, point) {
-      parts.forEach(({ start: first, dots, count }) => {
-        const isHere = index >= first && index < first + count;
-        dots.choose(isHere ? index - first : -1, point);
-      });
-    },
-    remove: () => forEach((dots) => dots.remove()),
+    choose: (index, point) => chooseInParts(parts, index, point),
     isShown(index) {
       const part = parts.findLast((one) => one.start <= index);
       return part.dots.isShown(index - part.start);
