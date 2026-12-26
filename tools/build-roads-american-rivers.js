@@ -8,7 +8,7 @@ import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { readList } from "./road-pictures.js";
-import { APART_AT_LEAST_KM, keepApart, nameTown, writeRows } from "./road-rows.js";
+import { nameTown, pickRows, writeRows } from "./road-rows.js";
 
 const OUT = new URL("../src/cameras/roads/american-rivers.json", import.meta.url);
 const CHOSEN = new URL("../src/cameras/america/cameras.json", import.meta.url);
@@ -83,6 +83,7 @@ const rows = list
     return !NO_VIEW.test(words) && !DEAD.has(camId);
   })
   .map(toRow);
-const kept = keepApart(rows, [...CAMERAS_OF_THE_WORLD, ...chosen], APART_AT_LEAST_KM);
+const views = rows.map((row) => ({ row, way: null }));
+const kept = await pickRows(OUT, views, [...CAMERAS_OF_THE_WORLD, ...chosen]);
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${list.length} cameras to ${fileURLToPath(OUT)}`);

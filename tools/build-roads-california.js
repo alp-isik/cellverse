@@ -1,4 +1,4 @@
-// Makes src/cameras/roads/california.json: one view at each place of the road cameras of California (Caltrans, public domain), for who
+// Makes src/cameras/roads/california.json: the road cameras of California (Caltrans, public domain), for who
 // looks up their own town. It asks nobody: load the 12 lists into the folder first, one time, with the addresses below. About one
 // camera of five sends a white card with "Temporarily Unavailable".
 //
@@ -8,7 +8,7 @@
 import { fileURLToPath } from "node:url";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { findWorking, readList, readPictures } from "./road-pictures.js";
-import { keepMoreInTowns, nameTown, writeRows } from "./road-rows.js";
+import { nameTown, pickRows, writeRows } from "./road-rows.js";
 
 const OUT = new URL("../src/cameras/roads/california.json", import.meta.url);
 const DISTRICTS = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -106,7 +106,7 @@ function nameSpot({ locationName, route }) {
   return isSaid ? place : [road, place].filter(Boolean).join(", ");
 }
 
-function toRow({ id, location, video }) {
+function toView({ id, location, video }) {
   const [latitude, longitude] = [location.latitude, location.longitude].map((degrees) =>
     Number(Number(degrees).toFixed(4)),
   );
@@ -117,8 +117,12 @@ function toRow({ id, location, video }) {
     .replace("Culver city", "Culver City")
     .replace(/^orange$/, "Orange");
   const name = NO_TOWN.test(town) ? nameTown({ latitude, longitude }) : town;
-  const row = [id, name ?? nameRoad(location.route), nameSpot(location), latitude, longitude];
-  return video === null ? row : [...row, video];
+  const spot = nameSpot(location);
+  const row = [id, name ?? nameRoad(location.route), spot, latitude, longitude];
+  return {
+    row: video === null ? row : [...row, video],
+    way: /looking (\w+)/.exec(spot)?.[1] ?? null,
+  };
 }
 
 function toCamera({ cctv: { inService, location, imageData } }) {
@@ -143,14 +147,14 @@ const addresses = Object.fromEntries(cameras.map(({ id, address }) => [id, addre
 const working = findWorking(await readPictures(folder, addresses), isCard);
 // A camera with a live video goes before one that has only the small picture. Three of ten videos do not answer, while their picture
 // works, and the source does not say which.
-const rows = cameras
+const views = cameras
   .filter(({ id }) => working.has(id))
   .toSorted(
     (a, b) =>
       Number(b.video !== null) - Number(a.video !== null) ||
       working.get(b.id).sharp - working.get(a.id).sharp,
   )
-  .map(toRow);
-const kept = keepMoreInTowns(rows, CAMERAS_OF_THE_WORLD);
+  .map(toView);
+const kept = await pickRows(OUT, views, CAMERAS_OF_THE_WORLD);
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${list.length} cameras to ${fileURLToPath(OUT)}`);

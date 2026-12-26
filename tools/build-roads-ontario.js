@@ -10,7 +10,7 @@ import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { findWorking, readList, readPictures } from "./road-pictures.js";
-import { APART_AT_LEAST_KM, keepApart, nameTown, writeRows } from "./road-rows.js";
+import { nameTown, pickRows, writeRows } from "./road-rows.js";
 
 const OUT = new URL("../src/cameras/roads/ontario.json", import.meta.url);
 
@@ -42,6 +42,7 @@ const rows = cameras.filter(({ Id }) => working.has(Id) && !still.has(Id)).map(t
 const ofToronto = JSON.parse(await fs.readFile(TORONTO, "utf8")).map(
   ([, , , latitude, longitude]) => ({ latitude, longitude }),
 );
-const kept = keepApart(rows, [...CAMERAS_OF_THE_WORLD, ...ofToronto], APART_AT_LEAST_KM);
+const views = rows.map((row) => ({ row, way: null }));
+const kept = await pickRows(OUT, views, [...CAMERAS_OF_THE_WORLD, ...ofToronto]);
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${features.length} cameras to ${fileURLToPath(OUT)}`);

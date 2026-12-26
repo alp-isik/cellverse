@@ -7,7 +7,7 @@
 import { fileURLToPath } from "node:url";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { findWorking, readList, readPictures } from "./road-pictures.js";
-import { APART_AT_LEAST_KM, keepApart, nameTown, writeRows } from "./road-rows.js";
+import { nameTown, pickRows, writeRows } from "./road-rows.js";
 
 const OUT = new URL("../src/cameras/roads/ohio.json", import.meta.url);
 // The map also shows some cameras of Kentucky, and they stand on another server.
@@ -32,10 +32,7 @@ const cameras = list.filter(({ Cameras }) => PICTURE.test(Cameras[0]?.LargeURL))
 const rows = cameras.map(toRow);
 const addresses = Object.fromEntries(rows.map(([id]) => [id, FOLDER + encodeURI(id)]));
 const working = findWorking(await readPictures(folder, addresses));
-const kept = keepApart(
-  rows.filter(([id]) => working.has(id)),
-  CAMERAS_OF_THE_WORLD,
-  APART_AT_LEAST_KM,
-);
+const views = rows.filter(([id]) => working.has(id)).map((row) => ({ row, way: null }));
+const kept = await pickRows(OUT, views, CAMERAS_OF_THE_WORLD);
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${list.length} cameras to ${fileURLToPath(OUT)}`);

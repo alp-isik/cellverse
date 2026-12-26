@@ -7,7 +7,7 @@
 import { fileURLToPath } from "node:url";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { findWorking, readList, readPictures } from "./road-pictures.js";
-import { APART_IN_STREETS_KM, keepApart, nameTown, writeRows } from "./road-rows.js";
+import { APART_IN_STREETS_KM, nameTown, pickRows, writeRows } from "./road-rows.js";
 
 const OUT = new URL("../src/cameras/roads/brenner.json", import.meta.url);
 // "TVCC attualmente non disponibile" is white and orange. No road is so bright at night.
@@ -28,6 +28,7 @@ function toRow(camera) {
 }
 
 const rows = list.filter((camera) => working.has(getId(camera))).map(toRow);
-const kept = keepApart(rows, CAMERAS_OF_THE_WORLD, APART_IN_STREETS_KM);
+const views = rows.map((row) => ({ row, way: null }));
+const kept = await pickRows(OUT, views, CAMERAS_OF_THE_WORLD, APART_IN_STREETS_KM);
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${list.length} cameras to ${fileURLToPath(OUT)}`);

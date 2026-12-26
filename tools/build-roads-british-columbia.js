@@ -1,4 +1,4 @@
-// Makes src/cameras/roads/british-columbia.json: one view at each place of the road cameras of DriveBC (Open Government Licence -
+// Makes src/cameras/roads/british-columbia.json: the road cameras of DriveBC (Open Government Licence -
 // British Columbia), for who looks up their own town. It asks nobody: load both lists into the folder first, one time.
 //
 //   node tools/build-roads-british-columbia.js <folder>
@@ -9,7 +9,7 @@ import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { findWorking, readList, readPictures } from "./road-pictures.js";
-import { keepMoreInTowns, nameTown, writeRows } from "./road-rows.js";
+import { nameTown, pickRows, writeRows } from "./road-rows.js";
 
 const OUT = new URL("../src/cameras/roads/british-columbia.json", import.meta.url);
 const DAY_MS = 24 * 3600 * 1000;
@@ -62,7 +62,7 @@ const nameSpot = (name) =>
     .replace(/ (north|south|east|west)(bound|ound)?$/i, "")
     .replace(/\bHwy\b/g, "Highway");
 
-function toRow({ id, camName, caption, highway_number: highway, orientation, ...camera }) {
+function toView({ id, camName, caption, highway_number: highway, orientation, ...camera }) {
   const [latitude, longitude] = [camera.latitude, camera.longitude].map((degrees) =>
     Number(Number(degrees).toFixed(4)),
   );
@@ -72,7 +72,7 @@ function toRow({ id, camName, caption, highway_number: highway, orientation, ...
   const way = /looking (?:at|toward)/i.test(caption) ? "" : ` looking ${WAYS[orientation]}`;
   const isSaid = place === town || place.toLowerCase().includes(road.toLowerCase());
   const spot = place === town ? `${road}${way}` : `${place}${isSaid ? "" : `, ${road}`}${way}`;
-  return [id, town, spot, latitude, longitude];
+  return { row: [id, town, spot, latitude, longitude], way: orientation };
 }
 
 const folder = process.argv[2];
@@ -91,12 +91,12 @@ const addresses = cameras.map(({ id }) => [id, `https://www.drivebc.ca/images/${
 const working = findWorking(await readPictures(folder, Object.fromEntries(addresses)));
 const getOrder = ({ id, caption }) =>
   WATER_VIEWS.includes(id) ? 0 : SIDE_VIEW.test(caption) ? 2 : 1;
-const rows = cameras
+const views = cameras
   .filter(({ id }) => working.has(id) && !BAD_VIEWS.includes(id))
   .toSorted(
     (a, b) => getOrder(a) - getOrder(b) || working.get(b.id).sharp - working.get(a.id).sharp,
   )
-  .map(toRow);
-const kept = keepMoreInTowns(rows, CAMERAS_OF_THE_WORLD);
+  .map(toView);
+const kept = await pickRows(OUT, views, CAMERAS_OF_THE_WORLD);
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${list.length} cameras to ${fileURLToPath(OUT)}`);

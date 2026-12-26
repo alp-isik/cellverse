@@ -1,4 +1,4 @@
-// Makes src/cameras/roads/iowa.json: one view at each place of the road cameras of the Iowa Department of Transportation (CC0), for who
+// Makes src/cameras/roads/iowa.json: the road cameras of the Iowa Department of Transportation (CC0), for who
 // looks up their own town. It asks nobody: load the list into the folder first, one time, with the address below.
 //
 //   node tools/build-roads-iowa.js <folder>
@@ -8,7 +8,7 @@
 import { fileURLToPath } from "node:url";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { findWorking, readList, readPictures } from "./road-pictures.js";
-import { keepMoreInTowns, nameTown, writeRows } from "./road-rows.js";
+import { nameTown, pickRows, writeRows } from "./road-rows.js";
 
 const OUT = new URL("../src/cameras/roads/iowa.json", import.meta.url);
 const PICTURES = "https://atmsqf.iowadot.gov/snapshots/public/";
@@ -190,6 +190,7 @@ const rows = stations
   .filter((view) => view && getPicture(view))
   .toSorted((a, b) => getPicture(b).sharp - getPicture(a).sharp)
   .map(toRow);
-const kept = keepMoreInTowns(rows, CAMERAS_OF_THE_WORLD);
+const views = rows.map((row) => ({ row, way: null }));
+const kept = await pickRows(OUT, views, CAMERAS_OF_THE_WORLD);
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${features.length} cameras to ${fileURLToPath(OUT)}`);

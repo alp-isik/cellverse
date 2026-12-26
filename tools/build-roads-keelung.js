@@ -7,7 +7,7 @@
 import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
-import { APART_AT_LEAST_KM, keepApart, writeRows } from "./road-rows.js";
+import { pickRows, writeRows } from "./road-rows.js";
 
 const OUT = new URL("../src/cameras/roads/keelung.json", import.meta.url);
 // The list has its streets only in Chinese. A camera with no words here stays out: it did not answer, or stands next to another one.
@@ -71,6 +71,7 @@ const rows = lines
     return [id, "Keelung", SPOTS[id], latitude, longitude];
   })
   .filter(([, , spot]) => spot);
-const kept = keepApart(rows, CAMERAS_OF_THE_WORLD, APART_AT_LEAST_KM);
+const views = rows.map((row) => ({ row, way: null }));
+const kept = await pickRows(OUT, views, CAMERAS_OF_THE_WORLD);
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${lines.length} cameras to ${fileURLToPath(OUT)}`);

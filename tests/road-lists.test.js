@@ -30,13 +30,10 @@ import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { CAMERAS_OF_ICELAND } from "../src/cameras/world/iceland.js";
 import { findNearest, toSpherePoint } from "../src/globe/sphere.js";
 
-const APART_KM = 1.5;
-// The lists of America have more of them in the towns.
-const APART_IN_TOWN_KM = 0.7;
+// From the nearest height two dots closer than this cannot both show.
+const APART_KM = 0.55;
 // A city shows each corner.
 const APART_IN_STREETS_KM = 0.35;
-// The lists that keep every place whose dot has room.
-const APART_AT_LEAST_KM = 0.55;
 const toSpot = ([, , , latitude, longitude]) => ({ latitude, longitude });
 const toPoint = ({ latitude, longitude }) => toSpherePoint(latitude, longitude);
 
@@ -66,7 +63,6 @@ describe.each([
   {
     country: "British Columbia",
     rows: britishColumbia,
-    apartKm: APART_IN_TOWN_KM,
     id: /^\d+$/,
     road: /highway|looking|Road|Ferry/,
     chosen: CAMERAS_OF_THE_WORLD,
@@ -78,7 +74,6 @@ describe.each([
   {
     country: "Iowa",
     rows: iowa,
-    apartKm: APART_IN_TOWN_KM,
     id: /^(metro|rural|rwis)\/[\w-]+\.jpe?g$/,
     road: /, mile \d| at /,
     chosen: CAMERAS_OF_THE_WORLD,
@@ -90,7 +85,6 @@ describe.each([
   {
     country: "Austin",
     rows: austin,
-    apartKm: APART_IN_TOWN_KM,
     id: /^\d+$/,
     road: /^[\w./ -]+$/,
     chosen: CAMERAS_OF_THE_WORLD,
@@ -102,7 +96,6 @@ describe.each([
   {
     country: "California",
     rows: california,
-    apartKm: APART_IN_TOWN_KM,
     id: /^d\d+\/[a-z0-9]+$/,
     road: /^(I|US)-\d|^Highway \d/,
     south: 32.5,
@@ -114,9 +107,8 @@ describe.each([
   {
     country: "Taiwan",
     rows: taiwan,
-    apartKm: APART_IN_TOWN_KM,
     id: /^0[1-8]\/[\w+()-]+$/,
-    road: /^(Highway|Freeway) \d+[A-G]?, km \d+$/,
+    road: /^((Highway|Freeway) \d+[A-G]?, )?km \d+$/,
     south: 21.8,
     north: 25.4,
     west: 119.9,
@@ -127,7 +119,6 @@ describe.each([
     country: "Keelung",
     rows: keelung,
     least: 15,
-    apartKm: APART_AT_LEAST_KM,
     id: /^[0-9a-f]{8}$/,
     road: /Road|Street/,
     south: 25,
@@ -139,7 +130,6 @@ describe.each([
   {
     country: "Toronto",
     rows: toronto,
-    apartKm: APART_IN_TOWN_KM,
     id: /^\d{4}$/,
     road: / at /,
     south: 43.5,
@@ -163,7 +153,6 @@ describe.each([
   {
     country: "Oregon",
     rows: oregon,
-    apartKm: APART_AT_LEAST_KM,
     id: /_pid\d+\.jpg$/i,
     road: /^[\w(].{3,}/,
     south: 41.9,
@@ -175,7 +164,6 @@ describe.each([
   {
     country: "Ohio",
     rows: ohio,
-    apartKm: APART_AT_LEAST_KM,
     id: /^\w+\/[\w. &-]+\.jpg$/i,
     road: /^[A-Z\d].{3,}/,
     south: 38.3,
@@ -187,7 +175,6 @@ describe.each([
   {
     country: "Ontario",
     rows: ontario,
-    apartKm: APART_AT_LEAST_KM,
     id: /^\d+$/,
     road: /^[\w(].{2,}/,
     south: 41.9,
@@ -199,7 +186,6 @@ describe.each([
   {
     country: "the rivers of the United States",
     rows: americanRivers,
-    apartKm: APART_AT_LEAST_KM,
     id: /^[A-Z]{2}_[\w-]+$/,
     road: /^[A-Z\d].{3,}/,
     south: 18.9,
@@ -211,7 +197,6 @@ describe.each([
   {
     country: "Spain",
     rows: spain,
-    apartKm: APART_IN_TOWN_KM,
     id: /^\d+$/,
     road: /^[A-Z][\w.-]+, km \d+$/,
     south: 35.8,
@@ -224,7 +209,6 @@ describe.each([
     country: "Málaga",
     rows: malaga,
     least: 30,
-    apartKm: APART_IN_TOWN_KM,
     id: /^TV-\d+$/,
     road: /^[\p{L}\d]/u,
     south: 36.6,
@@ -236,7 +220,6 @@ describe.each([
   {
     country: "New South Wales",
     rows: newSouthWales,
-    apartKm: APART_IN_TOWN_KM,
     id: /^[\w-]+$/,
     road: /^[\w' /(),-]+$/,
     south: -37.6,
@@ -248,7 +231,6 @@ describe.each([
   {
     country: "Calgary",
     rows: calgary,
-    apartKm: APART_IN_TOWN_KM,
     id: /^\d+$/,
     road: / at /,
     south: 50.8,
