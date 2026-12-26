@@ -46,6 +46,7 @@ beforeEach(async () => {
     elements[id] = {
       children: [],
       dataset: {},
+      classList: { toggle: vi.fn(), remove: vi.fn() },
       inert: false,
       focus: vi.fn(),
       append: vi.fn(),

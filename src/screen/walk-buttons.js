@@ -20,10 +20,13 @@ function formatStep(km) {
   return km < 100 ? `${Math.round(km)} km` : formatKm(km);
 }
 
-// "Bergen, 12 km", and in the same town the spot: "Bygdøy, 2 km".
+// Farther away than this the name of the town says more than the spot.
+const TOWN_KM = 10;
+
+// "Bergen, 300 km", and in the same town the spot: "Bygdøy, 2 km".
 export function describeStep(from, to) {
   const { km } = findNearest(toPoints([to]), from);
-  const name = to.name === from.name ? to.spot : to.name;
+  const name = to.name === from.name || km < TOWN_KM ? to.spot : to.name;
   return `${name}, ${formatStep(km)}`;
 }
 

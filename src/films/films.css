@@ -207,6 +207,11 @@ body.is-in-film {
   translate: 0 -50%;
 }
 
+/* Beside both arrows, so it never lies on the other one. */
+.is-in-film #walk .button {
+  position: static;
+}
+
 /* What the search finds stands beside the film, from the side of the window on. */
 .is-in-film :is(#search-results, #search-message) {
   left: calc(-1 * var(--row) - 0.5rem);
@@ -340,7 +345,7 @@ body.is-in-film {
 }
 
 /* There UTC would leave no room for the name. The clock of the place stays. */
-@media (width <= 50rem) and (width > 30rem) and (aspect-ratio > 1) {
+@media (width <= 60rem) and (width > 30rem) and (aspect-ratio > 1) {
   .is-in-film #utc {
     display: none;
   }
@@ -392,11 +397,6 @@ body.is-in-film {
   .is-in-film #walk {
     grid-area: 1 / 1 / 2 / -1;
     place-self: start end;
-    margin-top: calc((var(--lines) - var(--row)) / 2);
-  }
-
-  .is-in-film #words {
-    padding-right: calc(2 * var(--row) + 1rem);
   }
 
   .is-in-film #title {

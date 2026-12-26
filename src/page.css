@@ -904,7 +904,7 @@ button:focus-visible .tip {
   #walk {
     top: auto;
     right: 0;
-    bottom: calc((var(--words) - var(--row)) / 2);
+    bottom: calc(var(--words) - var(--row));
     left: auto;
   }
 
@@ -912,8 +912,9 @@ button:focus-visible .tip {
     display: none;
   }
 
-  .is-in-camera #words {
-    padding-right: calc(2 * var(--row) + 1rem);
+  /* The line with the clock lies under them, and has the whole width. */
+  .is-in-camera #words :is(#title, #spot, #note) {
+    max-width: calc(100vw - 2 * var(--side) - 2 * var(--row) - 1rem);
   }
 }
 
