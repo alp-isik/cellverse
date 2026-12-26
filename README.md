@@ -1,45 +1,58 @@
 # Meanwhile
 
-A calm window on the entire world, like a screensaver: clean live camera views, a clock and the weather, and nothing in the way.
+A calm window on the entire world: the Earth as it is right now, and over 20,000 open cameras to look through.
 
 **Live:** [meanwhile.isik.no](https://meanwhile.isik.no/)
 
-![The globe of Meanwhile: the Earth with its clouds, day and night, and light blue dots for the cameras](docs/globe.webp)
+![The globe of Meanwhile: the Earth with its clouds, day and night, and blue dots for the cameras](docs/globe.webp)
 
-- The globe shows the Earth as it is now: day and night, the city lights, the snow of the month and the latest clouds.
-- The sun and the moon stand where they really are, and the moon has the phase of this moment. Turn the globe to find them, or press **The sun** or **The moon** in **About**.
-- Each light blue dot is a live camera. Where many stand close, the dots get smaller, and they grow as you come closer. The one that a click or a tap opens has a white ring, with its name next to it. They stand at volcanoes in Hawaii, Alaska, Japan and New Zealand, by the red cliffs of Arizona, on the rivers and in the national parks of the United States, at the telescopes of Chile, above the clouds of Tenerife, in the Alps and the Pyrenees, on Svalbard, at the South Pole, and by the lakes, islands and fells of Finland. More follow.
-- Smaller dots fill the rest of the globe: plain live videos of squares, coasts, railways and ski lifts, and the road cameras of whole countries. A search for a town opens the best view of it, else the nearest of these. Random and the tour go to the live videos of them where something happens, never to the road cameras.
-- Cameras that stand on the same spot share one dot, and its label says how many there are. In the camera the arrows go to these first.
-- Walk from camera to camera: in a camera the two arrows (or the Left and Right keys) go to the nearest one you have not seen, and back. The walk fills the town first, then goes wider.
-- Closer still, more dots come in from the 67,000 webcams of Windy, for the part of the globe in the window. They open in the player of Windy, with the pictures of the last 24 hours.
+![A camera in the app: the red Vermilion Cliffs in Arizona, with the local time and the weather](docs/camera.webp)
+
+Picture in the camera: [PhenoCam Network](https://phenocam.nau.edu/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped, with the words of the app over it.
+
+## What you can do
+
+- **See the Earth of this moment:** day and night, the clouds of yesterday, the city lights, and the sun and the moon where they really are.
+- **Press a dot and be there.** Each light blue dot is a live camera or a fresh photo: a volcano, a harbor, a road on the Arctic Circle, the South Pole.
+- **Walk from camera to camera** with two arrows, first through the town, then wider and wider.
+- **Search** 65,000 places. A place without a camera shows its clock and its weather.
+- **Lean back:** play a tour or save your favorites. After 10 quiet seconds the buttons go away.
+
+## The hard parts
+
+- **The globe stands at once.** A first Earth of only 40 KB shows before the fine one. From near, [2,402 small pieces](src/globe/earth/sharp-ground.js) make it sharp, and they come in for the whole window at once. [How the Earth loads](src/globe/earth/earth.js)
+- **20,779 cameras, and no two dots touch.** Each dot is as large as the [room around it](src/globe/dots/dot-size.js), and the graphics card does that work. [A test](tests/dot-gaps.test.js) checks all real cameras at five heights.
+- **Dead cameras hide themselves, and a broken check cannot empty the globe.** A job looks at all of them once a day. When more than half of a source fails, or more than 5% of everything would go, [it hides nothing new](tools/down-list.js).
+- **The secret key never reaches the browser.** The app has no server, but for [one file of 139 lines](windy/worker.js) that adds the key for the webcams of Windy. It answers two kinds of questions, and only for our own pages.
+
+## Run it and test it
+
+You need Node.js 22 (from 22.12) or 24 and newer. No key and no account.
+
+```bash
+npm install
+npm run dev        # the app with the live cameras
+npm run dev:saved  # the same app with saved answers, and no other host is asked
+npm test           # all tests, they ask no live service
+npm run lint
+npm run build
+```
+
+Built with plain JavaScript modules, [three.js](https://threejs.org/) and Vite, with no framework. Vitest, ESLint and Prettier check it. [What was decided, and why](PLAN.md), and [how it came to be](devlog/README.md).
+
+## More to know
+
+- The dots stand at volcanoes, on coasts, in national parks, in the Alps, at telescopes and at the South Pole, and along the roads of whole countries. Where many stand close, they get smaller, and they grow as you come closer. Cameras on the same spot share one dot, and its label says how many there are.
+- Closer still, more dots come in from the 67,000 webcams of Windy, for the part of the globe in the window. They open in the player of Windy, with the pictures of the last 24 hours. While you work on the app they need a [key of your own](windy/README.md).
+- The live videos come from YouTube, and nothing loads from there before you say yes. No sound, no video and no jump starts by itself.
 - Drag the globe or throw it, and zoom with the wheel or two fingers. It stays sharp down to about 190 km over the ground.
-- The search (the `/` key works everywhere) finds every country and 65,000 places. A place without a camera shows its clock and its weather.
-- The filter at the top right (or the `V` key) shows all, only the cameras, or only the live videos, such as the lava of Kilauea, the harbor of Sydney and a waterhole in the Namib. The videos come from YouTube, and nothing loads from there before you say yes.
-- **Random camera** and **Play tour** go to the best views. No sound, no video and no jump starts by itself.
-- The star at the top right of a camera saves it, only in your browser. On the globe the same star has the number of saved ones and lists them with their picture, the time and the temperature there, and **Play these** makes a tour of them.
-- After 10 quiet seconds the buttons go away, and only the picture stays, with its place and its clock. Move the mouse, and they are back.
-- **About**, at the bottom right, opens beside the Earth: press a line, and the Earth turns to it. It also tells how it came to be, and who made what.
-- Keyboard: the arrow keys turn the globe and walk from camera to camera, `+` and `-` zoom, Enter opens the camera in the middle, `R` a random one, `T` plays the tour, `S` saves the camera, `V` changes to live video, Escape goes back.
-
-## How it is built
-
-Plain JavaScript modules, [three.js](https://threejs.org/) and Vite. No framework, and the browser asks the open services itself. Only the webcams of Windy need a [small server part](windy/README.md), that keeps their key. Vitest, ESLint and Prettier. [What was decided, and why](PLAN.md), and [how it came to be](devlog/README.md).
+- Keyboard: `/` searches, the arrow keys turn the globe and walk from camera to camera, `+` and `-` zoom, Enter opens the camera in the middle, `R` a random one, `T` plays the tour, `S` saves the camera, `V` changes between all, cameras and live videos, Escape goes back.
+- With `npm run dev:saved`, `?at=2026-12-25T21:30Z` shows another moment, `?line=slow` (or `fast`) the wait of a real line, `?broken=pictures` (or `weather`, `clouds`, `deep`, `old`) a service that is down, and `?dots=ff7f9f` another color of the dots.
+- In both, `?view=night` or `?view=62,26,1.9` (latitude, longitude, distance) opens another side of the Earth, and `#rovaniemi-napapiiri` a camera.
 
 ## Your data
 
 No account, no cookie of ours, no counting of visitors. What you save stays in your browser. YouTube gets data only after a yes, and a webcam of Windy loads from windy.com when you open it. **About** in the app says the rest.
-
-## Run it
-
-```bash
-npm install
-npm run dev
-```
-
-`npm run dev:saved` shows the same app with saved answers and blocks every other host. Use it to work on the look, and for pictures: `?at=2026-12-25T21:30Z` shows another moment, `?line=slow` (or `fast`) the wait of a real line, `?broken=pictures` (or `weather`, `clouds`, `deep`, `old`) a service that is down, and `?dots=ff7f9f` another color of the dots.
-
-In both, `?view=night` or `?view=62,26,1.9` (latitude, longitude, distance) opens another side of the Earth, and `#rovaniemi-napapiiri` a camera.
 
 ## Where it all comes from
 
