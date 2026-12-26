@@ -158,6 +158,24 @@ const COUNTRIES = {
       };
     },
   },
+  keelung: {
+    loadRows: () => import("./keelung.json"),
+    box: { south: 25, north: 25.2, west: 121.6, east: 121.9 },
+    getZone: () => "Asia/Taipei",
+    source: {
+      name: "Department of Transportation, Keelung City Government, 2026: CCTV static information",
+      link: "https://data.gov.tw/en/datasets/59458",
+      license: "OGDL 1.0",
+      licenseLink: "https://data.gov.tw/en/license",
+    },
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://cctv.klcg.gov.tw/${id}/snapshot`,
+      isImageOnly: true,
+      // "CCTV under repair".
+      cardWidth: 917,
+    }),
+  },
   toronto: {
     loadRows: () => import("./toronto.json"),
     box: { south: 43.5, north: 43.9, west: -79.7, east: -79.1 },

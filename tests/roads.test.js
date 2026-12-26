@@ -75,7 +75,9 @@ test("only the country of a place is near it", () => {
   expect(near(41.26, -95.94)).toEqual(["iowa"]);
   expect(near(30.27, -97.74)).toEqual(["austin"]);
   expect(near(37.77, -122.42)).toEqual(["california"]);
-  expect(near(25.04, 121.56)).toEqual(["taiwan"]);
+  expect(near(22.63, 120.3)).toEqual(["taiwan"]);
+  // The harbor city next to Taipei has a list of its own.
+  expect(near(25.04, 121.56)).toEqual(["taiwan", "keelung"]);
   expect(near(43.65, -79.38)).toEqual(["toronto"]);
   expect(near(47.56, -52.71)).toEqual(["newfoundland"]);
   expect(near(40.42, -3.7)).toEqual(["spain"]);

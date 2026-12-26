@@ -12,6 +12,7 @@ import malaga from "../src/cameras/roads/malaga.json";
 import newSouthWales from "../src/cameras/roads/new-south-wales.json";
 import spain from "../src/cameras/roads/spain.json";
 import taiwan from "../src/cameras/roads/taiwan.json";
+import keelung from "../src/cameras/roads/keelung.json";
 import toronto from "../src/cameras/roads/toronto.json";
 import newfoundland from "../src/cameras/roads/newfoundland.json";
 import london from "../src/cameras/roads/london.json";
@@ -29,6 +30,8 @@ const APART_KM = 1.5;
 const APART_IN_TOWN_KM = 0.7;
 // A city shows each corner.
 const APART_IN_STREETS_KM = 0.35;
+// The lists that keep every place whose dot has room.
+const APART_AT_LEAST_KM = 0.55;
 const toSpot = ([, , , latitude, longitude]) => ({ latitude, longitude });
 const toPoint = ({ latitude, longitude }) => toSpherePoint(latitude, longitude);
 
@@ -113,6 +116,19 @@ describe.each([
     north: 25.4,
     west: 119.9,
     east: 122.1,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Keelung",
+    rows: keelung,
+    least: 15,
+    apartKm: APART_AT_LEAST_KM,
+    id: /^[0-9a-f]{8}$/,
+    road: /Road|Street/,
+    south: 25,
+    north: 25.2,
+    west: 121.6,
+    east: 121.9,
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {

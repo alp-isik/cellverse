@@ -7,7 +7,7 @@
 import { fileURLToPath } from "node:url";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { findWorking, readList, readPictures } from "./road-pictures.js";
-import { keepEachCorner, writeRows } from "./road-rows.js";
+import { APART_IN_STREETS_KM, keepApart, writeRows } from "./road-rows.js";
 
 const OUT = new URL("../src/cameras/roads/london.json", import.meta.url);
 
@@ -42,6 +42,6 @@ const rows = open
   .map(toRow)
   .filter(([id]) => working.has(id))
   .toSorted((a, b) => getSharp(b) - getSharp(a));
-const kept = keepEachCorner(rows, CAMERAS_OF_THE_WORLD);
+const kept = keepApart(rows, CAMERAS_OF_THE_WORLD, APART_IN_STREETS_KM);
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${list.length} cameras to ${fileURLToPath(OUT)}`);

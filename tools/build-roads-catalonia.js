@@ -8,7 +8,7 @@ import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { findWorking, readPictures } from "./road-pictures.js";
-import { keepEachCorner, nameTown, writeRows } from "./road-rows.js";
+import { APART_IN_STREETS_KM, keepApart, nameTown, writeRows } from "./road-rows.js";
 
 const OUT = new URL("../src/cameras/roads/catalonia.json", import.meta.url);
 // "Imatges no disponibles" is a small file, and "Servei no disponible" a small picture. A real picture has over 100 KB.
@@ -37,6 +37,6 @@ function toRow([, east, north, road, km, id]) {
 }
 
 const rows = list.filter(([, , , , , id]) => working.has(id)).map(toRow);
-const kept = keepEachCorner(rows, CAMERAS_OF_THE_WORLD);
+const kept = keepApart(rows, CAMERAS_OF_THE_WORLD, APART_IN_STREETS_KM);
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${list.length} cameras to ${fileURLToPath(OUT)}`);
