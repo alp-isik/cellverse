@@ -22,6 +22,7 @@ import {
   hasYoutubeYes,
   keepKind,
   readKind,
+  staysWithPictures,
 } from "./films/youtube-yes.js";
 import { DOT_LOOKS, createCameraDots } from "./globe/dots/camera-dots.js";
 import { createDotParts, cutParts, mixParts } from "./globe/dots/dot-parts.js";
@@ -242,7 +243,7 @@ const quietScreen = createQuietScreen({
 
 let howToGo = AT_ONCE;
 let isTourStep = false;
-// A place that shows as soon as the camera is closed.
+// A place that shows as soon as the camera is closed: { entry, inKind }.
 let placeAfter = null;
 // The place that someone searched, when a film stands there. Who says no to YouTube gets a camera with pictures in that place.
 let placeOfFilm = null;
@@ -262,7 +263,6 @@ async function askAboutFilm() {
     return;
   }
   if (!isYes) {
-    walk.leaveFilmsOut();
     // Back to what is still open. Not a new step in the history: the button Back would lead to the question again.
     history.replaceState(null, "", location.pathname + location.search + getHashHere());
   }
@@ -270,6 +270,13 @@ async function askAboutFilm() {
   if (!isYes && place !== null) {
     goToPlace(place, "pictures");
   }
+}
+
+// Gives true for a yes. After a no the walk goes on without the live videos.
+async function askInPlace() {
+  const isYes = await askForYoutube();
+  walk.update();
+  return isYes;
 }
 
 function followAddress() {
@@ -312,7 +319,7 @@ function followAddress() {
       showNote(id === "" ? "" : "There is no camera at this address.");
     }
     if (placeAfter !== null) {
-      showPlace(placeAfter);
+      showPlace(placeAfter.entry, placeAfter.inKind);
     }
   }
   star.show();
@@ -447,7 +454,8 @@ async function chooseKind(nextKind) {
   }
   // Its next step would close the question.
   tour.stop();
-  if (nextKind === "films" && !(await askForYoutube())) {
+  // After a no it shows only their dots, and the first one that someone opens asks.
+  if (nextKind === "films" && !staysWithPictures() && !(await askInPlace())) {
     return;
   }
   keepKind(nextKind);
@@ -488,7 +496,7 @@ function uncoverFilm() {
   }
 }
 
-const kindSwitch = createKindSwitch(chooseKind);
+const kindSwitch = createKindSwitch(chooseKind, windowStep);
 
 // ---------- What fills the globe: the plain live videos and the road cameras ----------
 
@@ -648,11 +656,13 @@ async function findWindyInTown(place) {
 
 // ---------- The search ----------
 
-function showPlace({ place, spot, isCountry }) {
+function showPlace({ place, spot, isCountry }, inKind) {
   const distance = isCountry ? COUNTRY_DISTANCE : PLACE_DISTANCE;
   globe.flyTo({ ...place, distance }, isCalm() ? 0 : FROM_FAR.flightMs);
   mark.putOn(place);
-  const known = [lists, ...lists.more].filter((one) => one.cameras !== null && one !== more.windy);
+  const known = [kinds[inKind], ...getMore(inKind)].filter(
+    (one) => one !== null && one !== more.windy,
+  );
   // The nearest one of all, also when it has no dot from so far.
   const nearest = findNearestOfAll(
     known.map(({ cameras }) => ({ cameras })),
@@ -675,7 +685,10 @@ async function findMoreInTown(place, inKind) {
   return (await Promise.race([findWindyInTown(place), wait])) ?? null;
 }
 
-async function goToPlace(entry, inKind = kind) {
+// Who stays with pictures gets no live video for a town, unless only those show.
+const getSearchKind = () => (kind === "all" && staysWithPictures() ? "pictures" : kind);
+
+async function goToPlace(entry, inKind = getSearchKind()) {
   // Its next step would lead away from the place.
   tour.stop();
   forgetWaitingAddress();
@@ -696,9 +709,9 @@ async function goToPlace(entry, inKind = kind) {
     placeOfFilm = isFilm(camera) ? entry : null;
     goTo(camera, FROM_FAR);
   } else if (cameraView.getCamera() === null) {
-    showPlace(entry);
+    showPlace(entry, inKind);
   } else {
-    placeAfter = entry;
+    placeAfter = { entry, inKind };
     windowStep.goTo("");
   }
 }
@@ -713,6 +726,7 @@ const search = createSearch({
   getLists: () => ({ cameras: getNamed(), places: lists.places }),
   goToCamera: (camera) => goTo(camera, FROM_FAR),
   goToPlace,
+  windowStep,
 });
 
 // ---------- The window About, and the way to what it tells about ----------
@@ -854,7 +868,7 @@ function goToNextSaved() {
 
 // Only live videos: then the press itself asks, one time.
 async function playSaved() {
-  if (savedList.getCameras().every(isFilm) && !(await askForYoutube())) {
+  if (savedList.getCameras().every(isFilm) && !(await askInPlace())) {
     return;
   }
   tour.play(goToNextSaved);

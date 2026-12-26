@@ -113,7 +113,7 @@ export function createSavedPanel({
     panel.show();
     list.querySelector("button")?.focus();
     button.setAttribute("aria-expanded", true);
-    windowStep.open();
+    windowStep.open(close);
   }
 
   // The browser gives the focus back to the button.
@@ -124,7 +124,7 @@ export function createSavedPanel({
     panel.close();
     weather.watch(null);
     button.setAttribute("aria-expanded", false);
-    windowStep.leave();
+    windowStep.leave(close);
   }
 
   button.addEventListener("click", () => (panel.open ? close() : open()));
@@ -161,8 +161,6 @@ export function createSavedPanel({
     }
   }
 
-  // The button Back of the browser.
-  addEventListener("popstate", close);
   savedList.onChange(showAgain);
   return {
     close,

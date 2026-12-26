@@ -1,6 +1,7 @@
 // Before the first film: one sentence says that YouTube gets data. Until the visitor says yes, nothing loads from there.
 const KEY = "meanwhile-youtube";
 const KIND_KEY = "meanwhile-shows";
+const WENT_ON = "went on";
 const dialog = document.getElementById("youtube-question");
 
 // A browser that keeps nothing still works, and asks again the next time.
@@ -23,6 +24,11 @@ function keep(key, value) {
 let hasYes = read(KEY) === "yes";
 export const hasYoutubeYes = () => hasYes;
 
+// Until the page closes: it is kept nowhere, so the next visit may ask again.
+let hasNo = false;
+// The visitor said no, and no yes came after it. Then only who clearly asks for a live video gets the question again.
+export const staysWithPictures = () => hasNo && !hasYes;
+
 // "all", "pictures" or "films": what the visitor chose the last time.
 export function readKind() {
   const kind = read(KIND_KEY);
@@ -43,11 +49,14 @@ export async function askForYoutube() {
   if (dialog.returnValue === "yes") {
     hasYes = true;
     keep(KEY, "yes");
+  } else if (dialog.returnValue !== WENT_ON) {
+    hasNo = true;
   }
   return hasYes;
 }
 
-export const closeYoutubeQuestion = () => dialog.close();
+// The visitor went on to something else, such as with the button Back. That is no answer.
+export const closeYoutubeQuestion = () => dialog.close(WENT_ON);
 
 // The keys of the globe wait while the question is open.
 dialog.addEventListener("keydown", (event) => event.stopPropagation());

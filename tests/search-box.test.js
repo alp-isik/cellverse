@@ -7,6 +7,7 @@ const elements = new Map();
 let lists;
 let goToPlace;
 let search;
+let windowStep;
 
 function makeElement() {
   const element = new EventTarget();
@@ -51,8 +52,9 @@ async function openSearch(nextLists) {
   lists = nextLists;
   lists.places.addMoreNames ??= async () => true;
   goToPlace = vi.fn();
+  windowStep = { open: vi.fn(), leave: vi.fn() };
   const { createSearch } = await import("../src/search/search-box.js");
-  search = createSearch({ getLists: () => nextLists, goToCamera: vi.fn(), goToPlace });
+  search = createSearch({ getLists: () => nextLists, goToCamera: vi.fn(), goToPlace, windowStep });
 }
 
 beforeEach(async () => {
@@ -204,4 +206,24 @@ test("with all small places and many cameras here already, no piece of the first
   await vi.waitFor(() => expect(getResults()).toEqual(["Camera: The port"]));
   // Each entry reads its name two times.
   expect(most).toBeLessThanOrEqual(2 * 7_000);
+});
+
+test("the button Back closes the results, like Escape", () => {
+  get("search-text").blur = vi.fn();
+  const [close] = windowStep.open.mock.calls[0];
+  windowStep.leave.mockClear();
+  close();
+  expect(get("search-text").value).toBe("");
+  expect(get("search-text").blur).toHaveBeenCalled();
+  expect(getResults()).toEqual([]);
+  expect(windowStep.leave).toHaveBeenCalledWith(close);
+});
+
+test("all text of one search is the same step, also without a result, and an empty line gives it back", () => {
+  windowStep.leave.mockClear();
+  ["lisb", "zzzz"].forEach(type);
+  expect(new Set(windowStep.open.mock.calls.flat()).size).toBe(1);
+  expect(windowStep.leave).not.toHaveBeenCalled();
+  type("");
+  expect(windowStep.leave).toHaveBeenCalled();
 });
