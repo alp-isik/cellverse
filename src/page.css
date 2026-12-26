@@ -1184,6 +1184,42 @@ html:not(.shows-deep-land) .for-deep-land,
   }
 }
 
+/* ---------- The words of Windy: in the color of normal text, as long as one of its dots or its player shows ---------- */
+
+.windy-words,
+.windy-words a {
+  color: var(--text);
+}
+
+#windy-picture-credit {
+  margin-right: 0.75rem;
+}
+
+/* They stand in the line of the sun, so nothing moves. */
+body:not(.has-windy) #windy-credit,
+.has-windy:not(.is-in-camera) #sun-place,
+.credits > [hidden] {
+  display: none !important;
+}
+
+.has-windy.is-at-place #utc {
+  translate: none;
+}
+
+/* A phone has no room for UTC in the same line. */
+@media (width <= 60rem) {
+  #windy-credit {
+    order: 0;
+    width: auto;
+  }
+}
+
+@media (width < 28rem) {
+  .has-windy:not(.is-in-camera) #utc {
+    display: none;
+  }
+}
+
 /* ---------- Nobody does anything: only the place with its clock, UTC and the number of cameras stay (quiet-screen.js) ---------- */
 
 #controls,
@@ -1259,6 +1295,11 @@ html:not(.shows-deep-land) .for-deep-land,
 .is-resting,
 .is-resting * {
   cursor: none !important;
+}
+
+/* The dots of Windy stay, and its words with them. */
+.has-windy.is-resting:not(.is-in-camera) :is(#words, #corner > #utc) {
+  translate: none;
 }
 
 /* With less motion nothing glides: it stands at its new place at once, and comes there softly. */

@@ -34,6 +34,18 @@
   }
 }
 
+/* Its pictures have one size, so more pixels would only make its buttons small. */
+#film iframe.is-windy {
+  --sharp: 1;
+}
+
+/* The words of Windy are long: in one line UTC gives its room to what the webcam shows. */
+@media (width >= 90rem) and (width < 120rem) {
+  .is-in-film:has(.is-windy) #utc {
+    display: none;
+  }
+}
+
 /* The strip is one line. What the window has left under the film goes to it, so the line stands in the middle of the dark. */
 body.is-in-film {
   --strip-least: calc(var(--row) + 1.25rem + env(safe-area-inset-bottom));

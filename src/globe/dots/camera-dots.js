@@ -88,6 +88,7 @@ export function createCameraDots(globe, { all, points }, { dotColor, sun, look, 
   const shares = new InstancedBufferAttribute(new Float32Array(all.length), 1);
   shares.setUsage(DynamicDrawUsage);
   geometry.setAttribute("share", shares);
+  let isOn = true;
   // Before the first frame no dot has its room yet.
   let leastGap = Infinity;
   let lastMs = 0;
@@ -117,7 +118,7 @@ export function createCameraDots(globe, { all, points }, { dotColor, sun, look, 
   mesh.renderOrder = 1;
   globe.scene.add(mesh);
 
-  const hasRoom = (i) => gaps[i] > leastGap;
+  const hasRoom = (i) => isOn && gaps[i] > leastGap;
 
   // Gives true while a dot comes or goes.
   function stepShares(ms) {
@@ -135,7 +136,7 @@ export function createCameraDots(globe, { all, points }, { dotColor, sun, look, 
     return isMoving;
   }
 
-  globe.onFrame((nowMs) => {
+  const endFrames = globe.onFrame((nowMs) => {
     const pixel = globe.getDegreesPerPixel() * DEGREES;
     uniforms.uPixel.value = pixel;
     uniforms.uReach.value = REACH * pixel;
@@ -164,6 +165,18 @@ export function createCameraDots(globe, { all, points }, { dotColor, sun, look, 
     setVisible(isVisible) {
       mesh.visible = isVisible;
       globe.requestDraw();
+    },
+    // The same, but they come and go softly.
+    setOn(nextIsOn) {
+      isOn = nextIsOn;
+      globe.requestDraw();
+    },
+    // For dots that never come back.
+    remove() {
+      endFrames();
+      globe.scene.remove(mesh);
+      geometry.dispose();
+      material.dispose();
     },
     // If the camera with this number in the list has a dot, from where we look now.
     isShown: hasRoom,
