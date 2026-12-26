@@ -6,7 +6,11 @@ vi.mock("../src/data/camera-pictures.js", () => ({
   getFullPicture: async () => {},
   getSmallPicture: async () => {},
 }));
-vi.mock("../src/screen/words.js", () => ({ showGlobeWords() {}, showNote() {} }));
+const note = vi.hoisted(() => ({ text: "" }));
+vi.mock("../src/screen/words.js", () => ({
+  showGlobeWords() {},
+  showNote: (text) => (note.text = text),
+}));
 const label = vi.hoisted(() => ({ text: null }));
 vi.mock("../src/screen/place-label.js", () => ({
   hideLabel: () => (label.text = null),
@@ -16,7 +20,12 @@ vi.mock("../src/screen/place-label.js", () => ({
     label.count = here.length;
   },
 }));
-vi.stubGlobal("document", { body: { classList: { contains: () => false } } });
+// The words at the bottom of the window.
+const WORDS = { left: 20, right: 370, top: 700, bottom: 772 };
+vi.stubGlobal("document", {
+  body: { classList: { contains: () => false } },
+  getElementById: () => ({ getBoundingClientRect: () => WORDS }),
+});
 const { createPointing } = await import("../src/screen/pointing.js");
 
 // One degree of the Earth is 10 pixels here, and the point 0, 0 of the window is the place 0, 0.
@@ -27,6 +36,8 @@ let lit;
 let opened;
 let pointing;
 let isShown;
+let lists;
+let flights;
 
 // The dots of a list that write down which one stands out.
 function addList(all) {
@@ -49,7 +60,8 @@ beforeEach(() => {
   lit = new Map();
   opened = [];
   isShown = () => true;
-  const lists = {
+  flights = 0;
+  lists = {
     ...addList([camera("best", 10), camera("far", 90)]),
     places: null,
     more: [
@@ -69,7 +81,7 @@ beforeEach(() => {
     getSteepness: () => 1,
     pick: (x, y) => ({ latitude: -y * PER_PIXEL, longitude: x * PER_PIXEL }),
     getPoint: ({ latitude, longitude }) => ({ x: longitude / PER_PIXEL, y: -latitude / PER_PIXEL }),
-    flyTo: async () => {},
+    flyTo: async () => (flights += 1),
   };
   const plus = { putOn() {} };
   pointing = createPointing(globe, {
@@ -141,4 +153,27 @@ test("after a press the ring stays on that dot, until its camera closes", () => 
   expect(getLit()).toEqual(["best"]);
   pointing.letGo();
   expect(getLit()).toEqual([]);
+});
+
+test("a tap on the words moves no globe, and one beside them does", () => {
+  for (const [x, y] of [
+    [20, 700],
+    [200, 730],
+    [370, 772],
+  ]) {
+    pointing.touch(x, y);
+    expect(label.text).toBe(null);
+    pointing.press(x, y, true);
+  }
+  expect(flights).toBe(0);
+  pointing.press(200, 699, true);
+  expect(flights).toBe(1);
+});
+
+test("where nothing stands, it says what could stand there: a live video only when nothing else shows", () => {
+  pointing.press(500, 500);
+  expect(note.text).toBe("There is no open camera here yet.");
+  Object.assign(lists, addList([{ ...camera("video", 10), youtube: "x" }]), { more: [] });
+  pointing.press(500, 500);
+  expect(note.text).toBe("There is no live video here yet.");
 });

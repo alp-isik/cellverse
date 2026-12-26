@@ -26,6 +26,14 @@ const FLIGHT_MS = 900;
 // Closer to the edge of the Earth the plus lies so flat that nobody sees it, so there the mouse is an arrow already. 1 is the middle.
 const FLATTEST = 0.12;
 
+const words = document.getElementById("words");
+
+// The words let a drag through to the globe. A press on them is a miss of a link, and never for what lies under them.
+function isOnWords(x, y) {
+  const { left, right, top, bottom } = words.getBoundingClientRect();
+  return x >= left && x <= right && y >= top && y <= bottom;
+}
+
 // getLists: gives { cameras, dots, places, more } as far as they have come, else null. more: a list of { cameras, dots }, of
 // the plain live videos and the road cameras.
 export function createPointing(globe, { getLists, plus, mark, openCamera, isCalm }) {
@@ -98,8 +106,11 @@ export function createPointing(globe, { getLists, plus, mark, openCamera, isCalm
     globe.canvas.classList.toggle("is-on-earth", isMouse && place !== null);
   }
 
-  // The place on the Earth under a point, or null beside it.
+  // The place on the Earth under a point, or null beside it and on the words.
   function pick(x, y) {
+    if (isOnWords(x, y)) {
+      return null;
+    }
     const place = globe.pick(x, y);
     return place !== null && globe.getSteepness(place) > FLATTEST ? place : null;
   }
@@ -170,6 +181,9 @@ export function createPointing(globe, { getLists, plus, mark, openCamera, isCalm
   }
 
   function press(x, y, isFinger = false) {
+    if (isOnWords(x, y)) {
+      return;
+    }
     mark.putOn(null);
     const place = globe.pick(x, y);
     const { cameras, places } = getLists();
@@ -189,8 +203,8 @@ export function createPointing(globe, { getLists, plus, mark, openCamera, isCalm
     globe.flyTo({ ...place, distance }, isCalm() ? 0 : FLIGHT_MS);
     const near = places === null ? "here" : `near ${places.findNearest(place).place.name}`;
     showGlobeWords();
-    const nearest = findNearestOfAll(getDotLists(), place).camera;
-    showNote(`There is no ${isFilm(nearest) ? "live video" : "open camera"} ${near} yet.`);
+    const hasOnlyFilms = getDotLists().every((list) => list.cameras.all.every(isFilm));
+    showNote(`There is no ${hasOnlyFilms ? "live video" : "open camera"} ${near} yet.`);
   }
 
   // True while the mouse rests on a dot.
