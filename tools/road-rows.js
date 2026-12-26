@@ -6,6 +6,8 @@ import { DEGREES, EARTH_KM, findNearest, toPoints, toSpherePoint } from "../src/
 // Two cameras of a list stand at least this far apart. From the nearest height of the globe two dots within 0.5 km cannot both show, so
 // a nearer camera could never be pressed. With 0.1 here the nearer ones come in too, and a second view of a spot that looks another way.
 const APART_KM = 0.55;
+// In a list that shows the streets of a city, the next corner is another view.
+const APART_IN_STREETS_KM = 0.35;
 // A town with so many thousand people gives its name to what lies so near. Further out the nearest place does, also a small one.
 const TOWN_THOUSANDS = 5;
 const TOWN_KM = 8;
@@ -56,7 +58,10 @@ export async function pickRows(file, found, inTheApp = [], apartKm = APART_KM) {
     spots.push(spot);
     points.push(...toSpherePoint(row[3], row[4]));
   };
-  for (const { row, way } of [...ofToday, ...others]) {
+  for (const { row, way } of ofToday) {
+    keep(row, { row, way, isFull: false });
+  }
+  for (const { row, way } of others) {
     const spot = findSpot(row);
     if (spot === null) {
       keep(row, { row, way, isFull: false });
@@ -69,6 +74,19 @@ export async function pickRows(file, found, inTheApp = [], apartKm = APART_KM) {
     }
   }
   return spots.filter(({ row }) => row).map(({ row }) => row);
+}
+
+// For the streets of a city: only two cameras on one corner are too near. A list can name one picture twice: the first counts.
+export function keepEachCorner(rows, inTheApp = []) {
+  const points = [...toPoints(inTheApp)];
+  const once = [...new Map(rows.toReversed().map((row) => [row[0], row])).values()].toReversed();
+  return once.filter(([, , , latitude, longitude]) => {
+    const isFree = findNearest(points, { latitude, longitude }).km >= APART_IN_STREETS_KM;
+    if (isFree) {
+      points.push(...toSpherePoint(latitude, longitude));
+    }
+    return isFree;
+  });
 }
 
 // One row on each line, in the order of their numbers, so a change is easy to see.

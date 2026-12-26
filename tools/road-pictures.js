@@ -23,15 +23,15 @@ export async function readPictures(folder, addresses) {
   }
 }
 
-// taken: the time of the newest one says when the look was, so an old folder gives the same list again.
-export function findWorking(pictures, isCard = () => false) {
+// taken: the time of the newest one says when the look was, so an old folder gives the same list again. isNight: the look was at night,
+// so a dark picture or one of fog is fine, and only the notice of its source tells that a camera is dead.
+export function findWorking(pictures, isCard = () => false, isNight = false) {
   const seen = Object.entries(pictures).filter(([, picture]) => picture !== null);
   const newest = Math.max(...seen.map(([, { taken }]) => Date.parse(taken ?? 0)));
   const working = seen.filter(
     ([, picture]) =>
       !isCard(picture) &&
-      picture.bright >= MIN_BRIGHT &&
-      picture.contrast >= MIN_CONTRAST &&
+      (isNight || (picture.bright >= MIN_BRIGHT && picture.contrast >= MIN_CONTRAST)) &&
       (!picture.taken || newest - Date.parse(picture.taken) < DAY_MS),
   );
   return new Map(working);
