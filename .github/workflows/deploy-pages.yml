@@ -1,6 +1,8 @@
 # Builds the app and puts it on GitHub Pages.
 # It runs on every push to main, and when you start it: the Actions tab, "Deploy to GitHub Pages",
-# "Run workflow". A push that changes only docs does not run it. The unit tests run first, so a push with a failing unit test does not go live.
+# "Run workflow". It also runs once a day, to find the cameras and live videos that do not work: tools/check-cameras.js writes them to
+# down.json, and the site hides them. GitHub switches the daily run off when a public repo has no activity for 60 days: the Actions tab
+# switches it on again. A push that changes only docs does not run it. The unit tests run first, so a push with a failing unit test does not go live.
 # Pages needs a public repo (on a private repo it needs a paid plan), and in Settings > Pages,
 # the source must be "GitHub Actions".
 name: Deploy to GitHub Pages
@@ -12,6 +14,8 @@ on:
       - "**.md"
       - "docs/**"
       - "devlog/**"
+  schedule:
+    - cron: "23 4 * * *"
   workflow_dispatch:
 
 # Each job gets only the rights it needs. The build runs npm packages, so it cannot deploy.
@@ -26,7 +30,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 35
     permissions:
       contents: read
       pages: read
@@ -39,7 +43,27 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - uses: actions/configure-pages@v6
+      - id: pages
+        uses: actions/configure-pages@v6
+      # The site always has a down.json: the one of the last check, or an empty one before the first check.
+      - name: Take the last down.json from the site
+        env:
+          SITE: ${{ steps.pages.outputs.base_url }}
+        run: |
+          echo '{"checkedAt":null,"hidden":[],"failing":{}}' > dist/down.json
+          if curl --fail --silent --show-error --location --retry 3 --max-time 60 --output last.json "$SITE/down.json" \
+            && jq --exit-status '.hidden and .failing' last.json > /dev/null; then
+            mv last.json dist/down.json
+          fi
+      # It writes only at its end, so the last file stays when it fails, and a failed check stops no deploy.
+      - name: Check the cameras
+        if: github.event_name != 'push'
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          SITE: ${{ steps.pages.outputs.base_url }}
+          YOUTUBE_KEY: ${{ secrets.YOUTUBE_KEY }}
+        run: node tools/check-cameras.js dist/down.json "$SITE/down.json"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
