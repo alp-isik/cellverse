@@ -11,7 +11,10 @@ const label = vi.hoisted(() => ({ text: null }));
 vi.mock("../src/screen/place-label.js", () => ({
   hideLabel: () => (label.text = null),
   showLabel: (_, text) => (label.text = text),
-  showDotLabel: ({ name }) => (label.text = name),
+  showDotLabel(here, { name }) {
+    label.text = name;
+    label.count = here.length;
+  },
 }));
 vi.stubGlobal("document", { body: { classList: { contains: () => false } } });
 const { createPointing } = await import("../src/screen/pointing.js");
@@ -30,6 +33,7 @@ function addList(all) {
   const cameras = createCameras(all);
   const dots = {
     isShown: (index) => isShown(all[index]),
+    getGap: (index) => all[index].gap ?? 1,
     choose(index) {
       lit.delete(dots);
       if (index !== -1) {
@@ -48,7 +52,14 @@ beforeEach(() => {
   const lists = {
     ...addList([camera("best", 10), camera("far", 90)]),
     places: null,
-    more: [addList([camera("film", 11)]), addList([camera("road", 11.8), camera("small", 13)])],
+    more: [
+      addList([camera("film", 11)]),
+      addList([camera("road", 11.8), camera("small", 13)]),
+      addList([
+        { ...camera("beside", 90.003), gap: 0 },
+        { ...camera("same", 90), gap: 0 },
+      ]),
+    ],
   };
   const globe = {
     canvas: { classList: { toggle() {}, remove() {} } },
@@ -100,6 +111,14 @@ test("a finger reaches farther than the mouse, and opens the one that it showed"
   expect(getLit()).toEqual(["best"]);
   pointing.press(80, 0, true);
   expect(opened).toEqual(["best"]);
+});
+
+test("the label counts the cameras that share its dot", () => {
+  pointing.point(130, 0);
+  expect(label.count).toBe(1);
+  pointing.point(900, 0);
+  expect(label.text).toBe("far");
+  expect(label.count).toBe(3);
 });
 
 test("a finger that drags away lets go of its dot", () => {

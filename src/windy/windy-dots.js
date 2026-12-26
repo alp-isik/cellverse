@@ -1,7 +1,7 @@
 // The dots of the webcams of Windy, for the part of the globe in the window. They come when the view rests, and only from near. Each
 // rest adds the new ones as dots of their own, that give way to all dots before them, so nothing that shows already moves.
 import { createCameras } from "../cameras/cameras.js";
-import { chooseInParts } from "../globe/dots/dot-parts.js";
+import { chooseInParts, findPart } from "../globe/dots/dot-parts.js";
 import { joinPoints } from "../globe/sphere.js";
 import { chooseBoxes } from "./boxes.js";
 
@@ -156,8 +156,12 @@ export function createWindyDots(globe, windy, { mayShow, getPointsBefore, addDot
         parts.forEach(({ dots }) => dots.showSaved(...saved));
       },
       isShown(index) {
-        const part = parts.findLast(({ start }) => start <= index);
-        return part.dots.isShown(index - part.start);
+        const part = findPart(parts, index);
+        return part.dots.isShown(part.index);
+      },
+      getGap(index) {
+        const part = findPart(parts, index);
+        return part.dots.getGap(part.index);
       },
     },
   };

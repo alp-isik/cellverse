@@ -1,10 +1,11 @@
 // The text next to the plus: the place, its time and its temperature. Or next to the dot that a press would open: what it shows.
 import { createWeatherWatch } from "../data/weather.js";
+import { isFilm } from "../films/films.js";
 import { formatTime } from "./clock.js";
 import { createTemperature } from "./temperature.js";
 
 const label = document.getElementById("place-label");
-const [name, time, temperature] = label.querySelectorAll("span");
+const [name, time, temperature, count] = label.querySelectorAll("span");
 // The weather is asked only when the mouse rests, so a way over the globe asks nothing.
 const REST_MS = 250;
 const ROOM = { width: 220, height: 70 };
@@ -66,6 +67,7 @@ export function showLabel(place, text, { x, y }, windowWidth) {
   label.style.transform = `translate(${x}px, ${y}px)`;
   label.classList.add("is-on");
   label.classList.remove("is-for-dot");
+  count.textContent = "";
   // At the right edge of the window the text goes to the other side.
   const isLeft = x > windowWidth - ROOM.width;
   label.classList.toggle("is-left", isLeft);
@@ -98,14 +100,23 @@ export function findLabelSpot({ width, height }, dot, hand, windowSize) {
 
 let labelSize = null;
 
-// camera: the one that a press would open. dot and hand: as in findLabelSpot.
-export function showDotLabel(camera, dot, hand, { width, height, seat }) {
+// "3 cameras here", or nothing for one alone.
+export function describeCamerasHere(here) {
+  const kind = here.every(isFilm) ? "live videos" : "cameras";
+  return here.length > 1 ? `${here.length} ${kind} here` : "";
+}
+
+// here: all cameras of the dot. camera: the one that a press would open. dot and hand: as in findLabelSpot.
+export function showDotLabel(here, camera, dot, hand, { width, height, seat }) {
   const wasForDot = label.classList.contains("is-for-dot");
   label.classList.add("is-on", "is-for-dot");
   label.classList.remove("is-left");
   const text = [camera.name, camera.spot].filter(Boolean).join(" - ");
+  const words = describeCamerasHere(here);
+  const isNewCount = count.textContent !== words;
+  count.textContent = words;
   // The page is asked for the size only when the text is a new one.
-  if (write(camera, text) || !wasForDot) {
+  if (write(camera, text) || isNewCount || !wasForDot) {
     labelSize = { width: label.offsetWidth, height: label.offsetHeight };
   }
   const room = { width: Math.min(width, seat.roomWidth), height };

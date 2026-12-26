@@ -73,18 +73,23 @@ body.is-in-film {
   display: contents;
 }
 
-.is-in-film :is(#top, #controls, #words, #yours, #corner) {
+.is-in-film :is(#top, #controls, #next-here, #words, #yours, #corner) {
   position: relative;
   inset: auto;
   flex-shrink: 0;
 }
 
-.is-in-film #yours {
+/* The arrow stands at the end of the words, so only their free room gets smaller when it comes. */
+.is-in-film #next-here {
   order: 1;
 }
 
-.is-in-film #corner {
+.is-in-film #yours {
   order: 2;
+}
+
+.is-in-film #corner {
+  order: 3;
   display: flex;
   align-items: baseline;
   gap: 1rem;
@@ -194,7 +199,9 @@ body.is-in-film {
   }
 }
 
-.is-in-film #star .tip {
+.is-in-film :is(#star, #next-here) .tip {
+  bottom: auto;
+  left: auto;
   top: 50%;
   right: calc(100% + 0.5rem);
   translate: 0 -50%;
@@ -286,7 +293,7 @@ body.is-in-film {
   }
 
   .is-in-film #search:focus-within ~ .button,
-  .is-in-film:has(#search:focus-within) #words {
+  .is-in-film:has(#search:focus-within) :is(#words, #next-here) {
     visibility: hidden;
   }
 
@@ -296,7 +303,7 @@ body.is-in-film {
   }
 
   .is-in-film #star-word,
-  .is-in-film :is(#controls, #star) .tip {
+  .is-in-film :is(#controls, #star, #next-here) .tip {
     display: none;
   }
 
@@ -371,6 +378,16 @@ body.is-in-film {
     margin: 0;
   }
 
+  .is-in-film #next-here {
+    grid-area: 1 / 1 / 2 / -1;
+    place-self: start end;
+    margin-top: calc((var(--lines) - var(--row)) / 2);
+  }
+
+  .is-in-film #panel:has(#next-here:not([hidden])) #words {
+    padding-right: calc(var(--row) + 0.5rem);
+  }
+
   .is-in-film #title {
     font-size: 1.25rem;
     line-height: 1.5rem;
@@ -423,7 +440,7 @@ body.is-in-film {
     max-height: calc(var(--free) - 0.5rem);
   }
 
-  .is-in-film:has(#search:focus-within) #words {
+  .is-in-film:has(#search:focus-within) :is(#words, #next-here) {
     visibility: visible;
   }
 }
@@ -438,7 +455,7 @@ body.is-in-film {
 /* Lower: while someone types, the words give their room. */
 @media (width <= 30rem) and (height <= 40rem),
   (width <= 60rem) and (height <= 40rem) and (aspect-ratio <= 1) {
-  .is-in-film:has(#search:focus-within) #words {
+  .is-in-film:has(#search:focus-within) :is(#words, #next-here) {
     visibility: hidden;
   }
 

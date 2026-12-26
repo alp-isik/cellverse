@@ -31,7 +31,7 @@ function makeElement() {
     classList: { add() {}, remove() {}, toggle() {} },
     querySelectorAll() {
       if (children.length === 0) {
-        children = [makeElement(), makeElement(), makeElement()];
+        children = Array.from({ length: 4 }, makeElement);
       }
       return [...children];
     },

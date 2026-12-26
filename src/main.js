@@ -43,6 +43,7 @@ import { startGlobeCredit } from "./screen/credits.js";
 import { getLabelBox, updateLabel } from "./screen/place-label.js";
 import { onKey } from "./screen/keys.js";
 import { createKindSwitch } from "./screen/kind-switch.js";
+import { createNextHere } from "./screen/next-here.js";
 import { createPointing } from "./screen/pointing.js";
 import { createQuietScreen } from "./screen/quiet-screen.js";
 import { createSearch } from "./search/search-box.js";
@@ -176,6 +177,11 @@ const savedList = createSavedList({
   findCamera,
 });
 const star = createStar(savedList, cameraView.getCamera);
+const nextHere = createNextHere(document.getElementById("next-here"), {
+  getLists: () => (lists.cameras === null ? [] : [lists, ...lists.more]),
+  getCamera: cameraView.getCamera,
+  goTo: goToNextHere,
+});
 const tour = createTour(document.getElementById("tour"), goToNextOfTour, getStayMs);
 const turn = createTurn(globe, mayTurn);
 // Someone asked for the sun or another thing in "About": the Earth waits, or it would turn it out of the window.
@@ -291,6 +297,7 @@ function followAddress() {
     }
   }
   star.show();
+  nextHere.show();
   placeAfter = null;
   placeOfFilm = null;
   howToGo = FROM_CLICK;
@@ -388,6 +395,7 @@ function showMore() {
   }
   cameraWays.clear();
   pointing.listsHaveChanged();
+  nextHere.show();
   showWindyCredit();
 }
 
@@ -572,6 +580,7 @@ function hearWindyDots() {
   showWindyCredit();
   cameraWays.clear();
   pointing.listsHaveChanged();
+  nextHere.show();
 }
 
 // As long as one of their dots shows, Windy asks for its words.
@@ -702,15 +711,25 @@ function goToRandom() {
   nextCamera.take((camera) => goTo(camera, FROM_FAR));
 }
 
-// The whole tour is one step in the history, so Back leaves it with one press.
+// Takes the place of the camera on the screen, also in the history.
+function goInPlace(camera, how) {
+  howToGo = how;
+  history.replaceState(null, "", `#${camera.id}`);
+  followAddress();
+}
+
+// All cameras of one spot are one step in the history, so Back leaves them with one press.
+function goToNextHere(camera) {
+  goInPlace(camera, FROM_CLICK);
+}
+
+// The whole tour is one step in the history too.
 function showInTour(camera) {
   isTourStep = true;
-  howToGo = FROM_FAR;
   if (cameraView.getCamera() === null) {
-    windowStep.goTo(camera.id);
+    goTo(camera, FROM_FAR);
   } else {
-    history.replaceState(null, "", `#${camera.id}`);
-    followAddress();
+    goInPlace(camera, FROM_FAR);
   }
 }
 
@@ -723,6 +742,7 @@ randomButton.addEventListener("pointerenter", nextCamera.loadFully);
 randomButton.addEventListener("focus", nextCamera.loadFully);
 onKey("r", () => randomButton.click());
 onKey("t", () => document.getElementById("tour").click());
+onKey("n", () => document.getElementById("next-here").click());
 
 // ---------- The saved cameras ----------
 
@@ -732,6 +752,9 @@ function showSavedDots() {
   for (const one of [...Object.values(kinds), ...Object.values(more)]) {
     one?.dots.showSaved(savedList.has, points);
   }
+  // A saved one keeps its dot, and the others beside it share that one.
+  pointing.listsHaveChanged();
+  nextHere.show();
 }
 
 let savedListsTimer;
