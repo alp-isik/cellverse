@@ -150,11 +150,6 @@ async function lookAtHost(cameras) {
   if (hasStopped) {
     return new Map([...seen].filter(([, { isSilent }]) => !isSilent));
   }
-  // A busy source drops a question now and then, so a camera that failed gets a second one. Not when most of them failed.
-  const failed = cameras.filter(({ id }) => seen.get(id)?.problem);
-  if (failed.length <= cameras.length / 2) {
-    await askAll(failed, seen);
-  }
   return seen;
 }
 
@@ -177,6 +172,16 @@ export async function lookAtPictures(cameras) {
   );
   const answers = await Promise.all([...hosts.values()].map(lookAtHost));
   const seen = new Map(answers.flatMap((answer) => [...answer]));
+  // A busy source drops a question now and then, and some take a picture away for a moment when a new one comes. So who failed gets a
+  // second question, after all others. Not when most cameras of the host failed.
+  await Promise.all(
+    [...hosts.values()].map(async (group) => {
+      const failed = group.filter(({ id }) => seen.get(id)?.problem);
+      if (failed.length <= group.length / 2) {
+        await askAll(failed, seen);
+      }
+    }),
+  );
   const notices = findNotices(seen.values());
   return new Map([
     ...[...down].map((id) => [id, "is down, says its source"]),
