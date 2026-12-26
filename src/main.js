@@ -3,6 +3,7 @@
 import { createCameraView } from "./cameras/camera-view.js";
 import counts from "./cameras/counts.json";
 import { createCameras, findNearestOfAll, loadCameras } from "./cameras/cameras.js";
+import { askForDown, countWithoutDown } from "./cameras/down.js";
 import { createNextCamera } from "./cameras/next-camera.js";
 import {
   ROAD_COUNTRY_NAMES,
@@ -95,6 +96,14 @@ const canvas = document.getElementById("globe");
 const randomButton = document.getElementById("random");
 const calmMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const isCalm = () => calmMotion.matches;
+
+// Asked before all else, so the first dots do not wait for it.
+const getDown = askForDown();
+// The addresses that do not work today. Each list leaves them out as it comes in, so nothing else has to know of them.
+let down = new Set();
+const isUp = ({ id }) => !down.has(id);
+// How many work today, of all lists.
+let countsToday = counts;
 
 // Everything here stands on the globe. Without it the page says why, and stops.
 function startGlobe() {
@@ -461,7 +470,7 @@ let moreFilmsLoading = null;
 let areMoreFilmsHere = false;
 
 async function startMoreFilms() {
-  const films = await loadMoreFilms();
+  const films = (await loadMoreFilms()).filter(isUp);
   await addToMore("films", films, "film", kinds.all.cameras.points);
   await addToMore("filmsAlone", films, "film", kinds.films.cameras.points);
   areMoreFilmsHere = true;
@@ -499,7 +508,9 @@ async function startRoads(country) {
   // The live videos keep their place before the roads.
   const [rows] = await Promise.all([loadRoads(country), askMoreFilms()]);
   // The dots of two countries never come in one frame.
-  lastTurn = lastTurn.then(() => addToMore("roads", rows, "road", getPointsBeforeRoads()));
+  lastTurn = lastTurn.then(() =>
+    addToMore("roads", rows.filter(isUp), "road", getPointsBeforeRoads()),
+  );
   await lastTurn;
   roadCountriesHere.add(country);
   showSavedDots();
@@ -681,6 +692,7 @@ function lookAt(what) {
 
 const about = createAbout({
   getCameras: () => kinds.pictures?.cameras.all ?? [],
+  getCounts: () => countsToday,
   lookAt,
   windowStep,
   setCover: (cover) => globe.setCover(cover, isCalm() ? 0 : ASIDE_MS),
@@ -888,13 +900,17 @@ function addDots(cameras, look, inFront) {
 }
 
 async function startCameras() {
-  const pictures = await loadCameras();
+  const [loaded, downToday] = await Promise.all([loadCameras(), getDown()]);
+  down = downToday;
+  countsToday = countWithoutDown(counts, down, loaded.all);
+  const pictures = createCameras(loaded.all.filter(isUp));
+  const films = FILMS.filter(isUp);
   const maySee = (camera) => !isFilm(camera) || hasYoutubeYes();
-  kinds.all = addDots(createCameras([...FILMS, ...pictures.all], maySee), "best");
+  kinds.all = addDots(createCameras([...films, ...pictures.all], maySee), "best");
   kinds.pictures = addDots(pictures, "best");
-  kinds.films = addDots(createCameras(FILMS), "best");
+  kinds.films = addDots(createCameras(films), "best");
   // Of all lists, also of those that come later, so the number never jumps.
-  kindSwitch.showCounts(counts);
+  kindSwitch.showCounts(countsToday);
   showKind(readKind());
   search.listsHaveCome();
   savedPanel.listsHaveCome();

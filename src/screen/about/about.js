@@ -1,7 +1,6 @@
 // The window "About", beside the Earth: what you see on it, how the app came to be, and everybody whose pictures and data are in it.
 // The words stand in about.html.
 import { FILMS } from "../../films/films.js";
-import counts from "../../cameras/counts.json";
 import { getSunPlace } from "../sun-line.js";
 import "./about.css";
 import page from "./about.html?raw";
@@ -31,10 +30,10 @@ function makeSource({ name, link, license, licenseLink }) {
   return item;
 }
 
-// getCameras: gives the list of all cameras, empty until it is here. lookAt: turns the Earth to a thing (data-look), and gives true when
-// a camera must close for it. setCover: hears how much of the window this one covers, { right, bottom } in pixels. windowStep: its step
-// in the history (../window-step.js).
-export function createAbout({ getCameras, lookAt, setCover, windowStep }) {
+// getCameras: gives the list of all cameras, empty until it is here. getCounts: gives how many there are of each kind, also of the
+// lists that come later. lookAt: turns the Earth to a thing (data-look), and gives true when a camera must close for it. setCover: hears
+// how much of the window this one covers, { right, bottom } in pixels. windowStep: its step in the history (../window-step.js).
+export function createAbout({ getCameras, getCounts, lookAt, setCover, windowStep }) {
   document.body.insertAdjacentHTML("beforeend", page);
   const dialog = get("about");
   dialog.querySelectorAll(".for-windy").forEach((part) => (part.hidden = WINDY_SERVICE === ""));
@@ -58,6 +57,7 @@ export function createAbout({ getCameras, lookAt, setCover, windowStep }) {
 
   function showCameras() {
     const cameras = getCameras();
+    const counts = getCounts();
     get("about-count").textContent =
       cameras.length === 0
         ? "Each one is a live camera. Press a dot, and it fills the screen."

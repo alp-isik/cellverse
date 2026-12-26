@@ -1,6 +1,7 @@
 // Where the address leads: the question before the first film with the button Back, and a searched place without the cameras. The parts
 // that draw are left out.
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import counts from "../src/cameras/counts.json";
 
 const parts = vi.hoisted(() => ({ canLoadCameras: true }));
 const nothing = () => {};
@@ -91,13 +92,16 @@ vi.mock("../src/screen/words.js", () => ({
   showGlobeWords() {},
   showNoCameras: () => (parts.saysNoCameras = true),
   showNoGlobe() {},
-  showNote() {},
+  showNote: (note) => (parts.note = note),
   showPlaceWords: (...words) => (parts.placeWords = words),
   updateWords() {},
 }));
 vi.mock("../src/globe/dots/camera-dots.js", () => ({
   DOT_LOOKS: {},
-  createCameraDots: () => ({ setVisible() {}, showSaved() {} }),
+  createCameraDots(_, cameras) {
+    parts.withDot.push(...cameras.all.map(({ id }) => id));
+    return { setVisible() {}, showSaved() {} };
+  },
 }));
 vi.mock("../src/globe/sky/space.js", () => ({ createSpace: () => ({ setTime() {} }) }));
 vi.mock("../src/globe/plus.js", () => ({ createPlus: () => ({ putOn() {} }) }));
@@ -124,7 +128,10 @@ vi.mock("../src/films/film-screen.js", () => ({
 }));
 vi.mock("../src/saved/star.js", () => ({ createStar: () => ({ show() {} }) }));
 vi.mock("../src/saved/saved-panel.js", () => ({
-  createSavedPanel: () => ({ close() {}, listsHaveCome() {}, update() {} }),
+  createSavedPanel({ savedList }) {
+    parts.savedList = savedList;
+    return { close() {}, listsHaveCome() {}, update() {} };
+  },
 }));
 vi.mock("../src/screen/about/about.js", () => ({
   createAbout({ lookAt }) {
@@ -141,7 +148,10 @@ vi.mock("../src/screen/place-label.js", () => ({ getLabelBox: () => null, update
 vi.mock("../src/screen/kind-switch.js", () => ({
   createKindSwitch(chooseKind) {
     parts.chooseKind = chooseKind;
-    return { show: (kind) => (parts.kind = kind), showCounts() {} };
+    return {
+      show: (kind) => (parts.kind = kind),
+      showCounts: (counts) => parts.counts.push(counts),
+    };
   },
 }));
 vi.mock("../src/screen/pointing.js", () => ({
@@ -261,6 +271,12 @@ function makeElement() {
   return element;
 }
 
+const stubDown = (answer) =>
+  vi.stubGlobal("fetch", async (address) => {
+    expect(address).toBe("down.json");
+    return (await answer).clone();
+  });
+
 const getQuestion = () => elements.get("youtube-question");
 const waitABit = () => new Promise((resolve) => setTimeout(resolve, 80));
 async function answer(value) {
@@ -271,6 +287,9 @@ async function answer(value) {
 beforeEach(async () => {
   vi.resetModules();
   Object.assign(parts, {
+    counts: [],
+    withDot: [],
+    note: "",
     canLoadCameras: true,
     camerasWait: null,
     hasNames: false,
@@ -293,6 +312,8 @@ beforeEach(async () => {
   page = new EventTarget();
   makeHistory();
   const get = (id) => elements.get(id) ?? elements.set(id, makeElement()).get(id);
+  // The dev server knows no down.json, and sends the page in its place.
+  stubDown(new Response("<!doctype html>"));
   vi.stubGlobal("document", {
     getElementById: get,
     querySelectorAll: () => [],
@@ -644,4 +665,93 @@ test("a shared link opens a plain live video, and says it when its list does not
   await import("../src/main.js");
   await waitABit();
   expect(parts.saysNoCameras).toBe(true);
+});
+
+describe("the cameras that do not work today", () => {
+  const ALL = ["live-kilauea", "teide", "live-TOWN__-abcd", "road-norway-oslo", "road-iowa-ames"];
+  const hide = (...hidden) => stubDown(Response.json({ hidden, failing: { teide: 1 } }));
+
+  async function loadAll() {
+    vi.stubGlobal("navigator", {});
+    vi.useFakeTimers();
+    try {
+      const start = import("../src/main.js");
+      await vi.advanceTimersByTimeAsync(5000);
+      await start;
+      await vi.advanceTimersByTimeAsync(5000);
+    } finally {
+      vi.useRealTimers();
+    }
+  }
+
+  test("have no dot, in no list, and the others keep theirs", async () => {
+    hide("live-kilauea", "teide", "live-TOWN__-abcd", "road-norway-oslo");
+    await loadAll();
+    const seen = ALL.filter((id) => parts.withDot.includes(id));
+    expect(seen).toEqual(["road-iowa-ames"]);
+    expect(parts.withDot).toContain("live-monterey");
+    expect(parts.withDot).toContain("live-TEIDE_-abcd");
+  });
+
+  test("do not count in the number, that shows one time. What is no address of ours changes nothing", async () => {
+    hide(
+      "live-kilauea",
+      "live-TOWN__-abcd",
+      "teide",
+      "teide",
+      "nowhere",
+      "road-atlantis-1",
+      7,
+      null,
+    );
+    await loadAll();
+    const { all, pictures, films } = counts;
+    expect(parts.counts).toEqual([{ all: all - 3, pictures: pictures - 1, films: films - 2 }]);
+  });
+
+  test.each([
+    ["is not there", () => new Response("", { status: 404 })],
+    ["is a page", () => new Response("<!doctype html>")],
+    ["is cut off", () => new Response('{ "hidden": ["teide"')],
+    ["is null", () => Response.json(null)],
+    ["has no list", () => Response.json({ hidden: "teide" })],
+    ["never comes", () => never],
+  ])("all show when the file %s", async (_, answer) => {
+    stubDown(answer());
+    await loadAll();
+    expect(ALL.filter((id) => !parts.withDot.includes(id))).toEqual([]);
+    expect(parts.counts).toEqual([counts]);
+    expect(console.error).not.toHaveBeenCalled();
+  });
+
+  test.each(["live-kilauea", "teide", "live-TOWN__-abcd", "road-norway-oslo"])(
+    "a link to %s opens the globe with a short line",
+    async (id) => {
+      hide(id);
+      steps = [`#${id}`];
+      await import("../src/main.js");
+      await waitABit();
+      expect(parts.shown).toBeNull();
+      expect(getQuestion().open).toBe(false);
+      expect(parts.note).toBe("There is no camera at this address.");
+      expect(parts.saysNoCameras).toBe(false);
+    },
+  );
+
+  test("a saved one has no row, and is there again when it works", async () => {
+    const saved = ["live-kilauea", "road-norway-oslo", "teide", "live-TOWN__-abcd"];
+    keepSaved(...saved);
+    const getRows = () => parts.savedList.getCameras().map(({ id }) => id);
+    hide("live-kilauea", "road-norway-oslo", "live-TOWN__-abcd");
+    await import("../src/main.js");
+    await waitABit();
+    expect(getRows()).toEqual(["teide"]);
+    expect(parts.savedList.getAddresses()).toEqual(saved);
+
+    hide();
+    vi.resetModules();
+    await import("../src/main.js");
+    await waitABit();
+    expect(getRows()).toEqual(saved);
+  });
 });
