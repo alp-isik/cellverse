@@ -6,8 +6,8 @@ import { findNearest, toPoints, toSpherePoint } from "../src/globe/sphere.js";
 // Two dots closer than this would show one place twice.
 const APART_KM = 1.5;
 const APART_IN_TOWN_KM = 0.7;
-// The other side of a crossing is one place, and the next crossing is another.
-const APART_AT_LEAST_KM = 0.1;
+// Nearer than this two dots cannot both show, also not from the nearest height.
+const APART_AT_LEAST_KM = 0.55;
 // A town with so many thousand people gives its name to what lies so near. Further out the nearest place does, also a small one.
 const TOWN_THOUSANDS = 5;
 const TOWN_KM = 8;
@@ -48,7 +48,7 @@ function takeApart(rows, points, km) {
 export const keepApart = (rows, inTheApp = []) =>
   takeApart(rows, [...toPoints(inTheApp)], APART_KM);
 
-// Keeps every place, also the next crossing.
+// Keeps as many as the globe can show.
 export const keepMost = (rows, inTheApp = []) =>
   takeApart(rows, [...toPoints(inTheApp)], APART_AT_LEAST_KM);
 

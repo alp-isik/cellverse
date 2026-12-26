@@ -76,7 +76,7 @@ test("only the country of a place is near it", () => {
   expect(near(30.27, -97.74)).toEqual(["austin", "american-rivers"]);
   expect(near(37.77, -122.42)).toEqual(["california", "american-rivers"]);
   expect(near(25.04, 121.56)).toEqual(["taiwan"]);
-  expect(near(43.65, -79.38)).toEqual(["toronto", "american-rivers"]);
+  expect(near(43.65, -79.38)).toEqual(["toronto", "ontario", "american-rivers"]);
   expect(near(47.56, -52.71)).toEqual(["newfoundland"]);
   expect(near(38.7, -9.1)).toEqual([]);
   expect(near(61, 9, 550)).toEqual(["norway"]);
@@ -154,6 +154,14 @@ test("Oregon has the time of the Pacific, and its southeast corner the time of I
   for (const place of ["Nevada State Line", "Sweet Home", "Cabbage Hill"]) {
     expect(zoneOf(place)).toBe("America/Los_Angeles");
   }
+});
+
+test("the far west of Ontario has the time of Manitoba", () => {
+  const list = lists[ROAD_COUNTRY_NAMES.indexOf("ontario")];
+  const zoneOf = (town) => list.find(({ name }) => name === town).zone;
+  expect(zoneOf("Kenora")).toBe("America/Winnipeg");
+  expect(zoneOf("Thunder Bay")).toBe("America/Toronto");
+  expect(zoneOf("Kingston")).toBe("America/Toronto");
 });
 
 test("Labrador has the time of the Atlantic, and the island and the south coast have their own", () => {

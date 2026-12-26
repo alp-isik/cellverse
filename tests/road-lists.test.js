@@ -10,6 +10,7 @@ import iceland from "../src/cameras/roads/iceland.json";
 import iowa from "../src/cameras/roads/iowa.json";
 import california from "../src/cameras/roads/california.json";
 import ohio from "../src/cameras/roads/ohio.json";
+import ontario from "../src/cameras/roads/ontario.json";
 import oregon from "../src/cameras/roads/oregon.json";
 import taiwan from "../src/cameras/roads/taiwan.json";
 import toronto from "../src/cameras/roads/toronto.json";
@@ -21,8 +22,8 @@ import { findNearest, toSpherePoint } from "../src/globe/sphere.js";
 const APART_KM = 1.5;
 // The lists of America have more of them in the towns.
 const APART_IN_TOWN_KM = 0.7;
-// The lists that hold every crossing.
-const APART_AT_LEAST_KM = 0.1;
+// The lists that hold as many as the globe can show.
+const APART_AT_LEAST_KM = 0.55;
 const toSpot = ([, , , latitude, longitude]) => ({ latitude, longitude });
 const toPoint = ({ latitude, longitude }) => toSpherePoint(latitude, longitude);
 
@@ -155,6 +156,18 @@ describe.each([
     north: 42.1,
     west: -84.9,
     east: -80.4,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Ontario",
+    rows: ontario,
+    apartKm: APART_AT_LEAST_KM,
+    id: /^\d+$/,
+    road: /^[\w(].{2,}/,
+    south: 41.9,
+    north: 51.6,
+    west: -95.3,
+    east: -74.3,
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {

@@ -30,7 +30,7 @@ def load(address, file):
 
 
 def measure(file):
-    """How wide, how bright, how much light and dark, and how sharp. None when the file is no whole picture."""
+    """How large, how wide, how bright, how much light and dark, and how sharp. None when the file is no whole picture."""
     try:
         picture = Image.open(file).convert('L')
     except OSError:
@@ -40,6 +40,7 @@ def measure(file):
     light = ImageStat.Stat(picture)
     edges = ImageStat.Stat(picture.filter(ImageFilter.FIND_EDGES))
     return {
+        'bytes': file.stat().st_size,
         'width': width,
         'bright': round(light.mean[0]),
         'contrast': round(light.stddev[0]),

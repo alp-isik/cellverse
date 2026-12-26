@@ -38,6 +38,10 @@ function getZoneOfBritishColumbia({ latitude, longitude }) {
 const getZoneOfNewfoundland = ({ latitude }) =>
   latitude > 52.5 ? "America/Goose_Bay" : "America/St_Johns";
 
+// West of this line Ontario has the time of Manitoba.
+const getZoneOfOntario = ({ longitude }) =>
+  longitude < -90 ? "America/Winnipeg" : "America/Toronto";
+
 // The southeast corner of Oregon has the time of Idaho, but the desert below it does not.
 function getZoneOfOregon({ latitude, longitude }) {
   const isInMalheur = longitude > -118.2 && latitude > 42.45 && latitude < 44.27;
@@ -231,6 +235,22 @@ const COUNTRIES = {
     getPictures: (id) => ({
       smallPicture: null,
       fullPicture: `https://itscameras.dot.state.oh.us/images/${encodeURI(id)}`,
+      isImageOnly: true,
+    }),
+  },
+  ontario: {
+    loadRows: () => import("./ontario.json"),
+    box: { south: 41.9, north: 51.5, west: -95.2, east: -74.4 },
+    getZone: getZoneOfOntario,
+    source: {
+      name: "Ontario 511. Contains information licensed under the Open Government Licence – Ontario",
+      link: "https://511on.ca/",
+      license: "OGL - Ontario",
+      licenseLink: "https://www.ontario.ca/page/open-government-licence-ontario",
+    },
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://511on.ca/map/Cctv/${id}`,
       isImageOnly: true,
     }),
   },
