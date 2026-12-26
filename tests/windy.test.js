@@ -223,7 +223,7 @@ test("of a saved webcam only its number, its name and its place are kept, and it
 });
 
 test("a webcam that is gone gives null, and a broken store changes nothing", async () => {
-  const { windy } = startApp('[["x"],3,[1,"A",null,2]]');
+  const { windy } = startApp('[["x"],3,[1,"A"],[1,"A",null,2]]');
   expect(windy.find("windy-1")).toBeNull();
   vi.stubGlobal("fetch", async () => answer(null, 404));
   expect(await windy.askWebcam("windy-1")).toBeNull();
