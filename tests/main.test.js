@@ -791,41 +791,33 @@ describe('"Play these" and live videos', () => {
     parts.playSaved();
   };
 
-  test("after a no the tour goes on with the pictures, round and round, and never asks again", async () => {
-    await play("teide", "live-kilauea", "road-norway-oslo");
-    expect(parts.shown).toBe(CAMERA);
-    parts.goToNext();
-    expect(getQuestion().open).toBe(true);
-    await answer("no");
-    expect(parts.shown).toBe(CAMERA);
-    for (const id of ["road-norway-oslo", "teide", "road-norway-oslo"]) {
-      parts.goToNext();
+  test("the tour passes by the live videos until there is a yes, and never asks on its way", async () => {
+    await play("live-kilauea", "teide", "live-monterey", "road-norway-oslo");
+    for (const id of ["teide", "road-norway-oslo", "teide"]) {
       await waitABit();
       expect(getQuestion().open).toBe(false);
       expect(parts.shown.id).toBe(id);
+      parts.goToNext();
     }
     expect(parts.isTourOn).toBe(true);
   });
 
-  test("a no at the first one leads to the first picture", async () => {
-    await play("live-kilauea", "teide");
-    await answer("no");
-    expect(parts.shown).toBe(CAMERA);
-    expect(parts.isTourOn).toBe(true);
-  });
-
-  test("a no stops the tour when nothing else is saved", async () => {
+  test("with only live videos the press asks one time, and after a no nothing plays", async () => {
     await play("live-kilauea", "live-monterey");
+    expect(getQuestion().open).toBe(true);
+    expect(parts.isTourOn).toBe(false);
     await answer("no");
+    expect(getQuestion().open).toBe(false);
     expect(parts.shown).toBeNull();
     expect(parts.isTourOn).toBe(false);
   });
 
-  test("after a yes the live video is a stop of the tour", async () => {
-    await play("teide", "live-kilauea");
-    parts.goToNext();
+  test("with only live videos the tour plays them after a yes", async () => {
+    await play("live-kilauea", "live-monterey");
     await answer("yes");
     expect(parts.shown.id).toBe("live-kilauea");
+    parts.goToNext();
+    expect(parts.shown.id).toBe("live-monterey");
     expect(parts.isTourOn).toBe(true);
   });
 });

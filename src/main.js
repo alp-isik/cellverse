@@ -261,10 +261,7 @@ async function askAboutFilm() {
   if (mine !== addressCount) {
     return;
   }
-  // Only the tour of the saved ones asks. It goes on after the answer, and after a no without the live videos.
-  isTourStep = tour.isOn();
   if (!isYes) {
-    hasTourNoFilms = true;
     walk.leaveFilmsOut();
     // Back to what is still open. Not a new step in the history: the button Back would lead to the question again.
     history.replaceState(null, "", location.pathname + location.search + getHashHere());
@@ -272,8 +269,6 @@ async function askAboutFilm() {
   followAddress();
   if (!isYes && place !== null) {
     goToPlace(place, "pictures");
-  } else if (!isYes && tour.isOn() && cameraView.getCamera() === null) {
-    tour.skip();
   }
 }
 
@@ -843,9 +838,8 @@ async function askSavedLists() {
   }
 }
 
-// Who said no to YouTube is not asked again in the same tour.
-let hasTourNoFilms = false;
-const isInTour = (camera) => !hasTourNoFilms || !isFilm(camera) || hasYoutubeYes();
+// Nobody may be there to answer the question about YouTube, so the tour passes by the live videos until the visitor said yes.
+const isInTour = (camera) => !isFilm(camera) || hasYoutubeYes();
 
 function goToNextSaved() {
   const camera = savedList.getNext(cameraView.getCamera(), isInTour);
@@ -858,8 +852,11 @@ function goToNextSaved() {
   }
 }
 
-function playSaved() {
-  hasTourNoFilms = false;
+// Only live videos: then the press itself asks, one time.
+async function playSaved() {
+  if (savedList.getCameras().every(isFilm) && !(await askForYoutube())) {
+    return;
+  }
   tour.play(goToNextSaved);
 }
 
