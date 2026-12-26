@@ -57,6 +57,8 @@ function readSpot(title, city) {
 export function createWindy({ service, getZone, getStorage }) {
   // By address, all webcams that somebody saw or saved.
   const known = new Map();
+  // The addresses that Windy does not have any more. A saved one keeps its row, in case it comes back.
+  const gone = new Set();
   // By path: { atMs, answer } of the last minutes.
   const kept = new Map();
 
@@ -92,20 +94,28 @@ export function createWindy({ service, getZone, getStorage }) {
     return known.get(address);
   }
 
-  function readSaved() {
+  const isRow = (row) =>
+    Array.isArray(row) && isWindyAddress(START + row[0]) && [row[2], row[3]].every(Number.isFinite);
+
+  function readRows() {
     try {
       const saved = JSON.parse(getStorage().getItem(SAVED_KEY));
-      return Array.isArray(saved) ? saved.filter(Array.isArray) : [];
+      return Array.isArray(saved) ? saved.filter(isRow) : [];
     } catch {
       return [];
     }
   }
 
-  for (const [id, name, latitude, longitude] of readSaved()) {
-    if (isWindyAddress(START + id) && [latitude, longitude].every(Number.isFinite)) {
-      add({ id, name: String(name), spot: "", latitude, longitude });
+  // Another tab may have saved some that this one never saw.
+  function readSaved() {
+    for (const [id, name, latitude, longitude] of readRows()) {
+      if (!gone.has(START + id)) {
+        add({ id, name: String(name), spot: "", latitude, longitude });
+      }
     }
   }
+
+  readSaved();
 
   return {
     isOn: service !== "",
@@ -131,20 +141,27 @@ export function createWindy({ service, getZone, getStorage }) {
       const answer = await ask(`/webcams/${address.slice(START.length)}`);
       if (answer === null) {
         known.delete(address);
+        gone.add(address);
         return null;
       }
+      gone.delete(address);
       const { id, title, city, country, latitude, longitude, player } = answer;
       const camera = add({ id, name: joinName(city, country), latitude, longitude });
       camera.spot = readSpot(title, city);
       return { camera, player };
     },
 
+    readSaved,
+
     // Of the saved ones only the number, the name and the place are kept.
     keep(addresses) {
+      const rowsBefore = new Map(readRows().map((row) => [START + row[0], row]));
+      const toRow = ({ windy, name, latitude, longitude }) => [windy, name, latitude, longitude];
       const rows = addresses
-        .map((address) => known.get(address))
-        .filter((camera) => camera !== undefined)
-        .map(({ windy, name, latitude, longitude }) => [windy, name, latitude, longitude]);
+        .map((address) =>
+          known.has(address) ? toRow(known.get(address)) : rowsBefore.get(address),
+        )
+        .filter((row) => row !== undefined);
       try {
         getStorage().setItem(SAVED_KEY, JSON.stringify(rows));
       } catch {
