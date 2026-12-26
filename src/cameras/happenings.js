@@ -108,7 +108,6 @@ const PLACES = {
     "live-venice",
     "live-sydney",
     "hamburg",
-    "kanmon-strait",
     "francois-lake",
     "adams-lake",
     "harrop",
@@ -208,7 +207,6 @@ const PLACES = {
     "shioyasaki",
     "corrubedo",
     "santa-cruz",
-    "reykjanesviti",
     "live-sTn-Fc9cfBo", // Pacifica: Pier and waves, California
     "live-fVa6-zCBR7A", // Monterey: Waves on the rocks of the bay, California
     "live-6djsNqXc-7Q", // Deerfield Beach: Surfers by the pier, Florida
@@ -243,7 +241,6 @@ const PLACES = {
     "satsuma-iojima",
     "meakandake",
     "jigokudani",
-    "whakaari",
     "shishaldin",
     "live-2GdRAtnqAWY", // Volcan de Fuego: Erupting volcano above the clouds, Guatemala
     "live-cNW2nytVkfs", // Alotenango: Volcan de Fuego erupting, Guatemala
