@@ -314,6 +314,13 @@ export function createCameraView(globe, isCalm, films, askWebcam) {
     }
   }
 
+  // A picture is asked again by itself (renew), a player that did not come is not.
+  addEventListener("online", () => {
+    if (camera !== null && hasPlayer(camera) && !films.isPlaying()) {
+      open(camera, { headMs: 0, flightMs: 0, isInPlace });
+    }
+  });
+
   function leave() {
     way += 1;
     camera = null;

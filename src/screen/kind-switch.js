@@ -25,17 +25,28 @@ const STEPS = {
   End: () => LAST,
 };
 
-// choose(kind): the visitor wants to see "all", only the "pictures" of the cameras, or only the "films".
-export function createKindSwitch(choose) {
+// choose(kind): the visitor wants to see "all", only the "pictures" of the cameras, or only the "films". windowStep: the step of the
+// open filter in the history (window-step.js).
+export function createKindSwitch(choose, windowStep) {
   let shown = KINDS[0];
   const counts = {};
 
   const isOpen = () => !options.hidden;
 
   function setOpen(shouldOpen) {
+    if (shouldOpen === isOpen()) {
+      return;
+    }
     options.hidden = !shouldOpen;
     button.setAttribute("aria-expanded", shouldOpen);
+    if (shouldOpen) {
+      windowStep.open(close);
+    } else {
+      windowStep.leave(close);
+    }
   }
+
+  const close = () => setOpen(false);
 
   function open() {
     setOpen(true);
@@ -77,15 +88,14 @@ export function createKindSwitch(choose) {
   // A press outside of it, the focus that goes on, or a camera that opens.
   box.addEventListener("focusout", ({ relatedTarget }) => {
     if (relatedTarget !== null && !box.contains(relatedTarget)) {
-      setOpen(false);
+      close();
     }
   });
   addEventListener("pointerdown", ({ target }) => {
     if (!box.contains(target)) {
-      setOpen(false);
+      close();
     }
   });
-  addEventListener("popstate", () => setOpen(false));
   onKey("v", () => choose(KINDS[(KINDS.indexOf(shown) + 1) % KINDS.length]));
 
   function showWords() {

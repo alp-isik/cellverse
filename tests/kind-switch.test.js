@@ -7,6 +7,7 @@ const elements = new Map();
 let page;
 let choose;
 let filter;
+let windowStep;
 
 const get = (id) => elements.get(id) ?? elements.set(id, makeElement(id)).get(id);
 const isInFilter = ({ id }) => id === "kinds-button" || OPTIONS.includes(id);
@@ -63,7 +64,8 @@ beforeEach(async () => {
   get("kinds-options").hidden = true;
   const { createKindSwitch } = await import("../src/screen/kind-switch.js");
   choose = vi.fn((kind) => filter.show(kind));
-  filter = createKindSwitch(choose);
+  windowStep = { open: vi.fn(), leave: vi.fn() };
+  filter = createKindSwitch(choose, windowStep);
   filter.showCounts(COUNTS);
   filter.show("all");
 });
@@ -152,4 +154,15 @@ test("the V key goes to the next kind without opening", () => {
   });
   expect(seen).toEqual(["Cameras 3,161", "Live videos 1,151", "All 4,312"]);
   expect(isOpen()).toBe(false);
+});
+
+test("the open filter is one step in the history, and the button Back closes it", () => {
+  send(get("globe"), "pointerdown");
+  expect(windowStep.leave).not.toHaveBeenCalled();
+  button().click();
+  expect(windowStep.open).toHaveBeenCalledTimes(1);
+  const [close] = windowStep.open.mock.calls[0];
+  close();
+  expect(isOpen()).toBe(false);
+  expect(windowStep.leave).toHaveBeenCalledWith(close);
 });

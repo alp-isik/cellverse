@@ -27,8 +27,8 @@ const isSameEntry = (a, b) =>
   a.place?.longitude === b.place?.longitude;
 
 // getLists: gives { cameras, places } as far as they have come, else null. cameras: the list of all that it finds. goToCamera(camera), goToPlace(entry): where a result
-// leads.
-export function createSearch({ getLists, goToCamera, goToPlace }) {
+// leads. windowStep: the step of the open results in the history (../screen/window-step.js).
+export function createSearch({ getLists, goToCamera, goToPlace, windowStep }) {
   let placeEntries = [];
   let cameraEntries = [];
   let results = [];
@@ -102,6 +102,12 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
         : "Not found yet: not all names have loaded.";
     message.textContent = isNothing ? answer : "";
     showChosen();
+    // More text in the same search adds no step.
+    if (results.length > 0 || isNothing) {
+      windowStep.open(leave);
+    } else {
+      windowStep.leave(leave);
+    }
   }
 
   // The old ones stay until all new ones are ready. A change meanwhile begins again.
@@ -158,9 +164,13 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
     search();
   }
 
-  function go(entry) {
+  function leave() {
     close();
     text.blur();
+  }
+
+  function go(entry) {
+    leave();
     if (entry.camera === undefined) {
       goToPlace(entry);
     } else {
@@ -188,10 +198,7 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
         go(results[chosen]);
       }
     },
-    Escape: () => {
-      close();
-      text.blur();
-    },
+    Escape: leave,
   };
 
   text.addEventListener("keydown", (event) => {

@@ -3,9 +3,9 @@
 import { createWalk } from "../cameras/walk.js";
 import { getFullPicture } from "../data/camera-pictures.js";
 import { isFilm } from "../films/films.js";
-import { hasYoutubeYes } from "../films/youtube-yes.js";
+import { staysWithPictures } from "../films/youtube-yes.js";
 import { findNearest, toPoints } from "../globe/sphere.js";
-import { formatKm } from "../places/places.js";
+import { formatKm, nameAlone } from "../places/places.js";
 
 const HERE_KM = 0.05;
 
@@ -26,7 +26,7 @@ const TOWN_KM = 10;
 // { name: "Bergen", way: "300 km" }, and in the same town the spot: { name: "Bygdøy", way: "2 km" }.
 function describeStep(from, to) {
   const { km } = findNearest(toPoints([to]), from);
-  const name = to.name === from.name || km < TOWN_KM ? to.spot : to.name;
+  const name = to.name === from.name || km < TOWN_KM ? to.spot : nameAlone(to);
   return { name, way: formatStep(km) };
 }
 
@@ -37,9 +37,8 @@ const loadPicture = (camera) => getFullPicture(camera).catch(() => {});
 export function createWalkButtons({ getLists, getCamera, goTo, isWaiting }) {
   const get = (id) => document.getElementById(id);
   const message = get("walk-message");
-  // Who stays with pictures walks on without the live videos, and is not asked again at each step.
-  let hasNoFilms = false;
-  const walk = createWalk(getLists, (camera) => !hasNoFilms || !isFilm(camera) || hasYoutubeYes());
+  // Who stays with pictures walks on without the live videos, and is not asked again.
+  const walk = createWalk(getLists, (camera) => !isFilm(camera) || !staysWithPictures());
   let ahead = null;
 
   function createArrow(button, labels, step) {
@@ -77,7 +76,7 @@ export function createWalkButtons({ getLists, getCamera, goTo, isWaiting }) {
   );
   const back = createArrow(get("walk-back"), { to: "Back to", none: "The walk starts here" }, -1);
 
-  // When other lists show. On the globe there is no walk, and the keys do nothing.
+  // When other lists show, or after an answer about the live videos. On the globe there is no walk, and the keys do nothing.
   function update() {
     const isInCamera = getCamera() !== null;
     next.show(isInCamera ? walk.findNext() : null);
@@ -88,10 +87,9 @@ export function createWalkButtons({ getLists, getCamera, goTo, isWaiting }) {
   function show() {
     const camera = getCamera();
     const news = walk.arrive(camera);
-    hasNoFilms = hasNoFilms && news !== "new";
     update();
     // The focus stays on the arrow, so a screen reader hears here where it is now.
-    message.textContent = news === "step" ? `${camera.name}: ${camera.spot}` : "";
+    message.textContent = news === "step" ? `${nameAlone(camera)}: ${camera.spot}` : "";
   }
 
   // Who walks gets the next picture before the press, one ahead and only after the one on the screen. Runs each second.
@@ -112,10 +110,5 @@ export function createWalkButtons({ getLists, getCamera, goTo, isWaiting }) {
     }
   }
 
-  function leaveFilmsOut() {
-    hasNoFilms = true;
-    update();
-  }
-
-  return { show, update, loadAhead, leaveFilmsOut };
+  return { show, update, loadAhead };
 }

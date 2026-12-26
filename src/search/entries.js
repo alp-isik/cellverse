@@ -2,6 +2,7 @@
 //   name, detail: the two texts of its line. camera, or place with spot: where it goes, and the line under its name.
 //   key, secondKeys, moreKey, weight: for match.js.
 import { isFilm } from "../films/films.js";
+import { nameAlone } from "../places/places.js";
 import { getCountryName, getOtherNames, nameInText } from "./countries.js";
 import { fold } from "./match.js";
 
@@ -50,7 +51,7 @@ export function renewEntry(entry) {
 export function toCameraEntry(camera) {
   const kind = isFilm(camera) ? "Live video" : "Camera";
   return {
-    name: camera.name,
+    name: nameAlone(camera),
     detail: `${kind}: ${camera.spot}`,
     camera,
     key: fold(camera.name),

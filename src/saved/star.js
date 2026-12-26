@@ -1,4 +1,5 @@
 // The star at the top right of a camera: a click or the S key saves the camera on the screen, or takes it out. A filled star is a saved one.
+import { nameAlone } from "../places/places.js";
 import { onKey } from "../screen/keys.js";
 
 const button = document.getElementById("star");
@@ -19,7 +20,7 @@ export function createStar(savedList, getCamera) {
     const camera = getCamera();
     if (camera !== null) {
       savedList.toggle(camera);
-      message.textContent = `${camera.name} is ${savedList.has(camera) ? "saved" : "not saved any more"}.`;
+      message.textContent = `${nameAlone(camera)} is ${savedList.has(camera) ? "saved" : "not saved any more"}.`;
     }
   }
 

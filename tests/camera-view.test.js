@@ -31,10 +31,12 @@ const elements = {};
 // The frames around the pictures, in the order in which they were made.
 let frames;
 // What the page does when the browser is online again.
-let comeOnline;
+let onlineParts;
+const comeOnline = () => onlineParts.forEach((run) => run());
 let flights;
 let homeDistance;
 let cameraView;
+let films;
 let isCalm;
 
 beforeEach(async () => {
@@ -57,9 +59,8 @@ beforeEach(async () => {
     style: {},
   };
   elements["camera-room"].style = {};
-  vi.stubGlobal("addEventListener", (type, run) => {
-    comeOnline = type === "online" ? run : comeOnline;
-  });
+  onlineParts = [];
+  vi.stubGlobal("addEventListener", (type, run) => type === "online" && onlineParts.push(run));
   frames = [];
   isCalm = false;
   vi.stubGlobal("document", {
@@ -89,7 +90,7 @@ beforeEach(async () => {
     onFrame() {},
     requestDraw() {},
   };
-  const films = { show: vi.fn(), hide: vi.fn(), isWaiting: () => false };
+  films = { show: vi.fn(), hide: vi.fn(), isWaiting: () => false, isPlaying: vi.fn() };
   cameraView = createCameraView(globe, () => isCalm, films);
 });
 
@@ -383,4 +384,18 @@ describe("a camera with an open video", () => {
     expect(video.createOpenVideo).not.toHaveBeenCalled();
     expect(elements.camera.dataset.shows).toBe("full");
   });
+});
+
+test("a live video that did not play starts again with the network, and one that plays goes on", async () => {
+  vi.useFakeTimers();
+  cameraView.open({ ...CAMERA, youtube: "x" }, AT_ONCE);
+  await vi.advanceTimersByTimeAsync(10);
+  expect(films.show).toHaveBeenCalledTimes(1);
+  comeOnline();
+  await vi.advanceTimersByTimeAsync(10);
+  expect(films.show).toHaveBeenCalledTimes(2);
+  films.isPlaying.mockReturnValue(true);
+  comeOnline();
+  await vi.advanceTimersByTimeAsync(10);
+  expect(films.show).toHaveBeenCalledTimes(2);
 });

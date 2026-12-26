@@ -84,9 +84,15 @@ export function createPlaces(big, loadSmall, loadMoreNames) {
 
 // "80 km", and further away "1,900 km".
 export function formatKm(km) {
+  if (km < 10) {
+    return `${Math.round(km)} km`;
+  }
   const step = km < 100 ? 10 : 100;
   return `${(Math.round(km / step) * step).toLocaleString("en")} km`;
 }
+
+// "The Eibsee" where the name stands on its own: a title, a row, a link. In a sentence it is "the Eibsee".
+export const nameAlone = ({ name }) => name.replace(/^the /, "The ");
 
 // "Oslo", "Near Oslo" or "1,900 km from Honolulu".
 export function describeWay({ name }, km) {

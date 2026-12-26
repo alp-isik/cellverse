@@ -1,6 +1,7 @@
 // One row of the list of the saved cameras: its picture, its name, the time and the temperature there, and a star that takes it out. A camera that was taken
 // out keeps its row, dimmed, with "Undo" in place of the star, so nothing jumps under the finger.
 import { getTilePicture } from "../data/camera-pictures.js";
+import { nameAlone } from "../places/places.js";
 import { formatTime } from "../screen/clock.js";
 import { createTemperature } from "../screen/temperature.js";
 
@@ -24,7 +25,7 @@ function makeButton(className, ...children) {
 export function createSavedRow(camera, { open, toggle }) {
   const tile = make("span", "saved-picture");
   const detail = make("span", "saved-detail");
-  const words = make("span", "saved-words", make("span", "", camera.name), detail);
+  const words = make("span", "saved-words", make("span", "", nameAlone(camera)), detail);
   const time = make("span", "saved-time");
   const warmth = make("span", "saved-warmth");
   const now = make("span", "saved-now", time, warmth);

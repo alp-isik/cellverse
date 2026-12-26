@@ -14,6 +14,7 @@ const title = document.getElementById("title");
 export function createFilmScreen({ onNews, onTouch, onShow }) {
   let player = null;
   let isWaiting = false;
+  let isPlaying = false;
   let timer;
 
   function hide() {
@@ -21,6 +22,7 @@ export function createFilmScreen({ onNews, onTouch, onShow }) {
     player?.stop();
     player = null;
     isWaiting = false;
+    isPlaying = false;
     screen.hidden = true;
     document.body.classList.remove("is-in-film");
   }
@@ -31,6 +33,7 @@ export function createFilmScreen({ onNews, onTouch, onShow }) {
     const tell = (news) => {
       clearTimeout(timer);
       isWaiting = false;
+      isPlaying = news === "plays";
       onNews(news);
     };
     player =
@@ -52,5 +55,5 @@ export function createFilmScreen({ onNews, onTouch, onShow }) {
     }
   });
 
-  return { show, hide, isWaiting: () => isWaiting };
+  return { show, hide, isWaiting: () => isWaiting, isPlaying: () => isPlaying };
 }
