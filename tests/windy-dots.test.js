@@ -20,7 +20,9 @@ function createDots() {
     getPointsBefore: () => toPoints(ours),
     onChange() {},
     addDots({ all }, inFront) {
-      const one = { ids: all.map(({ id }) => id), room: inFront.length / 3, isVisible: true };
+      // Two places on a ball of size 1 are never farther apart than 2.
+      const givesWay = inFront(...toPoints(all)) <= 2 ** 2;
+      const one = { ids: all.map(({ id }) => id), givesWay, isVisible: true };
       made.push({ ...one, isThere: true });
       const mine = made.at(-1);
       return {
@@ -77,8 +79,8 @@ test("a dot of ours that comes later gets its room, and only the dots of Windy a
   ours = [{ latitude: 45.8, longitude: 4.81 }];
   windyDots.giveWay();
   expect(made.filter(({ isThere }) => isThere)).toEqual([
-    { ids: ["windy-2"], room: 0, isVisible: false, isThere: true },
-    { ids: ["windy-1"], room: 1, isVisible: false, isThere: true },
+    { ids: ["windy-2"], givesWay: false, isVisible: false, isThere: true },
+    { ids: ["windy-1"], givesWay: true, isVisible: false, isThere: true },
   ]);
   expect(windyDots.cameras.all.map(({ id }) => id)).toEqual(["windy-1", "windy-2"]);
   windyDots.giveWay();

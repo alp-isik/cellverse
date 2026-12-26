@@ -4,9 +4,9 @@ import path from "node:path";
 import { SPOT_KM, findCamerasHere } from "../src/cameras/cameras-here.js";
 import { getRoadPictures } from "../src/cameras/roads/roads.js";
 import { readPlaces } from "../src/places/places.js";
-import { getGaps } from "../src/globe/dots/dot-gaps.js";
+import { createCrowd, getGaps } from "../src/globe/dots/dot-gaps.js";
 import { cutParts, mixParts } from "../src/globe/dots/dot-parts.js";
-import { EARTH_KM, findNearest, joinPoints, toPoints, toSpherePoint } from "../src/globe/sphere.js";
+import { EARTH_KM, findNearest, toPoints, toSpherePoint } from "../src/globe/sphere.js";
 
 // So many cameras share one dot at most: a visitor goes through them one after the other.
 export const MOST_ON_A_SPOT = 6;
@@ -44,11 +44,11 @@ const sortRows = (rows) => mixParts(rows.toSorted(([a], [b]) => a.localeCompare(
 // the rows, a part after the other.
 export function findSpots(inTheApp, rows) {
   const roads = rows.map((row) => ({ id: row[0], ...toPlace(row) }));
-  let before = [];
+  const crowd = createCrowd();
   const lists = [inTheApp, ...cutParts(roads)].map((all) => {
     const points = toPoints(all);
-    const gaps = getGaps(points, new Array(all.length).fill(0), before);
-    before = joinPoints(before, points);
+    const gaps = getGaps(points, new Array(all.length).fill(0), crowd.now());
+    crowd.add(points);
     return { cameras: { all, points }, gaps, dots: { getGap: (index) => gaps[index] } };
   });
   const gaps = lists.slice(1).flatMap(({ gaps }) => [...gaps]);

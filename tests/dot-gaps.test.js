@@ -6,7 +6,7 @@ import { ROAD_COUNTRY_NAMES, loadRoads } from "../src/cameras/roads/roads.js";
 import { FILMS } from "../src/films/films.js";
 import { loadMoreFilms } from "../src/films/more-films.js";
 import { DOT_LOOKS } from "../src/globe/dots/camera-dots.js";
-import { getGaps, getWays } from "../src/globe/dots/dot-gaps.js";
+import { createCrowd, getGaps, getWays } from "../src/globe/dots/dot-gaps.js";
 import { createDotParts } from "../src/globe/dots/dot-parts.js";
 import {
   CHOSEN_RADIUS,
@@ -18,7 +18,7 @@ import {
   getRoom,
 } from "../src/globe/dots/dot-size.js";
 import { LIGHT, RING } from "../src/globe/dots/dot-style.js";
-import { joinPoints, toPoints } from "../src/globe/sphere.js";
+import { toPoints, toSpherePoint } from "../src/globe/sphere.js";
 
 const at = (longitude) => ({ latitude: 0, longitude });
 // On a ball of size 1, places so many degrees apart are so far from each other in a straight line.
@@ -53,6 +53,54 @@ test("two cameras at the same place: one of them has a dot", () => {
   expect([...gaps].sort()).toEqual([0, 9]);
 });
 
+// The nearest dot as the ways to every one of them say it.
+const findLeastWay = (point, others) =>
+  Math.min(...others.map((other) => Math.hypot(...point.map((value, i) => value - other[i]))));
+
+test("a dot finds the nearest one of a crowd, near or far, over the date line and at the poles", () => {
+  // Many around both poles and the date line, side by side in a town, and a few alone in the sea.
+  const near = (latitude, longitude, step) =>
+    Array.from({ length: 40 }, (_, i) => ({
+      latitude: latitude + ((i * 7) % 11) * step,
+      longitude: longitude + ((i * 5) % 13) * step,
+    }));
+  const crowd = [
+    ...near(88.5, 100, 0.13),
+    ...near(-89.9, -20, 0.2),
+    ...near(-17, 179.4, 0.1),
+    ...near(-17, -180, 0.1),
+    ...near(59.9, 10.7, 0.004),
+    { latitude: 0, longitude: -30 },
+  ];
+  const asked = [
+    ...[90, 89.7, -90, -88].flatMap((latitude) =>
+      [-170, 0, 95].map((longitude) => ({ latitude, longitude })),
+    ),
+    ...[179.95, -179.95, 178, -177].map((longitude) => ({ latitude: -16.5, longitude })),
+    ...[10.69, 10.72, 11.5, 14].map((longitude) => ({ latitude: 59.91, longitude })),
+    ...[-29, -31.79, -31.8, -40, 100].map(at),
+  ];
+  const points = toPoints(asked);
+  const others = crowd.map(({ latitude, longitude }) => toSpherePoint(latitude, longitude));
+  asked.forEach(({ latitude, longitude }, i) => {
+    const [gap] = getGaps(
+      points.subarray(i * 3, i * 3 + 3),
+      [0],
+      createCrowd(toPoints(crowd)).now(),
+    );
+    expect(gap).toBeCloseTo(findLeastWay(toSpherePoint(latitude, longitude), others), 6);
+  });
+});
+
+test("dots that come later take no room from the ones that are here", () => {
+  const crowd = createCrowd(toPoints([at(5)]));
+  const early = crowd.now();
+  crowd.add(toPoints([at(1), at(30)]));
+  const points = toPoints([at(0)]);
+  expect(getGaps(points, [0], early)[0]).toBeCloseTo(apart(5), 6);
+  expect(getGaps(points, [0], crowd.now())[0]).toBeCloseTo(apart(1), 6);
+});
+
 // Each dot of the real lists with its gaps and the cameras that share it, one list after the other as in the app. savedStep: every so
 // many is saved.
 async function getRealDots(savedStep) {
@@ -62,14 +110,14 @@ async function getRealDots(savedStep) {
   const looks = [DOT_LOOKS.best, DOT_LOOKS.film, ...ROAD_COUNTRY_NAMES.map(() => DOT_LOOKS.road)];
   const isSaved = (i) => i % savedStep === savedStep - 1;
   const savedPoints = lists.flatMap(({ all }) => [...toPoints(all.filter((_, i) => isSaved(i)))]);
-  let before = [];
+  const crowd = createCrowd();
   const seen = [];
   const dots = lists.flatMap((cameras, list) => {
     const { all, points } = cameras;
     const ranks = all.map(({ isGood }, i) => (isGood ? 1 : 0) + (isSaved(i) ? 2 : 0));
-    const gaps = getGaps(points, ranks, before);
+    const gaps = getGaps(points, ranks, crowd.now());
     const ways = getWays(points, savedPoints);
-    before = joinPoints(before, points);
+    crowd.add(points);
     seen.push({ cameras, dots: { getGap: (index) => gaps[index] } });
     return all.map((camera, i) => ({
       camera,
