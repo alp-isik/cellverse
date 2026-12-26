@@ -1,5 +1,5 @@
-// How far each dot is from every dot that is more important, on a ball of size 1. When dots are drawn only while this gap is large
-// enough on the screen, they never lie on each other, and none of them comes and goes twice on the way in.
+// How far each dot is from every dot that is more important, on a ball of size 1. A dot gets its size from this gap (dot-size.js), so
+// they never lie on each other, and each one only grows on the way in.
 
 // More than any two places on the ball are apart.
 const ALONE = 9;
@@ -41,6 +41,21 @@ export function getGaps(points, ranks, inFront = []) {
   while (next !== -1) {
     isPlaced[next] = 1;
     next = place(points[next * 3], points[next * 3 + 1], points[next * 3 + 2]);
+  }
+  return squares.map(Math.sqrt);
+}
+
+// How far each dot is from the nearest one of some others.
+export function getWays(points, others) {
+  const squares = new Float32Array(points.length / 3).fill(ALONE ** 2);
+  for (let other = 0; other < others.length; other += 3) {
+    for (let i = 0; i < squares.length; i++) {
+      const away =
+        (points[i * 3] - others[other]) ** 2 +
+        (points[i * 3 + 1] - others[other + 1]) ** 2 +
+        (points[i * 3 + 2] - others[other + 2]) ** 2;
+      squares[i] = Math.min(squares[i], away);
+    }
   }
   return squares.map(Math.sqrt);
 }
