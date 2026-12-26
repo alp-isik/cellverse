@@ -873,15 +873,16 @@ async function askSavedLists() {
   }
 }
 
-// Nobody may be there to answer the question about YouTube, so the tour passes by the live videos until the visitor said yes.
-const isInTour = (camera) => !isFilm(camera) || hasYoutubeYes();
+// Nobody may be there to answer the question about YouTube, so a tour and the random camera pass by the live videos until the visitor
+// said yes.
+const mayPlay = (camera) => !isFilm(camera) || hasYoutubeYes();
 
 function goToNextSaved() {
-  const camera = savedList.getNext(cameraView.getCamera(), isInTour);
+  const camera = savedList.getNext(cameraView.getCamera(), mayPlay);
   // The visitor may have taken the others out by now.
   if (camera !== null) {
     showInTour(camera);
-    getFullPicture(savedList.getNext(camera, isInTour) ?? camera).catch(() => {});
+    getFullPicture(savedList.getNext(camera, mayPlay) ?? camera).catch(() => {});
   } else if (cameraView.getCamera() === null) {
     tour.stop();
   }
@@ -890,11 +891,11 @@ function goToNextSaved() {
 // When too few of them may play without the live videos, the press itself asks, one time.
 async function playSaved() {
   const cameras = savedList.getCameras();
-  const playable = cameras.filter(isInTour);
+  const playable = cameras.filter(mayPlay);
   if (playable.length < Math.min(2, cameras.length)) {
     await askInPlace();
   }
-  if (savedList.getNext(cameraView.getCamera(), isInTour) !== null) {
+  if (savedList.getNext(cameraView.getCamera(), mayPlay) !== null) {
     tour.play(goToNextSaved);
   }
 }
@@ -1042,8 +1043,7 @@ async function startCameras() {
   countsToday = countWithoutDown(counts, down, loaded.all);
   const pictures = createCameras(loaded.all.filter(isUp));
   const films = FILMS.filter(isUp);
-  const maySee = (camera) => !isFilm(camera) || hasYoutubeYes();
-  kinds.all = addDots(createCameras([...films, ...pictures.all], maySee), "best");
+  kinds.all = addDots(createCameras([...films, ...pictures.all], mayPlay), "best");
   kinds.pictures = addDots(pictures, "best");
   kinds.films = addDots(createCameras(films), "best");
   // Of all lists, also of those that come later, so the number never jumps.
