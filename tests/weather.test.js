@@ -66,3 +66,28 @@ test("a service that is down gives null, and is asked again the next time", asyn
   answerWith(now(7, 3));
   expect(await weather.getWeatherOfAll([HANKO])).toEqual([{ degrees: 7, words: "cloudy" }]);
 });
+
+test.each([
+  ["no temperature", now(null, 0)],
+  ["no code", now(7, null)],
+  ["a text in place of a number", now("7", 3)],
+  ["no numbers at all", {}],
+  ["an empty list", []],
+  ["more places than were asked for", [now(7, 3), now(8, 3)]],
+])("an answer with %s is no weather, and is asked again the next time", async (_, body) => {
+  answerWith(body);
+  expect(await weather.getWeatherOfAll([HANKO])).toBeNull();
+  answerWith(now(7, 3));
+  expect(await weather.getWeatherOfAll([HANKO])).toEqual([{ degrees: 7, words: "cloudy" }]);
+});
+
+test("without numbers the watch of a place shows no weather", async () => {
+  vi.stubGlobal("document", { hidden: false });
+  for (const body of [now(null, null), []]) {
+    answerWith(body);
+    const show = vi.fn();
+    weather.createWeatherWatch(show).watch(HANKO);
+    await vi.waitFor(() => expect(show).toHaveBeenCalled());
+    expect(show.mock.calls).toEqual([[null]]);
+  }
+});

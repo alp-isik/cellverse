@@ -11,8 +11,9 @@ function parse(text) {
   }
 }
 
-// getStorage: gives the localStorage, and may throw. findCamera(id): gives a camera or null.
-export function createSavedList({ getStorage, findCamera }) {
+// getStorage: gives the localStorage, and may throw. findCamera(id): gives a camera or null. details: what the browser keeps of the
+// saved cameras besides their addresses (../windy/windy.js), or null.
+export function createSavedList({ getStorage, findCamera, details = null }) {
   const listeners = [];
   let ids = [];
   let canKeep = true;
@@ -28,7 +29,11 @@ export function createSavedList({ getStorage, findCamera }) {
   }
 
   const read = () => tryToKeep((storage) => (ids = parse(storage.getItem(KEY))));
-  const write = () => tryToKeep((storage) => storage.setItem(KEY, JSON.stringify(ids)));
+  // The details come first: another tab that hears of the new list finds them there.
+  function write() {
+    details?.keep(ids);
+    tryToKeep((storage) => storage.setItem(KEY, JSON.stringify(ids)));
+  }
   const tell = () => listeners.forEach((listener) => listener());
 
   // A camera that is gone keeps its address here, in case it comes back, but nobody sees it.
@@ -66,9 +71,14 @@ export function createSavedList({ getStorage, findCamera }) {
       return others.find(mayPlay) ?? null;
     },
     onChange: (listener) => listeners.push(listener),
-    readAgain() {
-      read();
-      tell();
+    // The event "storage": another tab changed something. key: null when it cleared the store. This never writes, or two tabs would
+    // wake each other for ever.
+    hearStorage({ key }) {
+      if (key === KEY || key === null) {
+        details?.readSaved();
+        read();
+        tell();
+      }
     },
   };
 }

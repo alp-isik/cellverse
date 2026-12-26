@@ -12,6 +12,7 @@ import {
   loadRoads,
 } from "./cameras/roads/roads.js";
 import { getFullPicture } from "./data/camera-pictures.js";
+import { createNextAsk } from "./data/next-ask.js";
 import { createFilmScreen } from "./films/film-screen.js";
 import { FILMS, isFilm } from "./films/films.js";
 import { loadMoreFilms, looksLikeMoreFilm } from "./films/more-films.js";
@@ -186,6 +187,7 @@ const pointing = createPointing(globe, {
 const savedList = createSavedList({
   getStorage: () => localStorage,
   findCamera,
+  details: windy,
 });
 const star = createStar(savedList, cameraView.getCamera);
 const walk = createWalkButtons({
@@ -624,7 +626,6 @@ function startWindy() {
     addDots: (cameras, inFront) => addDots(cameras, "road", inFront).dots,
     onChange: hearWindyDots,
   });
-  savedList.onChange(keepSavedWindy);
   showSavedDots();
   showMore();
 }
@@ -643,8 +644,6 @@ function showWindyCredit() {
     document.body.classList.toggle("has-windy", hasDots);
   }
 }
-
-const keepSavedWindy = () => windy.keep(savedList.getAddresses());
 
 // Only for a town where nothing of ours stands.
 async function findWindyInTown(place) {
@@ -815,12 +814,29 @@ function showSavedDots() {
 }
 
 let savedListsTimer;
+// By address: when its list is asked for the next time.
+const nextSavedAsks = new Map();
+
+// Gives true when the list is here. The saved list may change many times while a service is down, and each change comes here.
+async function askListOfSaved(id) {
+  const nextAsk = nextSavedAsks.get(id) ?? createNextAsk();
+  nextSavedAsks.set(id, nextAsk);
+  if (!nextAsk.isDue()) {
+    return false;
+  }
+  nextAsk.asks(MINUTE_MS);
+  const isHere = await askListOf(id);
+  if (!isHere) {
+    nextAsk.fails();
+  }
+  return isHere;
+}
 
 // A saved road camera or plain live video has its line in the list, and its dot. When a list does not come, it is asked again a minute later.
 async function askSavedLists() {
   clearTimeout(savedListsTimer);
   const waiting = savedList.getAddresses().filter(isWaitingForList);
-  const answers = await Promise.all(waiting.map(askListOf));
+  const answers = await Promise.all(waiting.map(askListOfSaved));
   if (answers.includes(false)) {
     clearTimeout(savedListsTimer);
     savedListsTimer = setTimeout(askSavedLists, MINUTE_MS);
@@ -868,7 +884,7 @@ const savedPanel = createSavedPanel({
   play: playSaved,
   windowStep,
 });
-addEventListener("storage", savedList.readAgain);
+addEventListener("storage", savedList.hearStorage);
 
 // A camera that sends no picture never holds the globe.
 for (const type of ["pointerdown", "wheel"]) {

@@ -665,6 +665,30 @@ test("the list of a saved road camera is asked again a minute after it did not c
   }
 });
 
+test("a saved webcam that Windy did not answer for is asked again after a minute, not at each change", async () => {
+  parts.windyService = "/windy-service";
+  keepSaved("windy-77");
+  let asked = 0;
+  vi.stubGlobal("fetch", async (address) => {
+    asked += address === "/windy-service/webcams/77" ? 1 : 0;
+    return new Response("", { status: 502 });
+  });
+  vi.useFakeTimers();
+  try {
+    await import("../src/main.js");
+    await vi.advanceTimersByTimeAsync(1000);
+    for (let i = 0; i < 20; i++) {
+      page.dispatchEvent(Object.assign(new Event("storage"), { key: "meanwhile-saved" }));
+      await vi.advanceTimersByTimeAsync(100);
+    }
+    expect(asked).toBe(1);
+    await vi.advanceTimersByTimeAsync(70 * 1000);
+    expect(asked).toBe(2);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 test("a searched place shows after some seconds when the list of its road cameras is slow", async () => {
   parts.roadsWait = never;
   vi.useFakeTimers();
