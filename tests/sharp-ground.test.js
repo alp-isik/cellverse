@@ -178,3 +178,30 @@ test("the map of the tones loads only from near, and the finest land waits for i
   await vi.advanceTimersByTimeAsync(200);
   expect(asked.length).toBeGreaterThan(8);
 });
+
+test("parts that end because the view moved away do not count against the service", async () => {
+  let ended = 0;
+  const sea = loadTile.getMockImplementation();
+  loadTile.mockImplementation((tile, signal) => {
+    if (tile.level.source !== "deep") {
+      return sea(tile);
+    }
+    asked.push(tile.key);
+    return new Promise((_, reject) => {
+      signal.addEventListener("abort", () => {
+        ended += 1;
+        reject(signal.reason);
+      });
+    });
+  });
+  const { camera, size } = startGround();
+  await vi.advanceTimersByTimeAsync(200);
+  camera.setViewOffset(size.width, size.height, 3000, 0, size.width, size.height);
+  camera.updateProjectionMatrix();
+  asked = [];
+  frame(0);
+  await vi.advanceTimersByTimeAsync(200);
+  // Eight that fail in a row would give it a rest.
+  expect(ended).toBeGreaterThan(8);
+  expect(asked.length).toBeGreaterThan(8);
+});

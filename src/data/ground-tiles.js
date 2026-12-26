@@ -16,6 +16,9 @@ const QUARTERS = [
 ];
 // The last files stay in memory, still packed, so a way back loads nothing: about 8 MB.
 const MOST_FILES = 600;
+// A file that is not here by then counts as failed, or it would keep its place for good. On a slow line many come side by side, so each
+// one takes long.
+const ANSWER_MS = 30000;
 
 const files = new Map();
 let landList = null;
@@ -23,7 +26,9 @@ let landList = null;
 async function getFile(address, signal, cache = "default") {
   let file = files.get(address);
   if (file === undefined) {
-    const answer = await fetch(address, { signal, cache });
+    const limit = AbortSignal.timeout(ANSWER_MS);
+    const either = signal === undefined ? limit : AbortSignal.any([signal, limit]);
+    const answer = await fetch(address, { signal: either, cache });
     if (!answer.ok) {
       const error = new Error(`${address} answered ${answer.status}`);
       throw Object.assign(error, { status: answer.status });
