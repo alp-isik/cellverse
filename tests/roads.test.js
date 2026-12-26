@@ -78,7 +78,12 @@ test("only the country of a place is near it", () => {
   expect(near(25.04, 121.56)).toEqual(["taiwan"]);
   expect(near(43.65, -79.38)).toEqual(["toronto"]);
   expect(near(47.56, -52.71)).toEqual(["newfoundland"]);
-  expect(near(38.7, -9.1)).toEqual([]);
+  expect(near(40.42, -3.7)).toEqual(["spain"]);
+  expect(near(36.72, -4.42)).toEqual(["spain", "malaga"]);
+  expect(near(-33.87, 151.21)).toEqual(["new-south-wales"]);
+  // The box of British Columbia reaches over the border here.
+  expect(near(51.05, -114.07)).toEqual(["british-columbia", "calgary"]);
+  expect(near(48.85, 2.35)).toEqual([]);
   expect(near(61, 9, 550)).toEqual(["norway"]);
 });
 
@@ -97,6 +102,18 @@ test("the pictures of North America stand at the address of their source", () =>
     zone: "America/Chicago",
     fullPicture: "https://cctv.austinmobility.io/image/1042.jpg",
   });
+});
+
+test("the pictures of Spain, Málaga, New South Wales and Calgary stand at the address of their source", () => {
+  const getPicture = (id) => findRoad(id)?.fullPicture;
+  expect(getPicture("road-spain-1155")).toBe("https://etraffic.dgt.es/camarasEtraffic/1155.jpg");
+  expect(getPicture("road-malaga-tv-02")).toBe(
+    "https://ctraficomovilidad.malaga.eu/recursos/movilidad/camaras_trafico/TV-02.jpg",
+  );
+  expect(getPicture("road-new-south-wales-broadway-glebe")).toBe(
+    "https://webcams.transport.nsw.gov.au/livetraffic-webcams/cameras/broadway_glebe.jpeg",
+  );
+  expect(getPicture("road-calgary-61")).toBe("https://trafficcam.calgary.ca/loc61.jpg");
 });
 
 test("a road camera of California has its picture, and a live video when its source has one", () => {

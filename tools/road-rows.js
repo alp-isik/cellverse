@@ -3,8 +3,9 @@ import fs from "node:fs/promises";
 import { readPlaces } from "../src/places/places.js";
 import { DEGREES, EARTH_KM, findNearest, toPoints, toSpherePoint } from "../src/globe/sphere.js";
 
-// Two cameras closer than this stand on one spot, and it shows both only when they look different ways.
-const SPOT_KM = 0.1;
+// Two cameras of a list stand at least this far apart. From the nearest height of the globe two dots within 0.5 km cannot both show, so
+// a nearer camera could never be pressed. With 0.1 here the nearer ones come in too, and a second view of a spot that looks another way.
+const APART_KM = 0.55;
 // A town with so many thousand people gives its name to what lies so near. Further out the nearest place does, also a small one.
 const TOWN_THOUSANDS = 5;
 const TOWN_KM = 8;
@@ -28,7 +29,7 @@ export function nameTown(spot) {
   return place.km < PLACE_KM ? places[place.index].name : null;
 }
 
-// The second view of a spot stands this far to the east of the first, or its dot would hide under the other one.
+// A second view of a spot would stand this far to the east of the first, or its dot would hide under the other one.
 const BESIDE_KM = 0.11;
 
 function moveBeside([id, name, spot], [, , , latitude, longitude]) {
@@ -39,7 +40,7 @@ function moveBeside([id, name, spot], [, , , latitude, longitude]) {
 // Of the cameras of a source the ones for its list. found: { row, way }, the best ones first. way: where it looks, or null when the
 // source does not tell. inTheApp: the cameras of other lists. A camera of the list of today stays, also when the source has it no more,
 // so no address gets lost. To take one out, delete its row in the file too.
-export async function pickRows(file, found, inTheApp = []) {
+export async function pickRows(file, found, inTheApp = [], apartKm = APART_KM) {
   const today = JSON.parse(await fs.readFile(file, "utf8"));
   const views = new Map(found.map((view) => [view.row[0], view]));
   const ofToday = today.map((row) => views.get(row[0]) ?? { row, way: null });
@@ -49,7 +50,7 @@ export async function pickRows(file, found, inTheApp = []) {
   const spots = inTheApp.map(() => ({ isFull: true }));
   const findSpot = ([, , , latitude, longitude]) => {
     const { index, km } = findNearest(points, { latitude, longitude });
-    return km < SPOT_KM ? spots[index] : null;
+    return km < apartKm ? spots[index] : null;
   };
   const keep = (row, spot) => {
     spots.push(spot);

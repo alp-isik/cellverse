@@ -1,0 +1,22 @@
+{
+  "title": "Starnberg › South-east: Starnberger See",
+  "webcamId": 1793912935,
+  "status": "active",
+  "location": {
+    "city": "Starnberg",
+    "region": "Bavaria",
+    "region_code": "DE.02",
+    "country": "Germany",
+    "country_code": "DE",
+    "continent": "Europe",
+    "continent_code": "EU",
+    "latitude": 47.99119,
+    "longitude": 11.33863
+  },
+  "player": {
+    "day": "https://webcams.windy.com/webcams/public/embed/player/1793912935/day",
+    "month": "https://webcams.windy.com/webcams/public/embed/player/1793912935/month",
+    "year": "https://webcams.windy.com/webcams/public/embed/player/1793912935/year",
+    "lifetime": "https://webcams.windy.com/webcams/public/embed/player/1793912935/lifetime"
+  }
+}

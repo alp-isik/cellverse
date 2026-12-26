@@ -16,14 +16,20 @@ beforeEach(async () => {
   await fs.writeFile(file, "[]");
 });
 
-it("keeps cameras more than 100 m apart, and one of those that stand nearer", async () => {
-  const rows = await pickRows(file, [view("a", 60), view("b", 60.0005), view("c", 60.0011)]);
-  expect(getIds(rows)).toEqual(["a", "c"]);
+it("keeps cameras 550 m apart, and one of those that stand nearer, also when they look different ways", async () => {
+  const views = [
+    view("a", 60, "north"),
+    view("b", 60, "south"),
+    view("c", 60.004),
+    view("d", 60.005),
+  ];
+  const rows = await pickRows(file, views);
+  expect(getIds(rows)).toEqual(["a", "d"]);
 });
 
-it("keeps two views of one spot that look different ways, side by side", async () => {
+it("with a smaller distance keeps two views of one spot that look different ways, side by side", async () => {
   const views = [view("a", 60, "north"), view("b", 60, "north"), view("c", 60, "south")];
-  const rows = await pickRows(file, [...views, view("d", 60, "west")]);
+  const rows = await pickRows(file, [...views, view("d", 60, "west")], [], 0.1);
   expect(getIds(rows)).toEqual(["a", "c"]);
   const [first, second] = rows.map(([, , , latitude, longitude]) => ({ latitude, longitude }));
   const { km } = findNearest(toPoints([first]), second);

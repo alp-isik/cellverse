@@ -44,7 +44,8 @@ const KEYS = {
 };
 
 // events: point(x, y) when the mouse looks at a point of the window, follow(x, y) while the globe turns under a mouse that rests,
-// pointWithKey(x, y) for a key, leave() when none does any more, press(x, y) for a click, a tap or Enter.
+// pointWithKey(x, y) for a key, touch(x, y) for a finger that may still become a tap, leave() when none does any more, press(x, y) for a
+// click or Enter, and press(x, y, true) for a tap.
 // isTurning: true while the globe turns by itself.
 export function addHands(canvas, globe, events, isCalm, isTurning) {
   const { view } = globe;
@@ -127,7 +128,13 @@ export function addHands(canvas, globe, events, isCalm, isTurning) {
     last = at;
     trail = [{ ...at, ms: event.timeStamp }];
     pinch = fingers.size === 2 ? { ...getPinch(), trail: [] } : null;
+    if (event.pointerType !== "mouse") {
+      showTap(at);
+    }
   });
+
+  // The dot that a finger would open stands out while it lies there. A drag or a second finger ends that.
+  const showTap = ({ x, y }) => (start === null ? events.leave() : events.touch(x, y));
 
   canvas.addEventListener("pointermove", (event) => {
     const at = { x: event.clientX, y: event.clientY };
@@ -148,6 +155,11 @@ export function addHands(canvas, globe, events, isCalm, isTurning) {
       return;
     }
     if (start !== null && Math.hypot(at.x - start.x, at.y - start.y) < CLICK_PIXELS) {
+      if (event.pointerType === "mouse") {
+        events.point(at.x, at.y);
+      } else {
+        showTap(at);
+      }
       return;
     }
     if (!canvas.classList.contains("is-held")) {
@@ -207,7 +219,8 @@ export function addHands(canvas, globe, events, isCalm, isTurning) {
       return;
     }
     if (start !== null && event.type === "pointerup") {
-      events.press(event.clientX, event.clientY);
+      const isFinger = event.pointerType !== "mouse";
+      events.press(event.clientX, event.clientY, ...(isFinger ? [true] : []));
     } else if (!isCalm()) {
       throwGlobe(event.timeStamp);
     }
@@ -253,6 +266,8 @@ export function addHands(canvas, globe, events, isCalm, isTurning) {
     }
     event.preventDefault();
     mouse = null;
+    // Until the globe rests again, another dot may come to the middle.
+    events.leave();
     if (key.zoom !== undefined) {
       zoomBy(key.zoom, middle, SOFT, true);
       return;

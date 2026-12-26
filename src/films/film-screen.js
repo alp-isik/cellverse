@@ -1,4 +1,6 @@
-// The film on the screen, one at a time. Nothing ever lies over the player: YouTube asks for that. films.css gives it its room.
+// The film on the screen, one at a time: a live video of YouTube, or the last day of a webcam of Windy. Nothing ever lies over the
+// player: YouTube asks for that. films.css gives it its room.
+import { createWindyPlayer } from "../windy/player.js";
 import { createPlayer } from "./player.js";
 
 const START_MS = 20 * 1000;
@@ -23,14 +25,16 @@ export function createFilmScreen({ onNews, onTouch, onShow }) {
     document.body.classList.remove("is-in-film");
   }
 
-  function show(film) {
+  // address: of the player of a webcam. YouTube has its own.
+  function show(film, address) {
     hide();
     const tell = (news) => {
       clearTimeout(timer);
       isWaiting = false;
       onNews(news);
     };
-    player = createPlayer(film, tell);
+    player =
+      address === undefined ? createPlayer(film, tell) : createWindyPlayer(film, address, tell);
     isWaiting = true;
     timer = setTimeout(() => tell("is-late"), START_MS);
     document.body.classList.add("is-in-film");

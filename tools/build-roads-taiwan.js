@@ -1,6 +1,6 @@
-// Makes src/cameras/roads/taiwan.json: one view at each place of the cameras along the provincial roads of Taiwan (Open Government Data
+// Makes src/cameras/roads/taiwan.json: the cameras along the provincial roads of Taiwan (Open Government Data
 // License, version 1.0), for who looks up their own town. It asks nobody: load the list into the folder first, one time, with the address
-// below. Of 100 pictures 5 were a red cross, so nobody looks at all of them for this: the app knows a cross by its width.
+// below. Some cameras send a card with a cross, or nothing: the script leaves them out.
 //
 //   node tools/build-roads-taiwan.js <folder>
 //
@@ -8,11 +8,23 @@
 import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
-import { keepMoreInTowns, nameTown, writeRows } from "./road-rows.js";
+import { findWorking, readPictures } from "./road-pictures.js";
+import { nameTown, pickRows, writeRows } from "./road-rows.js";
 
 const OUT = new URL("../src/cameras/roads/taiwan.json", import.meta.url);
 // "https://cctv-ss02.thb.gov.tw:443/T62-9K+020/snapshot": the number of the server and the camera.
 const PICTURE = /^https:\/\/cctv-ss(\d+)\.thb\.gov\.tw(?::443)?\/([^/]+)\/snapshot$/;
+// Two cameras of one pole have the way or a number at the end of their name: "T9E-13K+050(S)", "T9-80K+850-1".
+const WAY = /(?:\([NSEW]\)|-\d)$/;
+const CARD_WIDTH = 1024;
+// In a tunnel, or only asphalt.
+const BAD_VIEWS =
+  `01/T11-021K+500 01/T11-040K+900 01/T15-69K+350(N) 02/T62-4K+321 02/T62A-1K+982 03/T9-110K+300(N) 03/T9-112K+691(S)
+  03/T9-127K+876(S) 04/T9-134K+508(N) 05/T9-139K+661(S) 05/T9-141K+692(N) 05/T9-150K+264(S) 06/T9-156K+132(S) 06/T9-156K+892(N)
+  07/T9-405K+700 01/T15-69K+867(N) 05/T9-139K+734(N) 05/T9-150K+334(N)
+  01/T2-166k+100 03/T9-110K+251(S) 04/T9-138K+611(S) 08/T61-62K+500(N) 08/T61-62K+942(N)`.split(
+    /\s+/,
+  );
 const TUNNEL = "隧道";
 // "台62甲線" is a side road of the road 62. The signs in English write it 62A.
 const SIDE_ROADS = { 甲: "A", 乙: "B", 丙: "C", 丁: "D", 戊: "E", 己: "F", 庚: "G" };
@@ -45,20 +57,27 @@ function toCamera(text) {
 }
 
 // In the mountains, far from each town, the road is the name of the place.
-const toRow = ({ id, road, km, latitude, longitude }) => [
-  id,
-  nameTown({ latitude, longitude }) ?? `Taiwan, ${road}`,
-  `${road}, km ${km}`,
-  latitude,
-  longitude,
-];
+function toRow({ id, road, km, latitude, longitude }) {
+  const town = nameTown({ latitude, longitude });
+  const [name, spot] = town ? [town, `${road}, km ${km}`] : [`Taiwan, ${road}`, `km ${km}`];
+  return [id, name, spot, latitude, longitude];
+}
 
 const folder = process.argv[2];
 const list = (await fs.readFile(`${folder}/list.xml`, "utf8")).split("<CCTV>").slice(1);
-const rows = list
+const cameras = list
   .map(toCamera)
-  .filter(({ road, km, isInTunnel }) => road && Number.isFinite(km) && !isInTunnel)
-  .map(toRow);
-const kept = keepMoreInTowns(rows, CAMERAS_OF_THE_WORLD);
+  .filter(({ road, km, isInTunnel }) => road && Number.isFinite(km) && !isInTunnel);
+const addresses = cameras.map(({ id }) => {
+  const [server, name] = id.split("/");
+  return [id, `https://cctv-ss${server}.thb.gov.tw/${name}/snapshot`];
+});
+const working = findWorking(
+  await readPictures(folder, Object.fromEntries(addresses)),
+  ({ width }) => width === CARD_WIDTH,
+);
+const rows = cameras.filter(({ id }) => working.has(id) && !BAD_VIEWS.includes(id)).map(toRow);
+const views = rows.map((row) => ({ row, way: WAY.exec(row[0])?.[0] ?? "without a mark" }));
+const kept = await pickRows(OUT, views, CAMERAS_OF_THE_WORLD);
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${list.length} cameras to ${fileURLToPath(OUT)}`);

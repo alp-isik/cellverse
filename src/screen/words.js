@@ -98,6 +98,10 @@ export function showNote(text) {
   setText(note, text);
 }
 
+export function showSpot(text) {
+  setText(spot, text);
+}
+
 export function showGlobeWords() {
   here = null;
   weather.watch(null);
