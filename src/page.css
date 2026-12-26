@@ -27,6 +27,8 @@
   --line: rgb(255 255 255 / 0.22);
   --button: rgb(8 14 28 / 0.55);
   --button-hover: rgb(30 42 66 / 0.75);
+  /* For what may lie on a bright picture with no shade under it. */
+  --button-on-bright: rgb(8 14 28 / 0.82);
   --panel: rgb(8 14 28 / 0.98);
   --camera-dot: #5ab4ff;
   --side: max(1.25rem, env(safe-area-inset-left));
@@ -91,6 +93,11 @@ a {
   outline-offset: 3px;
 }
 
+/* A dark line around the ring, so it shows on snow and clouds too. A link in a text always lies on a shade. */
+:is(button, .button):focus-visible {
+  box-shadow: 0 0 0 7px var(--space);
+}
+
 /* ---------- The globe ---------- */
 
 #globe {
@@ -128,6 +135,15 @@ a {
 
 #globe:focus-visible {
   outline-offset: -4px;
+}
+
+/* The dark line of its ring. A canvas shows no shadow inside itself. */
+main:has(> #globe:focus-visible)::after {
+  position: fixed;
+  inset: 4px;
+  border: 2px solid var(--space);
+  content: "";
+  pointer-events: none;
 }
 
 /* A script gives it the focus, nobody can press it. */
@@ -244,7 +260,7 @@ body:not(.is-in-camera) #camera::before {
   padding: 0.35rem 0.7rem 0.4rem;
   border: 1px solid var(--line);
   border-radius: 0.75rem;
-  background: rgb(8 14 28 / 0.82);
+  background: var(--button-on-bright);
   font-size: 0.875rem;
   text-shadow: none;
 }
@@ -364,6 +380,15 @@ body:not(.is-in-camera) #camera::before {
   opacity: 0;
 }
 
+/* So the buttons on it bring their own dark. */
+.is-in-camera:has(#camera .is-whole) {
+  --button: var(--button-on-bright);
+
+  & #walk [aria-disabled="true"] {
+    background: var(--button);
+  }
+}
+
 /* It lies on that picture, edge on edge. */
 #picture-link {
   --room: calc(100dvh - var(--row-bottom));
@@ -376,6 +401,7 @@ body:not(.is-in-camera) #camera::before {
 }
 
 #picture-link:focus-visible {
+  box-shadow: inset 0 0 0 8px var(--space);
   outline-offset: -6px;
 }
 
@@ -554,9 +580,21 @@ body:not(.is-in-camera) #camera::before {
   filter: drop-shadow(0 0 2px rgb(0 8 20 / 0.9));
 }
 
+/* A finger needs more room than one line: the link takes a press over and under itself too, where only words stand. */
+#words > div > #note {
+  overflow: clip visible;
+}
+
 #note a {
+  position: relative;
   color: var(--text);
   pointer-events: auto;
+}
+
+#note a::before {
+  position: absolute;
+  inset: calc(50% - 1.375rem) -0.5rem;
+  content: "";
 }
 
 /* On the globe a note stands in place of the first sentence. */
@@ -664,8 +702,16 @@ body:not(.is-in-camera, .is-at-place) .for-place,
 #search-text:focus-visible {
   border-color: var(--text);
   background: var(--panel);
+  box-shadow: 0 0 0 2px var(--space);
   outline-width: 1px;
   outline-offset: 0;
+}
+
+/* An iPhone zooms into the page at a field with smaller letters. */
+@media (pointer: coarse) {
+  #search-text {
+    font-size: 1rem;
+  }
 }
 
 #search-text::placeholder {
@@ -1049,6 +1095,7 @@ button:focus-visible .tip {
 }
 
 #kinds-options button:focus-visible {
+  box-shadow: none;
   outline-offset: -2px;
 }
 
