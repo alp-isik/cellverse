@@ -3,7 +3,7 @@
 //
 // A list is a file <country>.json with a row for each camera: [id, name, spot, latitude, longitude, video]. id: the number of the
 // picture at its source. name: the nearest town or place. spot: the road and its direction. video: only for a camera with an open live
-// video, the part of its address that is its own. The scripts tools/build-roads-*.js make them. A list that spans many time zones has the
+// video, the part of its address that is its own. tools/build-roads.js makes them. A list that spans many time zones has the
 // zone of each camera there.
 // What each part of a camera means stands in ../cameras.js.
 import { getRiverPictures } from "../america/pictures.js";
