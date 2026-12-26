@@ -69,7 +69,7 @@ test("each road camera leads back to its country, and the search and the view fi
 test("only the country of a place is near it", () => {
   const near = (latitude, longitude, km = 25) => listRoadCountries({ latitude, longitude }, km);
   expect(near(OSLO.latitude, OSLO.longitude)).toEqual(["norway"]);
-  expect(near(49.28, -123.12)).toEqual(["british-columbia"]);
+  expect(near(49.28, -123.12)).toEqual(["british-columbia", "surrey"]);
   expect(near(41.59, -93.62)).toEqual(["iowa", "american-rivers"]);
   // Omaha is on the other side of the river.
   expect(near(41.26, -95.94)).toEqual(["iowa", "american-rivers"]);
@@ -117,7 +117,7 @@ test("the pictures of North America stand at the address of their source", () =>
   });
 });
 
-test("the pictures of Spain, Málaga, Vigo, New South Wales and Calgary stand at the address of their source", () => {
+test("the pictures of Spain, Málaga, Vigo, New South Wales, Calgary and Surrey stand at the address of their source", () => {
   const getPicture = (id) => findRoad(id)?.fullPicture;
   expect(getPicture("road-spain-1155")).toBe("https://etraffic.dgt.es/camarasEtraffic/1155.jpg");
   expect(getPicture("road-malaga-tv-02")).toBe(
@@ -126,6 +126,9 @@ test("the pictures of Spain, Málaga, Vigo, New South Wales and Calgary stand at
   expect(getPicture("road-vigo-04")).toBe("https://camaras.vigo.org/webcam/camv2.php?id=04");
   expect(getPicture("road-new-south-wales-broadway-glebe")).toBe(
     "https://webcams.transport.nsw.gov.au/livetraffic-webcams/cameras/broadway_glebe.jpeg",
+  );
+  expect(getPicture("road-surrey-tmcnvr02-enc-60-188-cam1")).toBe(
+    "https://stcameleonprod.blob.core.windows.net/prodcameleon-blob/TMCNVR02/enc_60_188_cam1.jpg",
   );
   expect(getPicture("road-calgary-61")).toBe("https://trafficcam.calgary.ca/loc61.jpg");
 });

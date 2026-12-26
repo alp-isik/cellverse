@@ -409,6 +409,23 @@ const COUNTRIES = {
       isImageOnly: true,
     }),
   },
+  surrey: {
+    loadRows: () => import("./surrey.json"),
+    box: { south: 49, north: 49.23, west: -122.93, east: -122.67 },
+    getZone: () => "America/Vancouver",
+    source: {
+      name: "City of Surrey, British Columbia. Contains information licensed under the Open Government License – City of Surrey",
+      link: "https://www.arcgis.com/home/item.html?id=94b17026e83d49d58b41fd75933166db",
+      license: "OGL - City of Surrey",
+      licenseLink: "https://opendata-surrey.hub.arcgis.com/pages/55089a19491a4fe59a41e059fd8af708",
+    },
+    // id: with its folder, such as "TMCNVR02/enc_60_188_cam1".
+    getPictures: (id) => ({
+      smallPicture: null,
+      fullPicture: `https://stcameleonprod.blob.core.windows.net/prodcameleon-blob/${id}.jpg`,
+      isImageOnly: true,
+    }),
+  },
   london: {
     loadRows: () => import("./london.json"),
     box: { south: 51.3, north: 51.7, west: -0.5, east: 0.3 },

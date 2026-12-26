@@ -9,6 +9,7 @@ import finland from "../src/cameras/roads/finland.json";
 import iceland from "../src/cameras/roads/iceland.json";
 import iowa from "../src/cameras/roads/iowa.json";
 import buoys from "../src/cameras/roads/buoys.json";
+import surrey from "../src/cameras/roads/surrey.json";
 import calgary from "../src/cameras/roads/calgary.json";
 import california from "../src/cameras/roads/california.json";
 import ohio from "../src/cameras/roads/ohio.json";
@@ -277,6 +278,18 @@ describe.each([
     north: 51.3,
     west: -114.4,
     east: -113.8,
+    chosen: CAMERAS_OF_THE_WORLD,
+  },
+  {
+    country: "Surrey",
+    list: "surrey",
+    rows: surrey,
+    id: /^TMCNVR\d\d\/enc_[\w-]+$/,
+    road: /^[A-Z\d].{4,}/,
+    south: 49,
+    north: 49.23,
+    west: -122.93,
+    east: -122.67,
     chosen: CAMERAS_OF_THE_WORLD,
   },
   {
