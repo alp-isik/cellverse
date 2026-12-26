@@ -82,6 +82,7 @@ test("only the country of a place is near it", () => {
   expect(near(47.56, -52.71)).toEqual(["newfoundland"]);
   expect(near(40.42, -3.7)).toEqual(["spain"]);
   expect(near(36.72, -4.42)).toEqual(["spain", "malaga"]);
+  expect(near(42.24, -8.72)).toEqual(["spain", "vigo"]);
   expect(near(-33.87, 151.21)).toEqual(["new-south-wales"]);
   // The box of British Columbia reaches over the border here.
   expect(near(51.05, -114.07)).toEqual(["british-columbia", "calgary"]);
@@ -116,12 +117,13 @@ test("the pictures of North America stand at the address of their source", () =>
   });
 });
 
-test("the pictures of Spain, Málaga, New South Wales and Calgary stand at the address of their source", () => {
+test("the pictures of Spain, Málaga, Vigo, New South Wales and Calgary stand at the address of their source", () => {
   const getPicture = (id) => findRoad(id)?.fullPicture;
   expect(getPicture("road-spain-1155")).toBe("https://etraffic.dgt.es/camarasEtraffic/1155.jpg");
   expect(getPicture("road-malaga-tv-02")).toBe(
     "https://ctraficomovilidad.malaga.eu/recursos/movilidad/camaras_trafico/TV-02.jpg",
   );
+  expect(getPicture("road-vigo-04")).toBe("https://camaras.vigo.org/webcam/camv2.php?id=04");
   expect(getPicture("road-new-south-wales-broadway-glebe")).toBe(
     "https://webcams.transport.nsw.gov.au/livetraffic-webcams/cameras/broadway_glebe.jpeg",
   );
